@@ -41,6 +41,9 @@ type PedidoCombo = {
   valorUnitario?: number; valorUnitarioElevador?: number; valorParque?: number;
   valorElevador?: number; valorTotal?: number;
   codigoIngressoParque?: string; codigoIngressoElevador?: string; comboAssinatura?: unknown;
+  dataVisita?: unknown; createdAt?: unknown; aceiteManutencaoElevador?: unknown; aceiteManutencaoElevadorEm?: unknown;
+  aceiteManutencaoElevadorData?: unknown; aceiteManutencaoElevadorVersao?: unknown; aceiteManutencaoElevadorTexto?: unknown;
+  validadeElevadorMeses?: unknown; validadeElevadorAte?: unknown;
 };
 
 function conteudoPedido(pedidoId: string, pedido: PedidoCombo) {
@@ -49,6 +52,9 @@ function conteudoPedido(pedidoId: string, pedido: PedidoCombo) {
     pedido.quantidadeParque, pedido.quantidadeElevador, pedido.valorUnitario,
     pedido.valorUnitarioElevador, pedido.valorParque, pedido.valorElevador, pedido.valorTotal,
     pedido.codigoIngressoParque, pedido.codigoIngressoElevador,
+    ...(pedido.aceiteManutencaoElevadorVersao ? [pedido.dataVisita, pedido.createdAt, pedido.aceiteManutencaoElevador, pedido.aceiteManutencaoElevadorEm,
+      pedido.aceiteManutencaoElevadorData, pedido.aceiteManutencaoElevadorVersao, pedido.aceiteManutencaoElevadorTexto,
+      pedido.validadeElevadorMeses, pedido.validadeElevadorAte] : []),
   ]);
 }
 
