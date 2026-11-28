@@ -7,6 +7,7 @@ import { gerarPdfIngresso } from "@/lib/pdf";
 
 
 type EnviarIngressoEmailParams = {
+  validadeElevadorAte?: string;
 
 
 
@@ -1111,6 +1112,7 @@ export async function enviarIngressoPorEmail({
 
   whatsappPdfUrl,
 
+  validadeElevadorAte,
   modoCorrecaoElevador = false,
 
 
@@ -1216,6 +1218,7 @@ export async function enviarIngressoPorEmail({
 
 
     dataVisita,
+    validadeElevadorAte: ehElevador ? validadeElevadorAte : undefined,
 
 
 
@@ -1652,7 +1655,7 @@ export async function enviarIngressoPorEmail({
 
 
 
-              <strong>6 meses</strong>
+              <strong>${ehElevador && validadeElevadorAte ? "12 meses" : "6 meses"}</strong>
 
 
 
@@ -1661,6 +1664,7 @@ export async function enviarIngressoPorEmail({
 
 
             </li>
+            ${ehElevador && validadeElevadorAte ? `<li>Válido até ${escaparHtml(formatarData(validadeElevadorAte))}. A utilização depende de o Elevador estar em funcionamento; a data escolhida não garante operação durante a manutenção.</li>` : ""}
 
 
 
@@ -3161,6 +3165,7 @@ export async function enviarIngressoPorEmail({
 
 
 type EnviarCorrecaoElevadorEmailParams = {
+  validadeElevadorAte?: string;
   para: string;
   nome: string;
   quantidade: number;
@@ -3176,6 +3181,7 @@ export async function enviarCorrecaoIngressoElevadorPorEmail({
   codigoIngressoElevador,
   pedidoId,
   dataVisita,
+  validadeElevadorAte,
 }: EnviarCorrecaoElevadorEmailParams) {
   const codigo =
     String(
@@ -3198,6 +3204,7 @@ export async function enviarCorrecaoIngressoElevadorPorEmail({
       codigo,
     pedidoId,
     dataVisita,
+    validadeElevadorAte,
     modoCorrecaoElevador:
       true,
   });
