@@ -1,4 +1,5 @@
 "use client";
+import { ingressoNovoElevadorExpirado } from "@/lib/preco-elevador";
 
 import {
     registrarValidacaoPedido,
@@ -594,6 +595,7 @@ function verificarSaldoElevadorPedido(
             quantidadeJaUtilizada
         );
 
+    if (ingressoNovoElevadorExpirado(pedido)) return { valido: false, mensagem: "INGRESSO DO ELEVADOR EXPIRADO", quantidadeComprada, quantidadeJaUtilizada, saldo: 0 };
     if (saldo <= 0) {
         return {
             valido: false,
