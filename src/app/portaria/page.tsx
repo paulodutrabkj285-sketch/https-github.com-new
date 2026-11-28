@@ -1,4 +1,5 @@
 "use client";
+import { validadeNovaElevador, ingressoNovoElevadorExpirado } from "@/lib/preco-elevador";
 
 import {
     registrarValidacaoPedido,
@@ -1951,10 +1952,7 @@ export default function PortariaPage() {
         }
 
         const validade =
-            verificarValidadeData(
-                encontrado.dataVisita,
-                encontrado.createdAt
-            );
+            localValidacao === "elevador" && validadeNovaElevador(encontrado) ? { valido: !ingressoNovoElevadorExpirado(encontrado), mensagem: "INGRESSO DO ELEVADOR EXPIRADO" } : verificarValidadeData(encontrado.dataVisita, encontrado.createdAt);
 
         if (
             !validade.valido
@@ -2806,10 +2804,7 @@ export default function PortariaPage() {
         }
 
         const validade =
-            verificarValidadeData(
-                pedido.dataVisita,
-                pedido.createdAt
-            );
+            localValidacao === "elevador" && validadeNovaElevador(pedido) ? { valido: !ingressoNovoElevadorExpirado(pedido), mensagem: "INGRESSO DO ELEVADOR EXPIRADO" } : verificarValidadeData(pedido.dataVisita, pedido.createdAt);
 
         if (
             !validade.valido
@@ -3368,10 +3363,7 @@ export default function PortariaPage() {
         );
 
     const validadeAtual =
-        verificarValidadeData(
-            dataVisitaAtual,
-            pedido?.createdAt
-        );
+        pedido && localValidacao === "elevador" && validadeNovaElevador(pedido) ? { valido: !ingressoNovoElevadorExpirado(pedido), mensagem: "INGRESSO DO ELEVADOR EXPIRADO" } : verificarValidadeData(dataVisitaAtual, pedido?.createdAt);
 
     const usado =
         pedido
