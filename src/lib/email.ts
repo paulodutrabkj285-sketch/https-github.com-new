@@ -1284,6 +1284,8 @@ export async function enviarIngressoPorEmail({
       : ""
     }
 
+        ${validadeElevadorAte ? `<div style="background:#ecfdf5; border:1px solid #86efac; color:#14532d; padding:18px; border-radius:14px; margin-top:20px;"><strong>Validade: 12 meses a partir da compra, até ${escaparHtml(formatarData(validadeElevadorAte))}.</strong><p>O Elevador tem manutenção prevista a partir de 19/12/2026, sem data confirmada de reabertura. A data escolhida não garante funcionamento durante a manutenção. Use seu ingresso quando a atração estiver em operação, dentro da validade.</p><p>Se precisar de reagendamento ou reembolso, entre em contato com a administração do Parque.</p></div>` : ""}
+
         <div style="background:#fff7ed; border:1px solid #fdba74; color:#7c2d12; padding:18px; border-radius:14px; margin-top:20px;">
           <h3 style="margin-top:0;">⚠️ Atenção</h3>
           <p style="line-height:1.7; margin-bottom:0;">
@@ -1655,7 +1657,7 @@ export async function enviarIngressoPorEmail({
 
 
 
-              <strong>${ehElevador && validadeElevadorAte ? "12 meses" : "6 meses"}</strong>
+              <strong>6 meses</strong>
 
 
 
@@ -1664,7 +1666,6 @@ export async function enviarIngressoPorEmail({
 
 
             </li>
-            ${ehElevador && validadeElevadorAte ? `<li>Válido até ${escaparHtml(formatarData(validadeElevadorAte))}. A utilização depende de o Elevador estar em funcionamento; a data escolhida não garante operação durante a manutenção.</li>` : ""}
 
 
 
