@@ -1,3 +1,4 @@
+import { validadeNovaElevador } from "@/lib/preco-elevador";
 import {
     NextRequest,
     NextResponse,
@@ -348,6 +349,7 @@ export async function GET(
                     pedidoId,
 
                     dataVisita,
+                    validadeElevadorAte: pedido.tipo === "elevador" ? validadeNovaElevador(pedido) : undefined,
                 }
             );
 
