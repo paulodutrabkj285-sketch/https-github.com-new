@@ -30,7 +30,7 @@ class DataAntesManutencao extends Date {
 }
 const preco = carregar('src/lib/preco-elevador.ts', {}, { Date: DataAntesManutencao });
 const servidor = carregar('src/lib/combo-parque-elevador-server.ts', { './preco-elevador': preco });
-const preparar = carregar('src/lib/preparar-pedido.ts', { './preco-elevador': preco });
+const preparar = carregar('src/lib/preparar-pedido.ts', { './preco-elevador': preco }, { Date: DataAntesManutencao });
 const next = { NextResponse: {
   json: (body, options) => ({ body, status: options?.status || 200 }),
   redirect: url => ({ url: url.toString(), headers: new Map(), cookies: {
