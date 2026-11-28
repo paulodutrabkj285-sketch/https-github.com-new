@@ -3,7 +3,7 @@ import { randomInt } from "node:crypto";
 import { doc, runTransaction } from "firebase/firestore";
 import { db } from "@/lib/firebase";
 import { prepararPedido } from "@/lib/preparar-pedido";
-import { AVISO_MANUTENCAO_ELEVADOR, pedidoElevadorBloqueado, PROMOCAO_PARQUE_ELEVADOR } from "@/lib/preco-elevador";
+import { AVISO_ACEITE_ELEVADOR, dadosCienciaElevador, validadeElevadorCivil, pedidoElevadorBloqueado, PROMOCAO_PARQUE_ELEVADOR } from "@/lib/preco-elevador";
 import {
   assinarPedidoCombo, COOKIE_COMBO, DURACAO_COMBO_SEGUNDOS,
   iniciarAutorizacaoCombo, lerAutorizacaoCombo, pedidoComboValidoNoServidor,
@@ -74,7 +74,9 @@ export async function POST(req: NextRequest) {
       return NextResponse.json({ ok: false, erro: "Confira os dados e selecione a mesma quantidade de Parque e Elevador." }, { status: 400 });
     }
 
-    if (pedidoElevadorBloqueado({ tipo: "elevador", dataVisita })) return NextResponse.json({ ok: false, erro: AVISO_MANUTENCAO_ELEVADOR }, { status: 409 });
+    if (body.aceiteManutencaoElevador !== true || body.aceiteManutencaoElevadorData !== dataVisita) return NextResponse.json({ ok: false, erro: AVISO_ACEITE_ELEVADOR }, { status: 409 });
+    const ciencia = dadosCienciaElevador(dataVisita);
+    if (pedidoElevadorBloqueado({ tipo: "elevador", dataVisita, ...ciencia }) || dataVisita > validadeElevadorCivil(hoje, 6)) return NextResponse.json({ ok: false, erro: "Escolha uma data dentro da validade do combo." }, { status: 409 });
 
     const ref = doc(db, "pedidos", autorizacao.pedidoId);
     await runTransaction(db, async tx => {
@@ -98,6 +100,7 @@ export async function POST(req: NextRequest) {
         valorUnitario: 60, valorParque: quantidade * 60, valorElevador: quantidade * 60,
         valorTotal: quantidade * 120, statusPagamento: "pendente", statusOperacional: "ativo",
         codigoIngresso: codigoParque, codigoIngressoParque: codigoParque, codigoIngressoElevador: codigoElevador,
+        ...ciencia,
         aceiteNaturalExtremo: true, aceiteNaturalExtremoEm: new Date().toISOString(),
         aceiteNaturalExtremoVersao: "2026-09-28",
         aceiteNaturalExtremoTexto: "Li e estou ciente de que algumas experiências operadas pela Natural Extremo podem incluir o acesso ao Parque Mundo Novo e de que devo confirmar as condições da atividade escolhida antes de comprar o ingresso do parque separadamente.",
