@@ -1,3 +1,4 @@
+import { validadeNovaElevador } from "@/lib/preco-elevador";
 import { gerarPdfIngresso } from "@/lib/pdf";
 import { buscarPedidoPorId } from "@/lib/pedidos";
 import { NextRequest, NextResponse } from "next/server";
@@ -50,6 +51,7 @@ export async function GET(
             codigoIngresso,
             pedidoId: pedido.id,
             dataVisita: dataFormatada,
+            validadeElevadorAte: pedido.tipo === "elevador" ? validadeNovaElevador(pedido) : undefined,
         });
 
         return new NextResponse(new Uint8Array(pdfBuffer), {
