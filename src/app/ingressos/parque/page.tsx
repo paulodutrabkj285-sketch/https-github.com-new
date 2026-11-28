@@ -2090,17 +2090,7 @@ export default function ParquePage() {
                   }
                   max={temElevadorNaCompra ? validadeElevadorCivil(dataMinimaVisita, 6) : undefined}
 
-                  onChange={(e) =>
-
-                    setDataVisita(
-
-                      e.target
-
-                        .value
-
-                    )
-
-                  }
+                  onChange={(e) => { setAceiteDataElevador(""); setDataVisita(e.target.value); }}
 
                   className={
 
