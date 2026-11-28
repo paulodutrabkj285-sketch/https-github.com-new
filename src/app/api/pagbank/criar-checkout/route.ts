@@ -1,6 +1,7 @@
 import { NextRequest, NextResponse } from "next/server";
 import { atualizarPedido, buscarPedidoPorId, pagamentoElevadorBloqueado } from "@/lib/pedidos";
-import { AVISO_MANUTENCAO_ELEVADOR } from "@/lib/preco-elevador";
+import { pedidoComboValidoNoServidor } from "@/lib/combo-parque-elevador-server";
+import { AVISO_MANUTENCAO_ELEVADOR, valorPromocionalValido } from "@/lib/preco-elevador";
 
 function somenteDigitos(valor: string) {
   return (valor || "").replace(/\D/g, "");
@@ -28,30 +29,23 @@ export async function POST(req: NextRequest) {
   try {
     const body = await req.json();
 
-    const {
-      pedidoId,
-      nome,
-      email,
-      cpf,
-      telefone,
-      produto,
-      valorTotal,
-      quantidade,
-    } = body;
-
-    if (!pedidoId || !nome || !email || !cpf || !produto || !valorTotal) {
-      return NextResponse.json(
-        { ok: false, error: "Dados obrigatórios não enviados." },
-        { status: 400 }
-      );
-    }
-
+    const pedidoId = String(body.pedidoId || "").trim();
+    if (!pedidoId) return NextResponse.json({ ok: false, error: "Pedido não informado." }, { status: 400 });
     const pedido = await buscarPedidoPorId(pedidoId, { consultarServidor: true });
     if (!pedido || pedido.statusPagamento === "pago" || pedido.statusPagamento === "reembolsado") {
       return NextResponse.json({ ok: false, error: "Pedido indisponível para nova cobrança." }, { status: 400 });
     }
     if (await pagamentoElevadorBloqueado(pedido)) return NextResponse.json({ ok: false, error: AVISO_MANUTENCAO_ELEVADOR }, { status: 409 });
 
+    if (!valorPromocionalValido(pedido) || !pedidoComboValidoNoServidor(pedidoId, pedido)) return NextResponse.json({ ok: false, error: "Valor da promoção divergente. Inicie uma nova compra." }, { status: 400 });
+    if (["cancelado", "bloqueado", "utilizado"].includes(String(pedido.statusOperacional || ""))) return NextResponse.json({ ok: false, error: "Pedido indisponível." }, { status: 409 });
+    const nome = String(pedido.nome || "").trim();
+    const email = String(pedido.email || "").trim();
+    const cpf = String(pedido.cpf || "").trim();
+    const telefone = String(pedido.telefone || "");
+    const produto = String(pedido.produto || "").trim();
+    const centavos = Math.round(Number(pedido.valorTotal) * 100);
+    if (!nome || !email || !cpf || !produto || !Number.isSafeInteger(centavos) || centavos <= 0) return NextResponse.json({ ok: false, error: "Dados do pedido inválidos." }, { status: 400 });
     const token = process.env.PAGBANK_TOKEN;
     const baseUrl = process.env.PAGBANK_BASE_URL;
     const returnUrl = process.env.PAGBANK_RETURN_URL;
@@ -65,9 +59,7 @@ export async function POST(req: NextRequest) {
       );
     }
 
-    const unitAmount = Math.round(
-      (Number(valorTotal) * 100) / Math.max(Number(quantidade || 1), 1)
-    );
+    const unitAmount = centavos; // Pedido completo; evita arredondamento divergente por unidade.
 
     const payload = {
       reference_id: pedidoId,
@@ -81,7 +73,7 @@ export async function POST(req: NextRequest) {
       items: [
         {
           name: produto,
-          quantity: Number(quantidade || 1),
+          quantity: 1,
           unit_amount: unitAmount,
         },
       ],
