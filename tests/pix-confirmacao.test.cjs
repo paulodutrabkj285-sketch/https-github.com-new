@@ -147,36 +147,50 @@ test('cartão continua usando finalização central sem consulta Pix', async () 
     cartaoStatus: 'aprovado', cartaoTransacaoId: 'TRANSACAO-FICTICIA' })).status, 'pago');
 });
 
-test('paginação ultrapassa 50 sem TXID, retoma limite e reinicia ao chegar ao fim', async () => {
+test('conciliação recente limita leituras a 30 e consultas bancárias a 10, alterna os pedidos e libera o lease', async () => {
   const initial = {};
-  for (let n = 1; n <= 1005; n++) initial[`pedidos/${String(n).padStart(4, '0')}`] = {
-    statusPagamento: n === 1005 ? 'expirado' : 'pendente', ...(n > 100 ? { sicrediTxid: `T${n}` } : {}) };
+  for (let n = 1; n <= 40; n++) initial[`pedidos/${String(n).padStart(4, '0')}`] = {
+    createdAt: new Date(Date.UTC(2026, 10, 1, n)).toISOString(),
+    statusPagamento: 'pendente', sicrediTxid: `T${n}`
+  };
+  initial['pedidos/0040'].statusOperacional = 'bloqueado';
+  initial['pedidos/0039'].sicrediTxid = '';
   const mem = memoria(initial);
-  const visitados = [];
+  const visitados = [], leituras = [];
+  const originalQuery = mem.firestore.query;
+  mem.firestore.query = (col, ...constraints) => originalQuery(col, ...constraints);
+  mem.firestore.getDocs = async ({col,constraints}) => {
+    const limite = constraints.find(c => c.limit)?.limit;
+    const docs = [...mem.store].filter(([key]) => key.startsWith(col + '/'))
+      .sort(([,a],[,b]) => b.createdAt.localeCompare(a.createdAt)).slice(0, limite)
+      .map(([key,value]) => ({ id:key.slice(col.length+1), data:()=>structuredClone(value) }));
+    leituras.push(docs.length);
+    return {docs,size:docs.length,empty:docs.length===0};
+  };
   const route = carregar('src/app/api/sicredi/reconciliar-pix/route.ts', {
     'next/server': next, 'firebase/firestore': mem.firestore, '@/lib/firebase': { db: {} },
     '@/lib/finalizar-pagamento': { finalizarPagamento: async ({ pedidoId }) => {
       visitados.push(pedidoId);
-      if (pedidoId === '0101') throw new Error('Banco indisponível');
-      mem.store.get(`pedidos/${pedidoId}`).statusPagamento = 'pago';
-      return { ok: true, status: 'pago' };
+      if (pedidoId === '0038') throw new Error('Banco indisponível');
+      return { ok: false, status: 'banco_nao_confirmado' };
     } },
   });
   process.env.CRON_SECRET = 'teste-local';
   const req = { headers: { get: () => 'Bearer teste-local' } };
   assert.equal((await route.GET({ headers: { get: () => null } })).status, 401);
   const primeiro = await route.GET(req);
-  assert.equal(primeiro.body.analisados, 1000);
-  assert.equal(primeiro.body.proximoCursor, '1000');
-  assert.ok(visitados.includes('0102'));
+  assert.equal(primeiro.body.lidos, 30);
+  assert.equal(primeiro.body.elegiveis, 28);
+  assert.equal(primeiro.body.analisados, 10);
   assert.equal(primeiro.body.erros, 1);
+  assert.equal(primeiro.body.proximoOffset, 10);
   const segundo = await route.GET(req);
-  assert.equal(segundo.body.analisados, 5);
-  assert.equal(segundo.body.concluido, true);
-  assert.ok(visitados.includes('1005'));
-  assert.equal(mem.store.get('integracoes/sicredi_pix_reconciliacao').cursor, '');
-  await route.GET(req);
-  assert.equal(visitados.filter(id => id === '0101').length, 2);
+  assert.equal(segundo.body.analisados, 10);
+  assert.equal(segundo.body.proximoOffset, 20);
+  assert.equal(new Set(visitados).size, 20);
+  assert(!visitados.includes('0040') && !visitados.includes('0039'));
+  assert.deepEqual(leituras, [30,30]);
+  assert.equal(mem.store.get('integracoes/sicredi_pagamentos_reconciliacao').leaseAte, 0);
 });
 
 test('recuperação é limitada por TXID e encerra ao encontrar estado terminal', async () => {
