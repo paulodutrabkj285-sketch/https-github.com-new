@@ -201,6 +201,7 @@ test('rotas de cobrança recusam combo salvo adulterado antes de acessar o prove
     ...comum, https: {}, axios: { post: proibido, get: proibido, put: proibido },
     "firebase/firestore": { runTransaction: proibido }, "@/lib/firebase": { db: {} },
     "@/lib/efi-pix": { efiDisponivelParaCriacao: proibido }, "@/lib/finalizar-pagamento": {},
+    "@/lib/pix-recuperacao": { recuperarPix: proibido },
   });
   const cartao = carregar('src/app/api/sicredi/cartao/pagar/route.ts', {
     ...comum, '@/lib/sicredi-ipg': { somenteDigitos: value => String(value || '').replace(/\D/g, ''),
