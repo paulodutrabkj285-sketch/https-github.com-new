@@ -8,6 +8,7 @@ type GerarPdfIngressoParams = {
     codigoIngresso: string;
     pedidoId: string;
     dataVisita?: string;
+    validadeElevadorAte?: string;
 };
 
 export async function gerarPdfIngresso({
@@ -17,6 +18,7 @@ export async function gerarPdfIngresso({
     codigoIngresso,
     pedidoId,
     dataVisita,
+    validadeElevadorAte,
 }: GerarPdfIngressoParams): Promise<Buffer> {
     const qrConteudo = JSON.stringify({
         codigo: codigoIngresso,
@@ -109,12 +111,15 @@ export async function gerarPdfIngresso({
     }
 
     linha(`Pedido: ${pedidoId}`);
+    if (validadeElevadorAte && /^\d{4}-\d{2}-\d{2}$/.test(validadeElevadorAte)) {
+        linha(`Validade Elevador: ${validadeElevadorAte.split("-").reverse().join("/")}`);
+    }
 
     page.drawText(
-        "Apresente este PDF na entrada do Parque Mundo Novo. O QR Code sera validado na portaria. Este ingresso podera ser utilizado apenas uma vez.",
+        validadeElevadorAte ? "Elevador: use quando a atracao estiver em funcionamento. A data escolhida nao garante funcionamento durante a manutencao. Cada acesso pode ser utilizado uma vez." : "Apresente este PDF na entrada do Parque Mundo Novo. O QR Code sera validado na portaria. Este ingresso podera ser utilizado apenas uma vez.",
         {
             x: 70,
-            y: 110,
+            y: 105,
             size: 11,
             font,
             color: rgb(0.35, 0.35, 0.35),
