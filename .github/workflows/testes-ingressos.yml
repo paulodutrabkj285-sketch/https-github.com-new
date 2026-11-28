@@ -1,0 +1,18 @@
+name: Testes de ingressos
+on:
+  pull_request:
+    branches: [main]
+    types: [opened, synchronize, reopened, ready_for_review]
+permissions:
+  contents: read
+jobs:
+  testes:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+          cache: npm
+      - run: npm ci --ignore-scripts
+      - run: node --test tests/combo-parque-elevador.test.cjs tests/reenviar-ingresso.test.cjs tests/pix-confirmacao.test.cjs tests/cortesia.test.cjs
