@@ -1,5 +1,5 @@
 "use client";
-import { INICIO_BLOQUEIO_ELEVADOR, AVISO_MANUTENCAO_ELEVADOR, dataElevadorBloqueada } from "@/lib/preco-elevador";
+import { INICIO_BLOQUEIO_ELEVADOR, AVISO_RESERVA_ELEVADOR, dataElevadorBloqueada } from "@/lib/preco-elevador";
 
 import {
   Agencia,
@@ -934,7 +934,7 @@ export default function ReservaParceiroPage() {
   ====================================== */
 
   function validarDadosReserva() {
-    if (temElevador && (dataElevadorBloqueada(dataVisita) || dataHoje >= INICIO_BLOQUEIO_ELEVADOR)) return AVISO_MANUTENCAO_ELEVADOR;
+    if (temElevador && (dataElevadorBloqueada(dataVisita) || dataHoje >= INICIO_BLOQUEIO_ELEVADOR)) return AVISO_RESERVA_ELEVADOR;
     if (!agencia) {
       return "Cadastro da agência não identificado.";
     }
@@ -2742,7 +2742,7 @@ ${observacoes ||
                   <span className="font-medium">
                     Elevador Panorâmico
                   </span>
-                  <p className="mt-2 rounded-xl bg-amber-50 p-3 text-sm font-semibold text-amber-950">{AVISO_MANUTENCAO_ELEVADOR} O Parque permanece aberto.</p>
+                  <p className="mt-2 rounded-xl bg-amber-50 p-3 text-sm font-semibold text-amber-950">{AVISO_RESERVA_ELEVADOR} O Parque permanece aberto.</p>
 
                   <div className="mt-2 flex gap-3">
 
