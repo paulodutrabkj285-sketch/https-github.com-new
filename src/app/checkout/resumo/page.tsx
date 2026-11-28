@@ -14,6 +14,7 @@ type TipoDocumentoEstrangeiro =
   | "";
 
 export default function ResumoPage() {
+  const [bloqueadoManutencao, setBloqueadoManutencao] = useState(false);
   const [pedidoCarregado, setPedidoCarregado] = useState(false);
   const [erroPedido, setErroPedido] = useState("");
   const [desconto, setDesconto] = useState(0);
@@ -302,6 +303,7 @@ export default function ResumoPage() {
         setValorParque(totalParque);
         setValorElevador(totalElevador);
 
+        setBloqueadoManutencao(pedidoElevadorBloqueado(pedido));
         setPedidoCarregado(true);
       })
       .catch(() => {
@@ -354,7 +356,7 @@ export default function ResumoPage() {
 
   const dataPrincipal =
     dataVisita || dataEntrada || "";
-  const bloqueadoManutencao = pedidoElevadorBloqueado({ tipo, produto, quantidade, quantidadeElevador, dataVisita: dataPrincipal });
+
 
   const valorParqueFormatado =
     valorParque.toLocaleString("pt-BR", {
@@ -698,7 +700,7 @@ export default function ResumoPage() {
               </p>
             )}
 
-            {bloqueadoManutencao && <div role="alert" className="mb-4 rounded-xl border border-amber-300 bg-amber-50 p-4 text-amber-950"><p className="font-bold">Elevador temporariamente indisponível para esta visita.</p><p className="mt-2 text-sm">{AVISO_MANUTENCAO_ELEVADOR}</p><Link href="/ingressos/parque" className="mt-3 inline-block font-bold underline">Escolher outra data ou comprar somente Parque</Link></div>}
+            {bloqueadoManutencao && <div role="alert" className="mb-4 rounded-xl border border-amber-300 bg-amber-50 p-4 text-amber-950"><p className="font-bold">Confirme a ciência da manutenção em uma nova compra.</p><p className="mt-2 text-sm">{AVISO_MANUTENCAO_ELEVADOR}</p><Link href="/ingressos" className="mt-3 inline-block font-bold underline">Voltar à compra de ingressos</Link></div>}
             {pedidoCarregado && !bloqueadoManutencao && (
               <Link
                 href={`/checkout/pagamento?${queryPagamento}`}
