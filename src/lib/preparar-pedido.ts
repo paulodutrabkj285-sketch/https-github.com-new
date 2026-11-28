@@ -1,5 +1,5 @@
 import type { PedidoInput } from "./pedidos";
-import { calcularPrecoElevador } from "./preco-elevador";
+import { calcularPrecoElevador, cienciaElevadorValida, validadeElevadorCivil } from "./preco-elevador";
 
 function gerarCodigoIngresso() {
 
@@ -136,6 +136,7 @@ export function prepararPedido(dados: PedidoInput) {
       ? valorParque + valorElevador
       : dados.valorTotal;
 
+  const criadoEm = new Date().toISOString();
   return {
         /*
          * Mantém compatibilidade com os pedidos antigos.
@@ -193,11 +194,8 @@ export function prepararPedido(dados: PedidoInput) {
           qrCodeIngressoElevador: codigoIngressoElevador,
         } : { expiracaoPix: gerarExpiracaoPix() }),
 
-        createdAt:
-
-          new Date()
-
-            .toISOString(),
+        createdAt: criadoEm,
+        ...(quantidadeElevador > 0 && cienciaElevadorValida(dados) ? { validadeElevadorAte: validadeElevadorCivil(criadoEm) } : {}),
 
   };
 }
