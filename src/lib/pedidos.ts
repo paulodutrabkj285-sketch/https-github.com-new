@@ -57,7 +57,7 @@ import {
 
 
 import { auth, db } from "./firebase";
-import { AVISO_ACEITE_ELEVADOR, cienciaElevadorValida, ingressoNovoElevadorExpirado, AVISO_MANUTENCAO_ELEVADOR, dataElevadorBloqueada, hojeNoParque, pedidoElevadorBloqueado, quantidadeElevadorNoPedido, type DadosElevadorManutencao } from "./preco-elevador";
+import { AVISO_ACEITE_ELEVADOR, cienciaElevadorValida, ingressoNovoElevadorExpirado, dataElevadorBloqueada, hojeNoParque, pedidoElevadorBloqueado, quantidadeElevadorNoPedido, type DadosElevadorManutencao } from "./preco-elevador";
 
 
 
