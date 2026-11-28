@@ -17,7 +17,7 @@ function carregar(file, mocks = {}, globals = {}) {
     ...globals,
   })((id) => {
     if (Object.hasOwn(mocks, id)) return mocks[id];
-    if (['https', 'crypto'].includes(id)) return require(id);
+    if (['https', 'crypto', 'net'].includes(id)) return require(id);
     throw new Error(`Dependência externa não simulada: ${id}`);
   }, module, module.exports);
   return module.exports;
@@ -375,7 +375,7 @@ test('promoção Elevador preserva valores e valida pedido promocional', () => {
   assert.equal(mod.valorPromocionalValido({ tipo: 'elevador', origem: 'site', promocao: mod.PROMOCAO_ELEVADOR, quantidade: 2, valorTotal: 150 }), false);
 });
 
-test('janela Efí considera somente 18/11 em São Paulo e exclui 14h em ponto', () => {
+test('janelas Efí respeitam os horários locais e o fim exclusivo', () => {
   const { efiDisponivelParaCriacao } = carregar('src/lib/efi-pix.ts', {
     axios: {}, qrcode: {}, '@/lib/sicredi-pix': {},
   });
@@ -383,8 +383,10 @@ test('janela Efí considera somente 18/11 em São Paulo e exclui 14h em ponto', 
     ['2026-11-18T02:59:59.999Z', false],
     ['2026-11-18T03:00:00.000Z', true],
     ['2026-11-18T16:59:59.999Z', true],
-    ['2026-11-18T17:00:00.000Z', false],
-    ['2026-11-19T09:00:00.000Z', false],
+    ['2026-11-18T17:00:00.000Z', true],
+    ['2026-11-19T16:29:59.999Z', true],
+    ['2026-11-19T16:30:00.000Z', false],
+    ['2026-11-28T10:00:00.000Z', false],
   ]) assert.equal(efiDisponivelParaCriacao(Date.parse(instante)), esperado);
 });
 
