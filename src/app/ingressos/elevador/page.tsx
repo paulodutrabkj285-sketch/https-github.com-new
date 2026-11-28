@@ -1,5 +1,5 @@
 "use client";
-import { DATA_LIMITE_ELEVADOR, INICIO_BLOQUEIO_ELEVADOR, AVISO_MANUTENCAO_ELEVADOR, dataElevadorBloqueada } from "@/lib/preco-elevador";
+import { AVISO_MANUTENCAO_ELEVADOR, AVISO_ACEITE_ELEVADOR, TEXTO_CIENCIA_ELEVADOR, dadosCienciaElevador, validadeElevadorCivil } from "@/lib/preco-elevador";
 import PromocaoElevador from "@/components/PromocaoElevador";
 
 import {
@@ -24,6 +24,7 @@ type TipoDocumentoEstrangeiro =
 export default function ElevadorPage() {
   const router = useRouter();
 
+  const [aceiteDataElevador, setAceiteDataElevador] = useState("");
   const [nome, setNome] = useState("");
 
   const [tipoDocumento, setTipoDocumento] =
@@ -232,7 +233,8 @@ export default function ElevadorPage() {
   }
 
   async function continuarParaResumo() {
-    if (dataElevadorBloqueada(dataVisita) || dataMinimaVisita >= INICIO_BLOQUEIO_ELEVADOR) { alert(AVISO_MANUTENCAO_ELEVADOR); return; }
+    if (!dataVisita || aceiteDataElevador !== dataVisita) { alert(AVISO_ACEITE_ELEVADOR); return; }
+    if (dataVisita > validadeElevadorCivil(dataMinimaVisita)) { alert("Escolha uma data dentro de 12 meses da compra."); return; }
     const nomeFinal =
       nome.trim();
 
@@ -422,6 +424,7 @@ export default function ElevadorPage() {
           emailNormalizado,
 
         dataVisita,
+        ...dadosCienciaElevador(dataVisita),
 
         quantidade,
 
@@ -609,7 +612,7 @@ export default function ElevadorPage() {
             <p className="mt-2 text-sm leading-relaxed">{AVISO_MANUTENCAO_ELEVADOR}</p>
             <p className="mt-2 text-sm font-bold">O Parque Mundo Novo permanece aberto normalmente.</p>
           </div>
-        {dataMinimaVisita < INICIO_BLOQUEIO_ELEVADOR && <PromocaoElevador />}
+        <PromocaoElevador />
 
         <section className="mt-8 grid grid-cols-1 gap-6 lg:grid-cols-[2fr_1fr]">
 
@@ -925,8 +928,7 @@ export default function ElevadorPage() {
                   type="date"
                   value={dataVisita}
                   min={dataMinimaVisita}
-                  max={DATA_LIMITE_ELEVADOR}
-                  disabled={dataMinimaVisita >= INICIO_BLOQUEIO_ELEVADOR}
+                  max={validadeElevadorCivil(dataMinimaVisita)}
                   onChange={(e) =>
                     setDataVisita(
                       e.target.value
@@ -1090,12 +1092,16 @@ export default function ElevadorPage() {
               {valorTotalFormatado}
             </p>
 
+            <label className="mb-4 flex items-start gap-3 rounded-xl border-2 border-amber-400 bg-amber-50 p-4 text-sm font-semibold text-amber-950">
+              <input type="checkbox" className="mt-1 h-5 w-5 shrink-0 accent-green-600" checked={aceiteDataElevador === dataVisita && Boolean(dataVisita)} onChange={e => setAceiteDataElevador(e.target.checked ? dataVisita : "")} disabled={!dataVisita} />
+              <span>{TEXTO_CIENCIA_ELEVADOR}</span>
+            </label>
             <button
               type="button"
               onClick={
                 continuarParaResumo
               }
-              disabled={salvando || dataElevadorBloqueada(dataVisita) || dataMinimaVisita >= INICIO_BLOQUEIO_ELEVADOR}
+              disabled={salvando || !dataVisita || aceiteDataElevador !== dataVisita}
               className="w-full rounded-2xl bg-green-600 px-5 py-4 text-lg font-bold text-white shadow-lg transition hover:bg-green-500 disabled:cursor-not-allowed disabled:opacity-70"
             >
 
