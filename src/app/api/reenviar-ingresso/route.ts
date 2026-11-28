@@ -1,3 +1,4 @@
+import { validadeNovaElevador } from "@/lib/preco-elevador";
 import { PROMOCAO_PARQUE_ELEVADOR } from "@/lib/preco-elevador";
 import {
     NextRequest,
@@ -511,6 +512,7 @@ export async function POST(
                                 pedido.dataVisita ||
                                 pedido.dataEntrada ||
                                 "",
+                            validadeElevadorAte: pedido.validadeElevadorMeses === 12 ? validadeNovaElevador(pedido) : undefined,
                         }
                     );
 
@@ -683,6 +685,7 @@ export async function POST(
                         pedido.dataVisita ||
                         pedido.dataEntrada ||
                         "",
+                    validadeElevadorAte: pedido.tipo === "elevador" && pedido.validadeElevadorMeses === 12 ? validadeNovaElevador(pedido) : undefined,
                 }
             );
 
