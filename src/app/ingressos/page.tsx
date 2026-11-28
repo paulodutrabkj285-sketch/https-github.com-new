@@ -766,7 +766,7 @@ export default function IngressosPage() {
 
 
 
-    "Ingresso válido por 6 meses a partir da data da compra.",
+    "Parque: validade de 6 meses. Novos ingressos do Elevador: validade de 12 meses a partir da compra.",
 
 
 
@@ -1072,7 +1072,7 @@ export default function IngressosPage() {
 
 
 
-        "Seu ingresso é válido por 6 meses a partir da data da compra. Dentro desse período, você escolhe o melhor dia para sua visita.",
+        "O Parque mantém validade de 6 meses. Os novos ingressos do Elevador têm validade de 12 meses da compra e podem ser utilizados quando a atração estiver em funcionamento. Ingressos anteriores mantêm as condições contratadas.",
 
 
 
