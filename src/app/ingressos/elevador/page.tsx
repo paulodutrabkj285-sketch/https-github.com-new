@@ -929,16 +929,12 @@ export default function ElevadorPage() {
                   value={dataVisita}
                   min={dataMinimaVisita}
                   max={validadeElevadorCivil(dataMinimaVisita)}
-                  onChange={(e) =>
-                    setDataVisita(
-                      e.target.value
-                    )
-                  }
+                  onChange={(e) => { setAceiteDataElevador(""); setDataVisita(e.target.value); }}
                   className={inputClass}
                 />
 
                 <p className="mt-2 text-xs text-gray-500">
-                  Última data disponível: 11/12/2026. Datas posteriores estão bloqueadas preventivamente.
+                  Escolha a data desejada. Durante a manutenção, o ingresso poderá ser utilizado em outra data, dentro dos 12 meses de validade.
                 </p>
 
               </Campo>
