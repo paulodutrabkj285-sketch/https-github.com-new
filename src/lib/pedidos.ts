@@ -73,6 +73,7 @@ export type PedidoInput = {
   aceiteManutencaoElevadorTexto?: string;
   validadeElevadorMeses?: number;
   validadeElevadorAte?: string;
+  cienciaElevadorConferidaEm?: string;
   /** Emissão gratuita administrativa; ausente nos pedidos comuns. */
   cortesia?: boolean;
 
