@@ -57,7 +57,7 @@ import {
 
 
 import { auth, db } from "./firebase";
-import { AVISO_MANUTENCAO_ELEVADOR, dataElevadorBloqueada, hojeNoParque, pedidoElevadorBloqueado, quantidadeElevadorNoPedido, type DadosElevadorManutencao } from "./preco-elevador";
+import { AVISO_ACEITE_ELEVADOR, cienciaElevadorValida, ingressoNovoElevadorExpirado, dataElevadorBloqueada, hojeNoParque, pedidoElevadorBloqueado, quantidadeElevadorNoPedido, type DadosElevadorManutencao } from "./preco-elevador";
 
 
 
@@ -66,6 +66,14 @@ import { AVISO_MANUTENCAO_ELEVADOR, dataElevadorBloqueada, hojeNoParque, pedidoE
 
 
 export type PedidoInput = {
+  aceiteManutencaoElevador?: boolean;
+  aceiteManutencaoElevadorEm?: string;
+  aceiteManutencaoElevadorData?: string;
+  aceiteManutencaoElevadorVersao?: string;
+  aceiteManutencaoElevadorTexto?: string;
+  validadeElevadorMeses?: number;
+  validadeElevadorAte?: string;
+  cienciaElevadorConferidaEm?: string;
   /** Emissão gratuita administrativa; ausente nos pedidos comuns. */
   cortesia?: boolean;
 
@@ -1429,7 +1437,8 @@ function limparCpf(
 
 
 export async function criarPedido(dados: PedidoInput) {
-  if (pedidoElevadorBloqueado(dados)) throw new Error(AVISO_MANUTENCAO_ELEVADOR);
+  if (quantidadeElevadorNoPedido(dados) !== 0 && (!dados.origem || dados.origem === "site") && !dados.cortesia && !dados.reservaAgenciaId && !cienciaElevadorValida(dados)) throw new Error(AVISO_ACEITE_ELEVADOR);
+  if (pedidoElevadorBloqueado(dados)) throw new Error(AVISO_ACEITE_ELEVADOR);
   const ref = await addDoc(collection(db, "pedidos"), prepararPedido(dados));
   return ref.id;
 }
@@ -3523,6 +3532,7 @@ export async function registrarValidacaoPedido(
     const snap = await tx.get(referencia);
     if (!snap.exists()) throw new Error("Pedido não encontrado.");
     if (pedidoReembolsado(snap.data())) throw new Error(MENSAGEM_INGRESSO_REEMBOLSADO);
+    if (("elevadorQuantidadeValidada" in dados || dados.elevadorValidado === true) && ingressoNovoElevadorExpirado(snap.data())) throw new Error("INGRESSO DO ELEVADOR EXPIRADO");
     tx.update(referencia, { ...dados, updatedAt: new Date().toISOString() });
   });
 }

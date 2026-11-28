@@ -7,6 +7,7 @@ import { gerarPdfIngresso } from "@/lib/pdf";
 
 
 type EnviarIngressoEmailParams = {
+  validadeElevadorAte?: string;
 
 
 
@@ -1111,6 +1112,7 @@ export async function enviarIngressoPorEmail({
 
   whatsappPdfUrl,
 
+  validadeElevadorAte,
   modoCorrecaoElevador = false,
 
 
@@ -1216,6 +1218,7 @@ export async function enviarIngressoPorEmail({
 
 
     dataVisita,
+    validadeElevadorAte: ehElevador ? validadeElevadorAte : undefined,
 
 
 
@@ -1280,6 +1283,8 @@ export async function enviarIngressoPorEmail({
       ? `<p><strong>Data informada:</strong> ${escaparHtml(dataVisitaFormatada)}</p>`
       : ""
     }
+
+        ${validadeElevadorAte ? `<div style="background:#ecfdf5; border:1px solid #86efac; color:#14532d; padding:18px; border-radius:14px; margin-top:20px;"><strong>Validade: 12 meses a partir da compra, até ${escaparHtml(formatarData(validadeElevadorAte))}.</strong><p>O Elevador tem manutenção prevista a partir de 19/12/2026, sem data confirmada de reabertura. A data escolhida não garante funcionamento durante a manutenção. Use seu ingresso quando a atração estiver em operação, dentro da validade.</p><p>Se precisar de reagendamento ou reembolso, entre em contato com a administração do Parque.</p></div>` : ""}
 
         <div style="background:#fff7ed; border:1px solid #fdba74; color:#7c2d12; padding:18px; border-radius:14px; margin-top:20px;">
           <h3 style="margin-top:0;">⚠️ Atenção</h3>
@@ -3161,6 +3166,7 @@ export async function enviarIngressoPorEmail({
 
 
 type EnviarCorrecaoElevadorEmailParams = {
+  validadeElevadorAte?: string;
   para: string;
   nome: string;
   quantidade: number;
@@ -3176,6 +3182,7 @@ export async function enviarCorrecaoIngressoElevadorPorEmail({
   codigoIngressoElevador,
   pedidoId,
   dataVisita,
+  validadeElevadorAte,
 }: EnviarCorrecaoElevadorEmailParams) {
   const codigo =
     String(
@@ -3198,6 +3205,7 @@ export async function enviarCorrecaoIngressoElevadorPorEmail({
       codigo,
     pedidoId,
     dataVisita,
+    validadeElevadorAte,
     modoCorrecaoElevador:
       true,
   });

@@ -387,7 +387,7 @@ export default function AdminPedidosPage() {
                   <div className="rounded-xl bg-white p-3"><p className="text-xs font-bold">Saldo pago conhecido no período</p><p className="text-2xl font-black">{quantidadePagaConhecida}</p>{pagosAfetados.some(p => p.saldo === null) && <p className="text-xs">Há registros sem quantidade informada.</p>}</div>
                   <div className="rounded-xl bg-white p-3"><p className="text-xs font-bold">Outros registros / revisar</p><p className="text-2xl font-black">{afetados.length - pagosAfetados.length}</p></div>
                 </div>
-                <p className="text-xs">A validade é estimada em seis meses da compra, ou da visita para reservas e pedidos legados sem data de compra. O validador exclusivo não confere a validade; por isso casos antigos ou sem data aparecem para revisão. Ingressos totalmente usados e reembolsados são excluídos. A consulta lê as duas coleções completas somente quando solicitada.</p>
+                <p className="text-xs">A validade considera 12 meses para novos ingressos do Elevador com ciência registrada e estima seis meses para os anteriores, ou usa a visita para reservas e pedidos legados sem data de compra. Casos antigos ou sem data aparecem para revisão. Ingressos totalmente usados e reembolsados são excluídos. A consulta lê as duas coleções completas somente quando solicitada.</p>
                 <label className="block text-sm font-bold">Exibir
                   <select value={filtroManutencao} onChange={e => setFiltroManutencao(e.target.value)} className="ml-2 rounded-lg border bg-white p-2">
                     <option value="todos">Todos</option><option value="agendado">Agendados a partir de 12/12</option>

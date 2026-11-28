@@ -39,6 +39,7 @@ export default function TermosDeUsoPage() {
                     até 6 meses a partir da data da compra.
                 </p>
 
+                <p className="mt-2">Os novos ingressos do Elevador Panorâmico adquiridos no site sob a política de manutenção identificada no pedido têm validade de 12 meses a partir da compra. Durante a manutenção, a atração fica indisponível; a data selecionada não garante funcionamento. No combo, o acesso ao Parque mantém seis meses e o acesso ao Elevador tem validade própria. As condições dos ingressos anteriores e os direitos de reagendamento ou reembolso são preservados.</p>
                 <h2 className="mt-6 text-xl font-bold text-green-800">
                     3. Utilização do Ingresso
                 </h2>

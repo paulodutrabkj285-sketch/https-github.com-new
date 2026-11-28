@@ -1,4 +1,5 @@
 "use client";
+import { validadeNovaElevador } from "@/lib/preco-elevador";
 
 
 
@@ -590,6 +591,17 @@ export default function PedidoDetalhePage() {
 
 
 
+          {temElevador && <section className="mt-6 rounded-2xl border border-amber-200 bg-amber-50 p-4 text-sm text-amber-950">
+            <h2 className="mb-2 font-bold">Ciência da manutenção e validade do Elevador</h2>
+            {pedido.aceiteManutencaoElevador === true ? <>
+              <p><strong>Data escolhida no aceite:</strong> {formatarData(pedido.aceiteManutencaoElevadorData)}</p>
+              <p><strong>Ciência registrada:</strong> {formatarDataHora(pedido.aceiteManutencaoElevadorEm)}</p>
+              <p><strong>Conferida na confirmação do pagamento:</strong> {formatarDataHora(pedido.cienciaElevadorConferidaEm)}</p>
+              <p><strong>Versão:</strong> {pedido.aceiteManutencaoElevadorVersao}</p>
+              <p><strong>Validade do Elevador:</strong> {formatarData(validadeNovaElevador(pedido))}</p>
+              <p className="mt-2">{pedido.aceiteManutencaoElevadorTexto}</p>
+            </> : <p>Pedido sem registro da nova política; conferir condições originais.</p>}
+          </section>}
           <div className="mt-6 grid gap-6 lg:grid-cols-2">
 
             <Bloco titulo="Dados do Cliente">

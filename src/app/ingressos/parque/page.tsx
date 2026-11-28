@@ -1,5 +1,5 @@
 "use client";
-import { DATA_LIMITE_ELEVADOR, INICIO_BLOQUEIO_ELEVADOR, AVISO_MANUTENCAO_ELEVADOR, dataElevadorBloqueada } from "@/lib/preco-elevador";
+import { AVISO_MANUTENCAO_ELEVADOR, AVISO_ACEITE_ELEVADOR, TEXTO_CIENCIA_ELEVADOR, dadosCienciaElevador, validadeElevadorCivil } from "@/lib/preco-elevador";
 
 import { useEffect, useMemo, useState } from "react";
 
@@ -231,10 +231,8 @@ export default function ParquePage() {
 
     );
 
-  const elevadorIndisponivel = dataElevadorBloqueada(dataVisita) || dataMinimaVisita >= INICIO_BLOQUEIO_ELEVADOR;
-  useEffect(() => {
-    if (elevadorIndisponivel && !comboPromocional) setQuantidadeElevador(0);
-  }, [elevadorIndisponivel, comboPromocional]);
+  const [aceiteDataElevador, setAceiteDataElevador] = useState("");
+  const temElevadorNaCompra = comboPromocional || quantidadeElevador > 0;
 
   function alterarQuantidadeParque(novaQuantidade: number) {
     setQuantidade(novaQuantidade);
@@ -242,7 +240,6 @@ export default function ParquePage() {
   }
 
   function alterarQuantidadeElevador(novaQuantidade: number) {
-    if (elevadorIndisponivel && novaQuantidade > 0) return;
     if (comboPromocional) {
       alterarQuantidadeParque(Math.max(1, novaQuantidade));
     } else {
@@ -727,7 +724,8 @@ export default function ParquePage() {
 
   async function continuarParaResumo() {
     if (verificandoCombo || erroCombo) return;
-    if ((comboPromocional || quantidadeElevador > 0) && elevadorIndisponivel) { alert(AVISO_MANUTENCAO_ELEVADOR); return; }
+    if (temElevadorNaCompra && (!dataVisita || aceiteDataElevador !== dataVisita)) { alert(AVISO_ACEITE_ELEVADOR); return; }
+    if (temElevadorNaCompra && dataVisita > validadeElevadorCivil(dataMinimaVisita, 6)) { alert("Escolha uma data dentro de seis meses para o Parque; o acesso ao Elevador terá validade própria de 12 meses."); return; }
 
 
     const nomeFinal =
@@ -1069,6 +1067,7 @@ export default function ParquePage() {
           emailNormalizado,
 
         dataVisita,
+        ...(temElevadorNaCompra ? dadosCienciaElevador(dataVisita) : {}),
 
         quantidade,
 
@@ -2089,19 +2088,9 @@ export default function ParquePage() {
                     dataMinimaVisita
 
                   }
-                  max={comboPromocional ? DATA_LIMITE_ELEVADOR : undefined}
+                  max={temElevadorNaCompra ? validadeElevadorCivil(dataMinimaVisita, 6) : undefined}
 
-                  onChange={(e) =>
-
-                    setDataVisita(
-
-                      e.target
-
-                        .value
-
-                    )
-
-                  }
+                  onChange={(e) => { setAceiteDataElevador(""); setDataVisita(e.target.value); }}
 
                   className={
 
@@ -2196,7 +2185,7 @@ export default function ParquePage() {
                     🛗 Elevador Panorâmico
 
                   </h3>
-                  {elevadorIndisponivel && <p role="alert" className="mt-3 rounded-xl bg-amber-100 p-3 font-bold text-amber-950">Elevador indisponível para esta data. {comboPromocional ? "Escolha uma data até 11/12 ou compre somente o Parque." : "Você pode continuar com o ingresso do Parque."} {comboPromocional && <Link className="underline" href="/ingressos/parque">Comprar somente Parque</Link>}</p>}
+                  {temElevadorNaCompra && <p className="mt-3 rounded-xl bg-amber-50 p-3 text-sm text-amber-950">O acesso ao Elevador terá validade de 12 meses; o Parque mantém seis meses. Confira o aviso antes de pagar.</p>}
 
                   <p className="mt-2 max-w-2xl text-sm leading-relaxed text-gray-600">
 
@@ -2285,7 +2274,6 @@ export default function ParquePage() {
                       alterarQuantidadeElevador(quantidadeElevador + 1)
 
                     }
-                    disabled={elevadorIndisponivel}
                     className={contadorClass + " disabled:opacity-40"}
 
                   >
@@ -2578,6 +2566,10 @@ export default function ParquePage() {
               </Link>
             </div>
 
+            {temElevadorNaCompra && (<label className="mb-4 flex items-start gap-3 rounded-xl border-2 border-amber-400 bg-amber-50 p-4 text-sm font-semibold text-amber-950">
+              <input type="checkbox" className="mt-1 h-5 w-5 shrink-0 accent-green-600" checked={aceiteDataElevador === dataVisita && Boolean(dataVisita)} onChange={e => setAceiteDataElevador(e.target.checked ? dataVisita : "")} disabled={!dataVisita} />
+              <span>{TEXTO_CIENCIA_ELEVADOR}</span>
+            </label>)}
             <button
 
               type="button"
@@ -2590,7 +2582,7 @@ export default function ParquePage() {
 
               disabled={
 
-                salvando || verificandoCombo || Boolean(erroCombo) || ((comboPromocional || quantidadeElevador > 0) && elevadorIndisponivel) ||
+                salvando || verificandoCombo || Boolean(erroCombo) || (temElevadorNaCompra && (!dataVisita || aceiteDataElevador !== dataVisita)) ||
 
                 !aceiteNaturalExtremo
 

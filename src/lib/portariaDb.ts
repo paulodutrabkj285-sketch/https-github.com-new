@@ -1,3 +1,4 @@
+import { ingressoNovoElevadorExpirado } from "./preco-elevador";
 import {
 
     Pedido,
@@ -1108,6 +1109,8 @@ export async function registrarValidacaoOffline(
     if (pedido && pedidoReembolsado(pedido)) {
         throw new Error(MENSAGEM_INGRESSO_REEMBOLSADO);
     }
+
+    if (pedido && local === "elevador" && ingressoNovoElevadorExpirado(pedido)) throw new Error("INGRESSO DO ELEVADOR EXPIRADO");
 
     await salvarPendencia(
 
@@ -2524,6 +2527,7 @@ async function sincronizarValidacaoPedidoSeguro(
         const status = String(atual.statusOperacional || "ativo").toLowerCase();
         if (pedidoReembolsado(atual) || ["cancelado", "bloqueado"].includes(status)) return "cancelado";
         if (atual.statusPagamento !== "pago") throw new Error("Pagamento não confirmado no servidor.");
+        if (("elevadorQuantidadeValidada" in dados || dados.elevadorValidado === true) && ingressoNovoElevadorExpirado(atual, typeof dados.elevadorValidadoEm === "string" && Number.isFinite(Date.parse(dados.elevadorValidadoEm)) ? new Date(dados.elevadorValidadoEm) : new Date())) return "cancelado";
         const camposPermitidos = [
             "validadoPor", "validadoEm", "utilizadoEm", "statusOperacional",
             "cachoeiraMundoNovoValidado", "cachoeiraMundoNovoValidadoPor",

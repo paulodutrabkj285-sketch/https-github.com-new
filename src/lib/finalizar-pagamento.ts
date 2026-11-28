@@ -1,5 +1,5 @@
 import { pedidoComboValidoNoServidor } from "@/lib/combo-parque-elevador-server";
-import { comboParqueElevadorAtivo } from "@/lib/preco-elevador";
+import { comboParqueElevadorAtivo, validadeNovaElevador, cienciaElevadorValida } from "@/lib/preco-elevador";
 import { lerNotificacaoPagbank, pagamentoPagbank } from "@/lib/pagbank-notificacao";
 import { randomUUID } from "crypto";
 import {
@@ -1236,6 +1236,7 @@ export async function finalizarPagamento({
             atual.origem !== "parceiro" && !atual.reservaAgenciaId && !atual.agenciaId && atual.cortesia !== true;
         tx.update(ref, {
             ...dadosPagamento,
+            ...(atual.validadeElevadorMeses === 12 && cienciaElevadorValida(atual) ? { cienciaElevadorConferidaEm: dataConfirmacao } : {}),
             ...(ocultarNoAdmin ? { ocultarNoAdmin: true } : {}),
             updatedAt: dataConfirmacao,
         });
@@ -1552,6 +1553,7 @@ async function tentarEnviarEmailSemLease({
                     pedidoId,
 
                     dataVisita,
+                    validadeElevadorAte: pedido.validadeElevadorMeses === 12 ? validadeNovaElevador(pedido) : undefined,
                 }
             );
 
@@ -1635,6 +1637,7 @@ async function tentarEnviarEmailSemLease({
                         pedidoId,
 
                         dataVisita,
+                        validadeElevadorAte: pedido.tipo === "elevador" && pedido.validadeElevadorMeses === 12 ? validadeNovaElevador(pedido) : undefined,
 
                         telefone,
 
@@ -1934,6 +1937,7 @@ export async function reenviarCorrecaoIngressoElevador(
                     pedido.dataVisita ||
                     pedido.dataEntrada ||
                     "",
+                validadeElevadorAte: pedido.validadeElevadorMeses === 12 ? validadeNovaElevador(pedido) : undefined,
             }
         );
 

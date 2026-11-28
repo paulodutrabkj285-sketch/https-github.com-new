@@ -13,6 +13,7 @@ function carregar(file, mocks = {}, env = {}) {
     Date, URL, process: { env }, console: { log() {}, error() {} },
   })(id => {
     if (Object.hasOwn(mocks, id)) return mocks[id];
+    if (id === 'node:crypto') return require(id);
     throw new Error(`Dependência não simulada: ${id}`);
   }, module, module.exports);
   return module.exports;
@@ -34,6 +35,9 @@ function cenario({ claims = { admin: true }, uid = 'admin-teste', invalido = fal
       });
     },
     updateDoc: async (ref, dados) => pedidos.set(ref.path, { ...pedidos.get(ref.path), ...dados }),
+    collection: (_db, col) => col, where: (...args) => args, or: (...args) => args,
+    limit: n => n, query: (col, filtros, limite) => ({ col, filtros, limite }),
+    getDocs: async ({ filtros }) => ({ empty: ![...pedidos.values()].some(p => filtros.some(([campo, , valor]) => p[campo] === valor)) }),
   };
   const preco = carregar('src/lib/preco-elevador.ts');
   const preparar = carregar('src/lib/preparar-pedido.ts', { './preco-elevador': preco });
