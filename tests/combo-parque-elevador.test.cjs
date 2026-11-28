@@ -43,6 +43,7 @@ const dados = {
   tipoDocumento: 'cpf', cpf: '12345678901', documento: '12345678901',
   dataVisita: '2026-12-11', quantidade: 1, quantidadeParque: 1, quantidadeElevador: 1,
   aceiteNaturalExtremo: true,
+  aceiteManutencaoElevador: true, aceiteManutencaoElevadorData: '2026-12-11',
 };
 
 function cenario() {
@@ -298,7 +299,7 @@ test('Purchase usa valorPago do pedido confirmado; pendente não dispara evento'
 });
 
 
-test('manutenção: avulso e combo bloqueados a partir de 12/12; Parque permanece disponível', async () => {
+test('manutenção: exige ciência para avulso e combo; Parque permanece disponível', async () => {
   const agora = new Date('2026-11-27T15:00:00Z');
   assert.equal(preco.pedidoElevadorBloqueado({ tipo: 'elevador', quantidade: 1, dataVisita: '2026-12-11' }, agora), false);
   assert.equal(preco.pedidoElevadorBloqueado({ tipo: 'elevador', quantidade: 1, dataVisita: '2026-12-12' }, agora), true);
@@ -310,6 +311,19 @@ test('manutenção: avulso e combo bloqueados a partir de 12/12; Parque permanec
   const resposta = await c.route.POST(c.request({ ...dados, dataVisita: '2026-12-12' }, token));
   assert.equal(resposta.status, 409);
   assert.equal(c.pedidos.size, 0);
+  const aceito = await c.route.POST(c.request({ ...dados, dataVisita: '2026-12-23', aceiteManutencaoElevadorData: '2026-12-23' }, token));
+  assert.equal(aceito.status, 200);
+  const pedido = c.pedidos.get(aceito.body.pedidoId);
+  assert.equal(pedido.aceiteManutencaoElevador, true);
+  assert.equal(pedido.validadeElevadorMeses, 12);
+  assert.equal(pedido.validadeElevadorAte, '2027-11-27');
+  assert.equal(preco.pedidoElevadorBloqueado(pedido, agora), false);
+  assert.equal(preco.pedidoElevadorBloqueado({...pedido,dataVisita:'2026-12-24'}, agora), true);
+  assert.equal(servidor.pedidoComboValidoNoServidor(aceito.body.pedidoId, {...pedido, validadeElevadorMeses: 6}), false);
+  assert.equal(preco.pedidoElevadorBloqueado({...pedido, origem:'parceiro'}, agora), true);
+  assert.equal(preco.ingressoNovoElevadorExpirado(pedido, new Date('2027-11-27T23:59:00-03:00')), false);
+  assert.equal(preco.ingressoNovoElevadorExpirado(pedido, new Date('2027-11-28T00:00:00-03:00')), true);
+  assert.equal(preco.validadeElevadorCivil('2028-02-29'), '2029-02-28');
 });
 
 
