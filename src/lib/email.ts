@@ -1189,7 +1189,7 @@ export async function enviarIngressoPorEmail({
   }
 
   const produtoPdf =
-    ehElevador
+    ehElevador && !normalizarProdutoIngresso(produto).includes("meia entrada")
       ? "Elevador Panorâmico"
       : produto;
 
@@ -1284,6 +1284,7 @@ export async function enviarIngressoPorEmail({
       : ""
     }
 
+        ${normalizarProdutoIngresso(produto).includes("meia entrada") ? `<p style="background:#ecfdf5; color:#14532d; padding:14px;"><strong>Meia-entrada — Idosos e PcD:</strong> cada visitante deve apresentar documento de identificação e comprovação do benefício na chegada ao Elevador. Não cumulativa com promoções.</p>` : ""}
         ${validadeElevadorAte ? `<div style="background:#ecfdf5; border:1px solid #86efac; color:#14532d; padding:18px; border-radius:14px; margin-top:20px;"><strong>Validade: 12 meses a partir da compra, até ${escaparHtml(formatarData(validadeElevadorAte))}.</strong><p>O Elevador tem manutenção prevista a partir de 19/12/2026, sem data confirmada de reabertura. A data escolhida não garante funcionamento durante a manutenção. Use seu ingresso quando a atração estiver em operação, dentro da validade.</p><p>Se precisar de reagendamento ou reembolso, entre em contato com a administração do Parque.</p></div>` : ""}
 
         <div style="background:#fff7ed; border:1px solid #fdba74; color:#7c2d12; padding:18px; border-radius:14px; margin-top:20px;">
