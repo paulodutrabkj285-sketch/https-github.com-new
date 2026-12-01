@@ -612,6 +612,12 @@ export default function ElevadorPage() {
             <p className="mt-2 text-sm leading-relaxed">{AVISO_MANUTENCAO_ELEVADOR}</p>
             <p className="mt-2 text-sm font-bold">O Parque Mundo Novo permanece aberto normalmente.</p>
           </div>
+        <div className="mt-5 rounded-2xl border border-emerald-300 bg-emerald-50 p-4 text-sm leading-relaxed text-emerald-950">
+  <p className="font-bold">Inclusão e acessibilidade — gratuidade TEA</p>
+  <p className="mt-2">Pessoas com Transtorno do Espectro Autista (TEA) têm acesso gratuito ao Parque e ao Elevador Panorâmico, quando a atração estiver em funcionamento. Não compre ingresso ou combo para a própria pessoa beneficiada. Apresente a CIPTEA, laudo médico ou outro comprovante oficial adequado à equipe na chegada.</p>
+  <p className="mt-2">Em caso de dúvidas sobre acompanhantes ou outros benefícios, consulte nossa equipe, respeitados os direitos previstos em lei.</p>
+  <a href="/ingressos#inclusao-acessibilidade" className="mt-2 inline-block font-bold underline">Orientações de acessibilidade</a>
+</div>
         <PromocaoElevador />
 
         <section className="mt-8 grid grid-cols-1 gap-6 lg:grid-cols-[2fr_1fr]">
@@ -646,10 +652,7 @@ export default function ElevadorPage() {
                 </li>
 
                 <li>
-                  Para utilizar o elevador é
-                  necessário possuir também um
-                  ingresso válido de acesso ao
-                  parque.
+                  Para utilizar o elevador, é necessário ter acesso regular ao Parque, por ingresso válido ou gratuidade aplicável.
                 </li>
 
               </ul>
