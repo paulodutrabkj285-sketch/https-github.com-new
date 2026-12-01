@@ -391,7 +391,7 @@ export default function IdosoPage() {
 
       const dadosPedido = {
         produto:
-          "Meia Entrada Idoso",
+          "Meia Entrada - Idosos e PcD",
 
         tipo:
           "idoso",
@@ -469,7 +469,7 @@ export default function IdosoPage() {
           pedidoId,
 
           produto:
-            "Meia Entrada Idoso",
+            "Meia Entrada - Idosos e PcD",
 
           tipo:
             "idoso",
@@ -570,13 +570,11 @@ export default function IdosoPage() {
             <div>
 
               <h1 className="text-4xl font-bold drop-shadow-lg sm:text-5xl">
-                Meia Entrada Idoso
+                Meia-entrada — Idosos e PcD
               </h1>
 
               <p className="mt-4 max-w-3xl text-lg leading-relaxed text-white/90 sm:text-xl">
-                Preencha os dados abaixo para
-                adquirir a meia entrada para
-                idosos.
+                Preencha os dados abaixo para adquirir a meia-entrada do Parque Mundo Novo para pessoas com 60 anos ou mais e pessoas com deficiência (PcD).
               </p>
 
               <p className="mt-3 text-sm text-white/80">
@@ -636,19 +634,11 @@ export default function IdosoPage() {
                 </li>
 
                 <li>
-                  É obrigatória a apresentação de
-                  documento oficial que permita
-                  comprovar a idade do visitante
-                  na entrada do parque.
+                  Idosos (60 anos ou mais): apresente documento oficial com foto que comprove a idade na portaria.
                 </li>
 
                 <li>
-                  Para visitante estrangeiro, o
-                  documento pode ser nacional de
-                  identidade, passaporte ou outro
-                  documento oficial adequado para
-                  identificação e comprovação da
-                  idade.
+                  Pessoas com deficiência (PcD): apresente documento oficial de identificação e documento que comprove a condição, como carteira oficial de identificação da pessoa com deficiência, laudo médico ou outro comprovante válido. Não é necessário enviar o laudo pelo site.
                 </li>
 
                 <li>
@@ -663,6 +653,12 @@ export default function IdosoPage() {
 
             </div>
 
+            <section aria-labelledby="orientacao-tea" className="mb-6 rounded-2xl border border-emerald-300 bg-emerald-50 p-5 text-sm leading-relaxed text-emerald-950">
+              <h3 id="orientacao-tea" className="text-lg font-bold">Pessoas com TEA: entrada gratuita no Parque</h3>
+              <p className="mt-2">Pessoas com Transtorno do Espectro Autista (TEA) não precisam adquirir ingresso para seu próprio acesso ao Parque. Apresente a CIPTEA, laudo médico ou outro documento oficial adequado que comprove a condição na portaria, junto a documento de identificação quando necessário.</p>
+              <p className="mt-2">A gratuidade informada é para a entrada no Parque. Para acompanhantes e atrações com ingresso próprio, consulte as condições aplicáveis com nossa equipe.</p>
+              <a href="/ingressos#inclusao-acessibilidade" className="mt-3 inline-block font-bold underline">Saiba mais sobre inclusão e acessibilidade</a>
+            </section>
             <div className="grid grid-cols-1 gap-5 sm:grid-cols-2">
 
               <Campo label="Nome completo">
@@ -1010,10 +1006,7 @@ export default function IdosoPage() {
                   </p>
 
                   <p className="mt-2">
-                    Informe um documento oficial que
-                    permita sua identificação e a
-                    comprovação da idade para o uso
-                    da meia entrada.
+                    Informe um documento oficial de identificação. Na portaria, apresente também a comprovação de idade ou da condição de pessoa com deficiência, conforme o benefício.
                   </p>
 
                 </div>
@@ -1034,7 +1027,7 @@ export default function IdosoPage() {
                 <strong>
                   Produto:
                 </strong>{" "}
-                Meia Entrada Idoso
+                Meia-entrada — Idosos e PcD
               </p>
 
               <p>
