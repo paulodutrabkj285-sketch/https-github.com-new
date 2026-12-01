@@ -116,7 +116,7 @@ export async function gerarPdfIngresso({
     }
 
     page.drawText(
-        validadeElevadorAte ? "Elevador: use quando a atracao estiver em funcionamento. A data escolhida nao garante funcionamento durante a manutencao. Cada acesso pode ser utilizado uma vez." : "Apresente este PDF na entrada do Parque Mundo Novo. O QR Code sera validado na portaria. Este ingresso podera ser utilizado apenas uma vez.",
+        validadeElevadorAte ? "Elevador: use quando a atracao estiver em funcionamento. A data escolhida nao garante funcionamento durante a manutencao. Cada acesso pode ser utilizado uma vez." : /meia entrada/i.test(produto) ? "Meia-entrada: cada visitante deve apresentar documento de identificacao e comprovacao da idade ou da deficiencia na portaria. Apresente o QR Code deste ingresso." : "Apresente este PDF na entrada do Parque Mundo Novo. O QR Code sera validado na portaria. Este ingresso podera ser utilizado apenas uma vez.",
         {
             x: 70,
             y: 105,
