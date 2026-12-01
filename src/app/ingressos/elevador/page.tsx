@@ -12,7 +12,7 @@ import { useRouter } from "next/navigation";
 
 import { criarPedido } from "@/lib/pedidos";
 
-import { calcularPrecoElevador, VALOR_UNITARIO_ELEVADOR } from "@/lib/preco-elevador";
+import { calcularPrecoElevadorAtual, PRODUTO_MEIA_ENTRADA_ELEVADOR } from "@/lib/preco-elevador";
 
 type TipoDocumento = "cpf" | "estrangeiro";
 
@@ -90,10 +90,11 @@ export default function ElevadorPage() {
       return `${ano}-${mes}-${dia}`;
     }, []);
 
-  const valorUnitario = VALOR_UNITARIO_ELEVADOR;
-  const { valorTotal, desconto } = useMemo(
-    () => calcularPrecoElevador(quantidade), [quantidade]
+  const [meiaEntrada, setMeiaEntrada] = useState(false);
+  const { valorUnitario, valorTotal, desconto, promocao } = useMemo(
+    () => calcularPrecoElevadorAtual(quantidade, meiaEntrada), [quantidade, meiaEntrada]
   );
+  const produto = meiaEntrada ? PRODUTO_MEIA_ENTRADA_ELEVADOR : "Elevador Panorâmico";
 
   const valorTotalFormatado =
     valorTotal.toLocaleString("pt-BR", {
@@ -387,8 +388,7 @@ export default function ElevadorPage() {
       setSalvando(true);
 
       const dadosPedido = {
-        produto:
-          "Elevador Panorâmico",
+        produto,
 
         tipo:
           "elevador",
@@ -429,6 +429,7 @@ export default function ElevadorPage() {
         quantidade,
 
         origem: "site" as const,
+        promocao,
 
         valorUnitario,
 
@@ -468,8 +469,7 @@ export default function ElevadorPage() {
         new URLSearchParams({
           pedidoId,
 
-          produto:
-            "Elevador Panorâmico",
+          produto,
 
           tipo:
             "elevador",
@@ -942,6 +942,12 @@ export default function ElevadorPage() {
 
               </Campo>
 
+              <fieldset className="sm:col-span-2 rounded-2xl border border-emerald-200 p-4">
+                <legend className="px-2 font-bold text-emerald-900">Categoria do ingresso</legend>
+                <label className="flex items-start gap-3 p-2"><input type="radio" name="categoriaElevador" checked={!meiaEntrada} onChange={() => setMeiaEntrada(false)} className="mt-1 accent-green-700" /><span><strong>Inteira — R$ 75,00</strong><br />A partir de 2 inteiras: R$ 60,00 cada.</span></label>
+                <label className="flex items-start gap-3 p-2"><input type="radio" name="categoriaElevador" checked={meiaEntrada} onChange={() => setMeiaEntrada(true)} className="mt-1 accent-green-700" /><span><strong>Meia-entrada — Idosos (60+) e PcD: R$ 37,50</strong><br />Valor fixo por pessoa, sem acumular com promoções. Cada visitante deve apresentar documento de identificação e comprovação do benefício na chegada.</span></label>
+                <p className="mt-2 text-sm text-slate-700">Para comprar ingressos inteiros e meia-entrada, faça pedidos separados. Pessoas com TEA não precisam comprar ingresso.</p>
+              </fieldset>
               <Campo label="Quantidade de ingressos">
 
                 <div className="flex items-center justify-between rounded-2xl border border-gray-300 bg-white px-3 py-3 shadow-sm">
@@ -1030,7 +1036,7 @@ export default function ElevadorPage() {
                 <strong>
                   Produto:
                 </strong>{" "}
-                Elevador Panorâmico
+                {produto}
               </p>
 
               <p>
@@ -1082,7 +1088,7 @@ export default function ElevadorPage() {
 
             {desconto > 0 && (
               <p className="mt-4 font-bold text-emerald-700">
-                Desconto Combo: −{desconto.toLocaleString("pt-BR", { style: "currency", currency: "BRL" })}
+                Desconto de ingressos inteiros: −{desconto.toLocaleString("pt-BR", { style: "currency", currency: "BRL" })}
               </p>
             )}
             <hr className="my-6 border-gray-300" />
