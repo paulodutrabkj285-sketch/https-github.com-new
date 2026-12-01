@@ -31,7 +31,7 @@ export function calcularPrecoElevadorAtual(quantidade: number, meiaEntrada = fal
 
 // Pedidos anteriores à promoção e de parceiros mantêm seus valores contratados.
 export function valorPromocionalValido(pedido: {
-  tipo?: string; origem?: string; promocao?: string; produto?: string; cortesia?: boolean;
+  tipo?: string; origem?: string; promocao?: string; produto?: string; cortesia?: boolean; aceiteManutencaoElevadorVersao?: string;
   quantidade: number; valorTotal: number;
 }) {
   const meia = pedido.promocao === MEIA_ENTRADA_ELEVADOR;
@@ -42,7 +42,10 @@ export function valorPromocionalValido(pedido: {
       (meia ? pedido.produto !== PRODUTO_MEIA_ENTRADA_ELEVADOR : !inteiraAtual || pedido.produto !== "Elevador Panorâmico")) return false;
     return pedido.valorTotal === calcularPrecoElevadorAtual(pedido.quantidade, meia).valorTotal;
   }
-  if (pedido.promocao !== PROMOCAO_ELEVADOR) return true;
+  if (pedido.promocao !== PROMOCAO_ELEVADOR) {
+    // Novos pedidos avulsos do site com ciência não podem perder a identificação da tarifa.
+    return !(pedido.tipo === "elevador" && pedido.origem === "site" && !pedido.cortesia && pedido.aceiteManutencaoElevadorVersao === VERSAO_MANUTENCAO_ELEVADOR);
+  }
   return pedido.tipo === "elevador" && pedido.origem === "site" &&
     Number.isSafeInteger(pedido.quantidade) && pedido.quantidade > 0 &&
     pedido.valorTotal === calcularPrecoElevador(pedido.quantidade).valorTotal;
