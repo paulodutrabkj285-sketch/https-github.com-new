@@ -118,6 +118,9 @@ export default function TermosDeUsoPage() {
                     <strong> contato@parquemundonovosc.com.br</strong>
                 </p>
 
+                <h2 className="mt-6 text-xl font-bold text-green-800">10. Meia-entrada e gratuidade no Parque</h2>
+                <p className="mt-2">Pessoas com 60 anos ou mais e pessoas com deficiência (PcD) podem adquirir a meia-entrada do Parque. Na portaria, devem apresentar documento oficial de identificação e comprovação de idade ou da deficiência, conforme o benefício, incluindo documentos oficiais válidos ou laudo médico quando pertinente.</p>
+                <p className="mt-2">Pessoas com Transtorno do Espectro Autista (TEA) têm entrada gratuita no Parque, mediante apresentação da CIPTEA, laudo médico ou outro comprovante oficial adequado. Não precisam comprar ingresso para si. Não solicitamos envio de laudos pelo site. Para acompanhantes e atrações com ingresso próprio, consulte a equipe sobre os benefícios aplicáveis, respeitados os direitos previstos em lei.</p>
                 <p className="mt-8 font-semibold">
                     Obrigado por visitar o Parque Mundo Novo.
                 </p>
