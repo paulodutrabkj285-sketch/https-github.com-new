@@ -15,11 +15,33 @@ export function calcularPrecoElevador(quantidade: number) {
   };
 }
 
+export const PROMOCAO_ELEVADOR_ATUAL = "elevador-inteira-2mais-v2";
+export const MEIA_ENTRADA_ELEVADOR = "elevador-meia-entrada-v1";
+export const VALOR_MEIA_ENTRADA_ELEVADOR = 37.5;
+export const PRODUTO_MEIA_ENTRADA_ELEVADOR = "Elevador Panorâmico - Meia Entrada";
+
+export function calcularPrecoElevadorAtual(quantidade: number, meiaEntrada = false) {
+  if (!Number.isSafeInteger(quantidade) || quantidade < 1) throw new Error("Quantidade de ingressos inválida.");
+  const valorUnitario = meiaEntrada ? VALOR_MEIA_ENTRADA_ELEVADOR : VALOR_UNITARIO_ELEVADOR;
+  const valorSubtotal = quantidade * valorUnitario;
+  const desconto = !meiaEntrada && quantidade >= 2 ? quantidade * 15 : 0;
+  return { valorUnitario, valorSubtotal, desconto, valorTotal: valorSubtotal - desconto,
+    promocao: meiaEntrada ? MEIA_ENTRADA_ELEVADOR : PROMOCAO_ELEVADOR_ATUAL };
+}
+
 // Pedidos anteriores à promoção e de parceiros mantêm seus valores contratados.
 export function valorPromocionalValido(pedido: {
-  tipo?: string; origem?: string; promocao?: string;
+  tipo?: string; origem?: string; promocao?: string; produto?: string; cortesia?: boolean;
   quantidade: number; valorTotal: number;
 }) {
+  const meia = pedido.promocao === MEIA_ENTRADA_ELEVADOR;
+  const inteiraAtual = pedido.promocao === PROMOCAO_ELEVADOR_ATUAL;
+  if (meia || inteiraAtual || pedido.produto === PRODUTO_MEIA_ENTRADA_ELEVADOR) {
+    if (pedido.tipo !== "elevador" || pedido.origem !== "site" || pedido.cortesia ||
+      !Number.isSafeInteger(pedido.quantidade) || pedido.quantidade < 1 ||
+      (meia ? pedido.produto !== PRODUTO_MEIA_ENTRADA_ELEVADOR : !inteiraAtual || pedido.produto !== "Elevador Panorâmico")) return false;
+    return pedido.valorTotal === calcularPrecoElevadorAtual(pedido.quantidade, meia).valorTotal;
+  }
   if (pedido.promocao !== PROMOCAO_ELEVADOR) return true;
   return pedido.tipo === "elevador" && pedido.origem === "site" &&
     Number.isSafeInteger(pedido.quantidade) && pedido.quantidade > 0 &&
