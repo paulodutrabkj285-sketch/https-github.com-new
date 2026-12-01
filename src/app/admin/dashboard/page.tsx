@@ -1084,7 +1084,7 @@ export default function DashboardPage() {
               <p className="mt-3 text-xs text-gray-500">
                 Parque inclui
                 Ingresso Parque e
-                Meia Entrada Idoso.
+                Meia-entrada — Idosos e PcD.
                 O Elevador usa a
                 validação própria
                 do aplicativo do
