@@ -2958,7 +2958,7 @@ function filtrarPedidosHistorico(
         filtros.produto !==
         "todos" &&
         pedido.produto !==
-        filtros.produto && !(filtros.produto === "Meia Entrada Idoso" && (pedido.tipo === "idoso" || pedido.produto === "Meia Entrada - Idosos e PcD"))
+        filtros.produto && !(filtros.produto === "Elevador Panorâmico" && pedido.tipo === "elevador") && !(filtros.produto === "Meia Entrada Idoso" && (pedido.tipo === "idoso" || pedido.produto === "Meia Entrada - Idosos e PcD"))
       ) {
         return false;
       }
@@ -3091,7 +3091,7 @@ function gerarResumoDesdeLancamento(
     const lista =
       pagos.filter(
         (pedido) =>
-          (pedido.produto === nome || (nome === "Meia Entrada Idoso" && (pedido.tipo === "idoso" || pedido.produto === "Meia Entrada - Idosos e PcD")))
+          (pedido.produto === nome || (nome === "Elevador Panorâmico" && pedido.tipo === "elevador") || (nome === "Meia Entrada Idoso" && (pedido.tipo === "idoso" || pedido.produto === "Meia Entrada - Idosos e PcD")))
       );
 
     return {
