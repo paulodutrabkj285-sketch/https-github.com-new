@@ -606,7 +606,7 @@ export default function IngressosPage() {
 
 
 
-      titulo: "Meia Entrada Idoso",
+      titulo: "Meia-entrada — Idosos e PcD",
 
 
 
@@ -614,7 +614,7 @@ export default function IngressosPage() {
 
 
 
-        "Valor especial para idosos mediante documento comprobatório.",
+        "R$ 30 para pessoas com 60 anos ou mais e pessoas com deficiência (PcD), mediante comprovação na portaria. Pessoas com TEA têm entrada gratuita no Parque.",
 
 
 
@@ -780,7 +780,7 @@ export default function IngressosPage() {
 
 
 
-    "Meia entrada exige apresentação de documento na portaria.",
+    "Meia-entrada para idosos (60+) e PcD exige comprovação na portaria. Pessoas com TEA têm entrada gratuita no Parque mediante comprovação.",
 
 
 
@@ -1195,7 +1195,7 @@ export default function IngressosPage() {
 
 
 
-        "A meia entrada para idoso exige documento comprobatório no mesmo nome informado na compra e sua apresentação na portaria.",
+        "Idosos com 60 anos ou mais e pessoas com deficiência (PcD) podem comprar a meia-entrada de R$ 30. Apresente na portaria documento de identificação e comprovação do benefício de cada visitante. Pessoas com TEA têm entrada gratuita no Parque, mediante comprovação.",
 
 
 
@@ -1207,6 +1207,10 @@ export default function IngressosPage() {
 
 
 
+      pergunta: "Pessoas com TEA pagam entrada no Parque?",
+      resposta: "Não. Pessoas com TEA têm entrada gratuita no Parque mediante apresentação da CIPTEA, laudo médico ou outro comprovante oficial adequado na portaria. Não precisam comprar ingresso para si. Consulte a equipe sobre acompanhantes e atrações com ingresso próprio.",
+    },
+    {
       pergunta: "Posso cancelar a compra?",
 
 
@@ -4505,6 +4509,23 @@ export default function IngressosPage() {
 
 
 
+          <section id="inclusao-acessibilidade" aria-labelledby="titulo-inclusao" className="mb-8 scroll-mt-24 rounded-3xl border border-emerald-200 bg-white p-5 text-left text-slate-900 shadow-xl sm:p-7">
+            <h2 id="titulo-inclusao" className="text-xl font-black text-emerald-900 sm:text-2xl">Inclusão e acessibilidade</h2>
+            <div className="mt-4 grid gap-4 md:grid-cols-2">
+              <div className="rounded-2xl border border-slate-200 p-4">
+                <h3 className="font-bold text-emerald-900">Meia-entrada — Idosos e PcD</h3>
+                <p className="mt-2 text-lg font-black">R$ 30,00</p>
+                <p className="mt-2 text-sm leading-relaxed">Para pessoas com 60 anos ou mais e pessoas com deficiência (PcD). Apresente na portaria documento oficial de identificação e comprovante da idade ou da deficiência, como carteira oficial de identificação da pessoa com deficiência, laudo médico ou outro documento válido.</p>
+                <a href="/ingressos/idoso" className="mt-4 inline-flex rounded-xl bg-emerald-800 px-4 py-3 text-sm font-bold text-white">Comprar meia-entrada</a>
+              </div>
+              <div className="rounded-2xl bg-emerald-50 p-4">
+                <h3 className="font-bold text-emerald-900">Pessoas com Transtorno do Espectro Autista (TEA)</h3>
+                <p className="mt-2 text-lg font-black text-emerald-900">Entrada gratuita no Parque</p>
+                <p className="mt-2 text-sm leading-relaxed">Não é necessário comprar ingresso para a própria pessoa com TEA. Apresente na portaria a CIPTEA (Carteira de Identificação da Pessoa com Transtorno do Espectro Autista), laudo médico ou outro documento oficial adequado que comprove a condição, acompanhado de identificação quando necessário.</p>
+              </div>
+            </div>
+            <p className="mt-4 text-sm leading-relaxed text-slate-700">Não envie laudos pelo site. Os benefícios acima se referem à entrada no Parque. Para acompanhantes, Elevador Panorâmico e demais atrações com cobrança própria, consulte a equipe sobre as condições aplicáveis.</p>
+          </section>
           <div className="grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-5">
 
 
