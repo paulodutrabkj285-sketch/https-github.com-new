@@ -1557,15 +1557,7 @@ export async function enviarIngressoPorEmail({
 
 
 
-              Caso tenha adquirido Meia Entrada,
-
-
-
-              o documento comprobatório deverá estar
-
-
-
-              no mesmo nome do comprador informado neste ingresso.
+              Caso tenha adquirido meia-entrada (idosos ou PcD), cada visitante beneficiado deverá apresentar documento de identificação e comprovação do benefício na portaria.
 
 
 
@@ -1749,15 +1741,7 @@ export async function enviarIngressoPorEmail({
 
 
 
-              O documento que comprova o benefício deve
-
-
-
-              estar no mesmo nome do comprador informado
-
-
-
-              neste ingresso.
+              Cada visitante que utilizar a meia-entrada deverá comprovar o direito ao benefício na portaria.
 
 
 
