@@ -651,9 +651,9 @@ export default function IdosoPage() {
             </div>
 
             <section aria-labelledby="orientacao-tea" className="mb-6 rounded-2xl border border-emerald-300 bg-emerald-50 p-5 text-sm leading-relaxed text-emerald-950">
-              <h3 id="orientacao-tea" className="text-lg font-bold">Pessoas com TEA: entrada gratuita no Parque</h3>
-              <p className="mt-2">Pessoas com Transtorno do Espectro Autista (TEA) não precisam adquirir ingresso para seu próprio acesso ao Parque. Apresente a CIPTEA, laudo médico ou outro documento oficial adequado que comprove a condição na portaria, junto a documento de identificação quando necessário.</p>
-              <p className="mt-2">A gratuidade informada é para a entrada no Parque. Para acompanhantes e atrações com ingresso próprio, consulte as condições aplicáveis com nossa equipe.</p>
+              <h3 id="orientacao-tea" className="text-lg font-bold">Pessoas com TEA: Parque e Elevador gratuitos</h3>
+              <p className="mt-2">Pessoas com Transtorno do Espectro Autista (TEA) não precisam adquirir ingresso para seu próprio acesso ao Parque ou ao Elevador Panorâmico, quando em funcionamento. Apresente a CIPTEA, laudo médico ou outro documento oficial adequado que comprove a condição na portaria, junto a documento de identificação quando necessário.</p>
+              <p className="mt-2">Para acompanhantes, meia-entrada no Elevador e demais atrações, consulte as condições aplicáveis com nossa equipe, respeitados os direitos previstos em lei.</p>
               <a href="/ingressos#inclusao-acessibilidade" className="mt-3 inline-block font-bold underline">Saiba mais sobre inclusão e acessibilidade</a>
             </section>
             <div className="grid grid-cols-1 gap-5 sm:grid-cols-2">
