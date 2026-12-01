@@ -627,10 +627,7 @@ export default function IdosoPage() {
                 </li>
 
                 <li>
-                  O documento utilizado para
-                  comprovar o direito ao benefício
-                  deverá estar no mesmo nome
-                  informado na compra.
+                  Cada visitante que utilizar a meia-entrada deverá apresentar sua própria comprovação do benefício na portaria.
                 </li>
 
                 <li>
