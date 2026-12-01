@@ -3,6 +3,7 @@ import { AVISO_MANUTENCAO_ELEVADOR, AVISO_ACEITE_ELEVADOR, TEXTO_CIENCIA_ELEVADO
 import PromocaoElevador from "@/components/PromocaoElevador";
 
 import {
+  useEffect,
   useMemo,
   useState,
   type ReactNode,
@@ -91,6 +92,9 @@ export default function ElevadorPage() {
     }, []);
 
   const [meiaEntrada, setMeiaEntrada] = useState(false);
+  useEffect(() => {
+    if (new URLSearchParams(window.location.search).get("categoria") === "meia") setMeiaEntrada(true);
+  }, []);
   const { valorUnitario, valorTotal, desconto, promocao } = useMemo(
     () => calcularPrecoElevadorAtual(quantidade, meiaEntrada), [quantidade, meiaEntrada]
   );
