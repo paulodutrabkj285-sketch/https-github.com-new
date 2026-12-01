@@ -570,7 +570,7 @@ export default function IngressosPage() {
 
 
 
-      preco: "R$ 75,00",
+      preco: "Inteira R$ 75,00 | Meia R$ 37,50",
 
 
 
@@ -4516,7 +4516,7 @@ export default function IngressosPage() {
                 <h3 className="font-bold text-emerald-900">Meia-entrada — Idosos e PcD</h3>
                 <p className="mt-2 text-lg font-black">R$ 30,00</p>
                 <p className="mt-2 text-sm leading-relaxed">Para pessoas com 60 anos ou mais e pessoas com deficiência (PcD). Apresente na portaria documento oficial de identificação e comprovante da idade ou da deficiência, como carteira oficial de identificação da pessoa com deficiência, laudo médico ou outro documento válido.</p>
-                <a href="/ingressos/idoso" className="mt-4 inline-flex rounded-xl bg-emerald-800 px-4 py-3 text-sm font-bold text-white">Comprar meia-entrada</a>
+                <div className="mt-4 flex flex-wrap gap-2"><a href="/ingressos/idoso" className="inline-flex rounded-xl bg-emerald-800 px-4 py-3 text-sm font-bold text-white">Meia-entrada Parque — R$ 30</a><a href="/ingressos/elevador?categoria=meia" className="inline-flex rounded-xl border border-emerald-800 px-4 py-3 text-sm font-bold text-emerald-900">Meia-entrada Elevador — R$ 37,50</a></div>
               </div>
               <div className="rounded-2xl bg-emerald-50 p-4">
                 <h3 className="font-bold text-emerald-900">Pessoas com Transtorno do Espectro Autista (TEA)</h3>
@@ -4524,7 +4524,7 @@ export default function IngressosPage() {
                 <p className="mt-2 text-sm leading-relaxed">Não é necessário comprar ingresso ou combo para a própria pessoa com TEA. O acesso ao Elevador é gratuito quando a atração estiver em funcionamento. Apresente na portaria a CIPTEA (Carteira de Identificação da Pessoa com Transtorno do Espectro Autista), laudo médico ou outro documento oficial adequado que comprove a condição, acompanhado de identificação quando necessário.</p>
               </div>
             </div>
-            <p className="mt-4 text-sm leading-relaxed text-slate-700">Não envie laudos pelo site. A meia-entrada de R$ 30 refere-se ao Parque. Para condições de meia-entrada no Elevador, acompanhantes e demais atrações, consulte nossa equipe, respeitados os direitos previstos em lei.</p>
+            <p className="mt-4 text-sm leading-relaxed text-slate-700">Não envie laudos pelo site. Meia-entrada: Parque R$ 30,00 e Elevador R$ 37,50 por pessoa. Não cumulativa com promoções: apenas ingressos inteiros contam para a promoção por quantidade. Para acompanhantes e demais atrações, consulte nossa equipe, respeitados os direitos previstos em lei.</p>
           </section>
           <div className="grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-5">
 
