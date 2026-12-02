@@ -1941,6 +1941,340 @@ export default function IngressosPage() {
 
           </header>
 
+          {/* Opções de compra logo após o cabeçalho, antes da divulgação do combo. */}
+          <section id="comprar-ingressos" aria-labelledby="titulo-opcoes-ingressos" className="scroll-mt-4 py-6 sm:py-8">
+            <div className="mb-5 flex flex-wrap items-end justify-between gap-3">
+              <div>
+                <p className="text-xs font-black uppercase tracking-widest text-emerald-300">Ingressos online</p>
+                <h2 id="titulo-opcoes-ingressos" className="mt-1 text-2xl font-black text-white sm:text-3xl">Escolha seu ingresso</h2>
+              </div>
+              <a href="#inclusao-acessibilidade" className="text-sm font-semibold text-emerald-200 underline underline-offset-4 focus-visible:outline focus-visible:outline-2">Meia-entrada, gratuidades e acessibilidade</a>
+            </div>
+          <div className="grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-5">
+
+
+
+            {ingressos.map(
+
+
+
+              (item) => (
+
+
+
+                <div
+
+
+
+                  key={item.titulo}
+
+
+
+                  className={`group relative min-h-[440px] overflow-hidden rounded-3xl border shadow-2xl ${item.tipoSelo ===
+
+
+
+                    "verde"
+
+
+
+                    ? "border-emerald-300/60"
+
+
+
+                    : item.tipoSelo ===
+
+
+
+                      "dourado"
+
+
+
+                      ? "border-yellow-300/70"
+
+
+
+                      : "border-white/20"
+
+
+
+                    }`}
+
+
+
+                >
+
+
+
+                  <img
+
+
+
+                    src={item.imagem}
+
+
+
+                    alt={`${item.titulo} no Parque Mundo Novo em Urubici`}
+
+
+
+                    className="absolute inset-0 h-full w-full object-cover transition duration-700 group-hover:scale-110"
+
+
+
+                  />
+
+
+
+                  <div className="absolute inset-0 bg-gradient-to-t from-black via-black/65 to-black/10" />
+
+
+
+                  {item.selo && (
+
+
+
+                    <div
+
+
+
+                      className={`absolute left-4 top-4 z-10 rounded-full px-3 py-1 text-xs font-black uppercase tracking-[0.15em] shadow-lg ${item.tipoSelo ===
+
+
+
+                        "dourado"
+
+
+
+                        ? "bg-yellow-400 text-yellow-950"
+
+
+
+                        : "bg-emerald-400 text-emerald-950"
+
+
+
+                        }`}
+
+
+
+                    >
+
+
+
+                      {item.selo}
+
+
+
+                    </div>
+
+
+
+                  )}
+
+
+
+                  <div className="relative z-10 flex h-full min-h-[440px] flex-col justify-end px-6 pb-6 pt-16">
+
+
+
+                    <h2 className="text-2xl font-black leading-tight drop-shadow-lg">
+
+
+
+                      {item.titulo}
+
+
+
+                    </h2>
+
+
+
+                    <p className="mt-4 text-sm leading-relaxed text-white/90">
+
+
+
+                      {item.descricao}
+
+
+
+                    </p>
+
+
+
+                    <p className="mt-6 text-2xl font-black">
+
+
+
+                      {item.preco}
+
+
+
+                    </p>
+
+
+
+                    {/* ==================================
+ 
+                        BOTÕES NORMAIS / PARCEIROS
+ 
+                    ================================== */}
+
+
+
+                    {item.parceiro ? (
+
+
+
+                      <div className="mt-6 space-y-3">
+
+
+
+                        <button
+
+
+
+                          type="button"
+
+
+
+                          onClick={() =>
+
+
+
+                            router.push(
+
+
+
+                              "/parceiros/acesso"
+
+
+
+                            )
+
+
+
+                          }
+
+
+
+                          className="w-full rounded-xl bg-emerald-400 px-4 py-4 font-black text-emerald-950 shadow-lg transition hover:-translate-y-1 hover:bg-emerald-300"
+
+
+
+                        >
+
+
+
+                          🔐 Já sou parceiro
+
+
+
+                        </button>
+
+
+
+                        <button
+
+
+
+                          type="button"
+
+
+
+                          onClick={() =>
+
+
+
+                            router.push(
+
+
+
+                              "/parceiros/cadastro"
+
+
+
+                            )
+
+
+
+                          }
+
+
+
+                          className="w-full rounded-xl border border-white/30 bg-white/10 px-4 py-3 font-bold text-white shadow-lg backdrop-blur-sm transition hover:-translate-y-1 hover:bg-white/20"
+
+
+
+                        >
+
+
+
+                          📝 Quero me cadastrar
+
+
+
+                        </button>
+
+
+
+                      </div>
+
+
+
+                    ) : (
+
+
+
+                      <a
+
+
+
+                        href={item.rota}
+
+
+
+                        className="mt-6 inline-block rounded-xl px-5 py-4 text-center font-black shadow-lg transition hover:-translate-y-1 hover:bg-emerald-400"
+
+
+
+                      >
+
+
+
+                        {item.botao}
+
+
+
+                      </a>
+
+
+
+                    )}
+
+
+
+                  </div>
+
+
+
+                </div>
+
+
+
+              )
+
+
+
+            )}
+
+
+
+          </div>
+            <p className="mt-4 text-sm leading-relaxed text-emerald-100">Elevador: manutenção prevista a partir de 19/12/2026, sujeita à chegada dos materiais. Confira as condições antes de comprar.</p>
+          </section>
+
+
 
 
 
@@ -4370,13 +4704,7 @@ export default function IngressosPage() {
 
 
       <section
-
-
-
-        id="comprar-ingressos"
-
-
-
+        id="informacoes-visita"
         className="bg-gradient-to-b from-[#0b2619] to-[#f3f7ef] px-4 py-20"
 
 
@@ -4409,7 +4737,7 @@ export default function IngressosPage() {
 
 
 
-              Compre ingressos para o Parque Mundo Novo
+              Informações importantes para sua visita
 
 
 
@@ -4526,327 +4854,6 @@ export default function IngressosPage() {
             </div>
             <p className="mt-4 text-sm leading-relaxed text-slate-700">Não envie laudos pelo site. Meia-entrada: Parque R$ 30,00 e Elevador R$ 37,50 por pessoa. Não cumulativa com promoções: apenas ingressos inteiros contam para a promoção por quantidade. Para acompanhantes e demais atrações, consulte nossa equipe, respeitados os direitos previstos em lei.</p>
           </section>
-          <div className="grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-5">
-
-
-
-            {ingressos.map(
-
-
-
-              (item) => (
-
-
-
-                <div
-
-
-
-                  key={item.titulo}
-
-
-
-                  className={`group relative min-h-[440px] overflow-hidden rounded-3xl border shadow-2xl ${item.tipoSelo ===
-
-
-
-                    "verde"
-
-
-
-                    ? "border-emerald-300/60"
-
-
-
-                    : item.tipoSelo ===
-
-
-
-                      "dourado"
-
-
-
-                      ? "border-yellow-300/70"
-
-
-
-                      : "border-white/20"
-
-
-
-                    }`}
-
-
-
-                >
-
-
-
-                  <img
-
-
-
-                    src={item.imagem}
-
-
-
-                    alt={`${item.titulo} no Parque Mundo Novo em Urubici`}
-
-
-
-                    className="absolute inset-0 h-full w-full object-cover transition duration-700 group-hover:scale-110"
-
-
-
-                  />
-
-
-
-                  <div className="absolute inset-0 bg-gradient-to-t from-black via-black/65 to-black/10" />
-
-
-
-                  {item.selo && (
-
-
-
-                    <div
-
-
-
-                      className={`absolute left-4 top-4 z-10 rounded-full px-3 py-1 text-xs font-black uppercase tracking-[0.15em] shadow-lg ${item.tipoSelo ===
-
-
-
-                        "dourado"
-
-
-
-                        ? "bg-yellow-400 text-yellow-950"
-
-
-
-                        : "bg-emerald-400 text-emerald-950"
-
-
-
-                        }`}
-
-
-
-                    >
-
-
-
-                      {item.selo}
-
-
-
-                    </div>
-
-
-
-                  )}
-
-
-
-                  <div className="relative z-10 flex h-full min-h-[440px] flex-col justify-end p-6">
-
-
-
-                    <h2 className="text-2xl font-black leading-tight drop-shadow-lg">
-
-
-
-                      {item.titulo}
-
-
-
-                    </h2>
-
-
-
-                    <p className="mt-4 text-sm leading-relaxed text-white/90">
-
-
-
-                      {item.descricao}
-
-
-
-                    </p>
-
-
-
-                    <p className="mt-6 text-2xl font-black">
-
-
-
-                      {item.preco}
-
-
-
-                    </p>
-
-
-
-                    {/* ==================================
- 
-                        BOTÕES NORMAIS / PARCEIROS
- 
-                    ================================== */}
-
-
-
-                    {item.parceiro ? (
-
-
-
-                      <div className="mt-6 space-y-3">
-
-
-
-                        <button
-
-
-
-                          type="button"
-
-
-
-                          onClick={() =>
-
-
-
-                            router.push(
-
-
-
-                              "/parceiros/acesso"
-
-
-
-                            )
-
-
-
-                          }
-
-
-
-                          className="w-full rounded-xl bg-emerald-400 px-4 py-4 font-black text-emerald-950 shadow-lg transition hover:-translate-y-1 hover:bg-emerald-300"
-
-
-
-                        >
-
-
-
-                          🔐 Já sou parceiro
-
-
-
-                        </button>
-
-
-
-                        <button
-
-
-
-                          type="button"
-
-
-
-                          onClick={() =>
-
-
-
-                            router.push(
-
-
-
-                              "/parceiros/cadastro"
-
-
-
-                            )
-
-
-
-                          }
-
-
-
-                          className="w-full rounded-xl border border-white/30 bg-white/10 px-4 py-3 font-bold text-white shadow-lg backdrop-blur-sm transition hover:-translate-y-1 hover:bg-white/20"
-
-
-
-                        >
-
-
-
-                          📝 Quero me cadastrar
-
-
-
-                        </button>
-
-
-
-                      </div>
-
-
-
-                    ) : (
-
-
-
-                      <a
-
-
-
-                        href={item.rota}
-
-
-
-                        className="mt-6 inline-block rounded-xl px-5 py-4 text-center font-black shadow-lg transition hover:-translate-y-1 hover:bg-emerald-400"
-
-
-
-                      >
-
-
-
-                        {item.botao}
-
-
-
-                      </a>
-
-
-
-                    )}
-
-
-
-                  </div>
-
-
-
-                </div>
-
-
-
-              )
-
-
-
-            )}
-
-
-
-          </div>
 
 
 
