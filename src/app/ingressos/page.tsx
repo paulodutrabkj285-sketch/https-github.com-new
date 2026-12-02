@@ -570,7 +570,7 @@ export default function IngressosPage() {
 
 
 
-      preco: "R$ 75,00",
+      preco: "Inteira R$ 75,00 | Meia R$ 37,50",
 
 
 
@@ -606,7 +606,7 @@ export default function IngressosPage() {
 
 
 
-      titulo: "Meia Entrada Idoso",
+      titulo: "Meia-entrada — Idosos e PcD",
 
 
 
@@ -614,7 +614,7 @@ export default function IngressosPage() {
 
 
 
-        "Valor especial para idosos mediante documento comprobatório.",
+        "R$ 30 para pessoas com 60 anos ou mais e pessoas com deficiência (PcD), mediante comprovação na portaria. Pessoas com TEA têm acesso gratuito ao Parque e ao Elevador Panorâmico.",
 
 
 
@@ -780,7 +780,7 @@ export default function IngressosPage() {
 
 
 
-    "Meia entrada exige apresentação de documento na portaria.",
+    "Meia-entrada para idosos (60+) e PcD exige comprovação na portaria. Pessoas com TEA têm acesso gratuito ao Parque e ao Elevador Panorâmico mediante comprovação.",
 
 
 
@@ -1195,7 +1195,7 @@ export default function IngressosPage() {
 
 
 
-        "A meia entrada para idoso exige documento comprobatório no mesmo nome informado na compra e sua apresentação na portaria.",
+        "Idosos com 60 anos ou mais e pessoas com deficiência (PcD) podem comprar a meia-entrada de R$ 30. Apresente na portaria documento de identificação e comprovação do benefício de cada visitante. Pessoas com TEA têm acesso gratuito ao Parque e ao Elevador Panorâmico, mediante comprovação.",
 
 
 
@@ -1207,6 +1207,10 @@ export default function IngressosPage() {
 
 
 
+      pergunta: "Pessoas com TEA pagam entrada no Parque ou no Elevador?",
+      resposta: "Não. Pessoas com TEA têm acesso gratuito ao Parque e ao Elevador Panorâmico mediante apresentação da CIPTEA, laudo médico ou outro comprovante oficial adequado na portaria. Não precisam comprar ingresso ou combo para si. A gratuidade do Elevador depende de estar em funcionamento. Consulte a equipe sobre acompanhantes e demais atrações, respeitados os direitos aplicáveis.",
+    },
+    {
       pergunta: "Posso cancelar a compra?",
 
 
@@ -1936,6 +1940,340 @@ export default function IngressosPage() {
 
 
           </header>
+
+          {/* Opções de compra logo após o cabeçalho, antes da divulgação do combo. */}
+          <section id="comprar-ingressos" aria-labelledby="titulo-opcoes-ingressos" className="scroll-mt-4 py-6 sm:py-8">
+            <div className="mb-5 flex flex-wrap items-end justify-between gap-3">
+              <div>
+                <p className="text-xs font-black uppercase tracking-widest text-emerald-300">Ingressos online</p>
+                <h2 id="titulo-opcoes-ingressos" className="mt-1 text-2xl font-black text-white sm:text-3xl">Escolha seu ingresso</h2>
+              </div>
+              <a href="#inclusao-acessibilidade" className="text-sm font-semibold text-emerald-200 underline underline-offset-4 focus-visible:outline focus-visible:outline-2">Meia-entrada, gratuidades e acessibilidade</a>
+            </div>
+          <div className="grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-5">
+
+
+
+            {ingressos.map(
+
+
+
+              (item) => (
+
+
+
+                <div
+
+
+
+                  key={item.titulo}
+
+
+
+                  className={`group relative min-h-[440px] overflow-hidden rounded-3xl border shadow-2xl ${item.tipoSelo ===
+
+
+
+                    "verde"
+
+
+
+                    ? "border-emerald-300/60"
+
+
+
+                    : item.tipoSelo ===
+
+
+
+                      "dourado"
+
+
+
+                      ? "border-yellow-300/70"
+
+
+
+                      : "border-white/20"
+
+
+
+                    }`}
+
+
+
+                >
+
+
+
+                  <img
+
+
+
+                    src={item.imagem}
+
+
+
+                    alt={`${item.titulo} no Parque Mundo Novo em Urubici`}
+
+
+
+                    className="absolute inset-0 h-full w-full object-cover transition duration-700 group-hover:scale-110"
+
+
+
+                  />
+
+
+
+                  <div className="absolute inset-0 bg-gradient-to-t from-black via-black/65 to-black/10" />
+
+
+
+                  {item.selo && (
+
+
+
+                    <div
+
+
+
+                      className={`absolute left-4 top-4 z-10 rounded-full px-3 py-1 text-xs font-black uppercase tracking-[0.15em] shadow-lg ${item.tipoSelo ===
+
+
+
+                        "dourado"
+
+
+
+                        ? "bg-yellow-400 text-yellow-950"
+
+
+
+                        : "bg-emerald-400 text-emerald-950"
+
+
+
+                        }`}
+
+
+
+                    >
+
+
+
+                      {item.selo}
+
+
+
+                    </div>
+
+
+
+                  )}
+
+
+
+                  <div className="relative z-10 flex h-full min-h-[440px] flex-col justify-end px-6 pb-6 pt-16">
+
+
+
+                    <h2 className="text-2xl font-black leading-tight drop-shadow-lg">
+
+
+
+                      {item.titulo}
+
+
+
+                    </h2>
+
+
+
+                    <p className="mt-4 text-sm leading-relaxed text-white/90">
+
+
+
+                      {item.descricao}
+
+
+
+                    </p>
+
+
+
+                    <p className="mt-6 text-2xl font-black">
+
+
+
+                      {item.preco}
+
+
+
+                    </p>
+
+
+
+                    {/* ==================================
+ 
+                        BOTÕES NORMAIS / PARCEIROS
+ 
+                    ================================== */}
+
+
+
+                    {item.parceiro ? (
+
+
+
+                      <div className="mt-6 space-y-3">
+
+
+
+                        <button
+
+
+
+                          type="button"
+
+
+
+                          onClick={() =>
+
+
+
+                            router.push(
+
+
+
+                              "/parceiros/acesso"
+
+
+
+                            )
+
+
+
+                          }
+
+
+
+                          className="w-full rounded-xl bg-emerald-400 px-4 py-4 font-black text-emerald-950 shadow-lg transition hover:-translate-y-1 hover:bg-emerald-300"
+
+
+
+                        >
+
+
+
+                          🔐 Já sou parceiro
+
+
+
+                        </button>
+
+
+
+                        <button
+
+
+
+                          type="button"
+
+
+
+                          onClick={() =>
+
+
+
+                            router.push(
+
+
+
+                              "/parceiros/cadastro"
+
+
+
+                            )
+
+
+
+                          }
+
+
+
+                          className="w-full rounded-xl border border-white/30 bg-white/10 px-4 py-3 font-bold text-white shadow-lg backdrop-blur-sm transition hover:-translate-y-1 hover:bg-white/20"
+
+
+
+                        >
+
+
+
+                          📝 Quero me cadastrar
+
+
+
+                        </button>
+
+
+
+                      </div>
+
+
+
+                    ) : (
+
+
+
+                      <a
+
+
+
+                        href={item.rota}
+
+
+
+                        className="mt-6 inline-block rounded-xl px-5 py-4 text-center font-black shadow-lg transition hover:-translate-y-1 hover:bg-emerald-400"
+
+
+
+                      >
+
+
+
+                        {item.botao}
+
+
+
+                      </a>
+
+
+
+                    )}
+
+
+
+                  </div>
+
+
+
+                </div>
+
+
+
+              )
+
+
+
+            )}
+
+
+
+          </div>
+            <p className="mt-4 text-sm leading-relaxed text-emerald-100">Elevador: manutenção prevista a partir de 19/12/2026, sujeita à chegada dos materiais. Confira as condições antes de comprar.</p>
+          </section>
+
 
 
 
@@ -4366,13 +4704,7 @@ export default function IngressosPage() {
 
 
       <section
-
-
-
-        id="comprar-ingressos"
-
-
-
+        id="informacoes-visita"
         className="bg-gradient-to-b from-[#0b2619] to-[#f3f7ef] px-4 py-20"
 
 
@@ -4405,7 +4737,7 @@ export default function IngressosPage() {
 
 
 
-              Compre ingressos para o Parque Mundo Novo
+              Informações importantes para sua visita
 
 
 
@@ -4505,327 +4837,23 @@ export default function IngressosPage() {
 
 
 
-          <div className="grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-5">
-
-
-
-            {ingressos.map(
-
-
-
-              (item) => (
-
-
-
-                <div
-
-
-
-                  key={item.titulo}
-
-
-
-                  className={`group relative min-h-[440px] overflow-hidden rounded-3xl border shadow-2xl ${item.tipoSelo ===
-
-
-
-                    "verde"
-
-
-
-                    ? "border-emerald-300/60"
-
-
-
-                    : item.tipoSelo ===
-
-
-
-                      "dourado"
-
-
-
-                      ? "border-yellow-300/70"
-
-
-
-                      : "border-white/20"
-
-
-
-                    }`}
-
-
-
-                >
-
-
-
-                  <img
-
-
-
-                    src={item.imagem}
-
-
-
-                    alt={`${item.titulo} no Parque Mundo Novo em Urubici`}
-
-
-
-                    className="absolute inset-0 h-full w-full object-cover transition duration-700 group-hover:scale-110"
-
-
-
-                  />
-
-
-
-                  <div className="absolute inset-0 bg-gradient-to-t from-black via-black/65 to-black/10" />
-
-
-
-                  {item.selo && (
-
-
-
-                    <div
-
-
-
-                      className={`absolute left-4 top-4 z-10 rounded-full px-3 py-1 text-xs font-black uppercase tracking-[0.15em] shadow-lg ${item.tipoSelo ===
-
-
-
-                        "dourado"
-
-
-
-                        ? "bg-yellow-400 text-yellow-950"
-
-
-
-                        : "bg-emerald-400 text-emerald-950"
-
-
-
-                        }`}
-
-
-
-                    >
-
-
-
-                      {item.selo}
-
-
-
-                    </div>
-
-
-
-                  )}
-
-
-
-                  <div className="relative z-10 flex h-full min-h-[440px] flex-col justify-end p-6">
-
-
-
-                    <h2 className="text-2xl font-black leading-tight drop-shadow-lg">
-
-
-
-                      {item.titulo}
-
-
-
-                    </h2>
-
-
-
-                    <p className="mt-4 text-sm leading-relaxed text-white/90">
-
-
-
-                      {item.descricao}
-
-
-
-                    </p>
-
-
-
-                    <p className="mt-6 text-2xl font-black">
-
-
-
-                      {item.preco}
-
-
-
-                    </p>
-
-
-
-                    {/* ==================================
- 
-                        BOTÕES NORMAIS / PARCEIROS
- 
-                    ================================== */}
-
-
-
-                    {item.parceiro ? (
-
-
-
-                      <div className="mt-6 space-y-3">
-
-
-
-                        <button
-
-
-
-                          type="button"
-
-
-
-                          onClick={() =>
-
-
-
-                            router.push(
-
-
-
-                              "/parceiros/acesso"
-
-
-
-                            )
-
-
-
-                          }
-
-
-
-                          className="w-full rounded-xl bg-emerald-400 px-4 py-4 font-black text-emerald-950 shadow-lg transition hover:-translate-y-1 hover:bg-emerald-300"
-
-
-
-                        >
-
-
-
-                          🔐 Já sou parceiro
-
-
-
-                        </button>
-
-
-
-                        <button
-
-
-
-                          type="button"
-
-
-
-                          onClick={() =>
-
-
-
-                            router.push(
-
-
-
-                              "/parceiros/cadastro"
-
-
-
-                            )
-
-
-
-                          }
-
-
-
-                          className="w-full rounded-xl border border-white/30 bg-white/10 px-4 py-3 font-bold text-white shadow-lg backdrop-blur-sm transition hover:-translate-y-1 hover:bg-white/20"
-
-
-
-                        >
-
-
-
-                          📝 Quero me cadastrar
-
-
-
-                        </button>
-
-
-
-                      </div>
-
-
-
-                    ) : (
-
-
-
-                      <a
-
-
-
-                        href={item.rota}
-
-
-
-                        className="mt-6 inline-block rounded-xl px-5 py-4 text-center font-black shadow-lg transition hover:-translate-y-1 hover:bg-emerald-400"
-
-
-
-                      >
-
-
-
-                        {item.botao}
-
-
-
-                      </a>
-
-
-
-                    )}
-
-
-
-                  </div>
-
-
-
-                </div>
-
-
-
-              )
-
-
-
-            )}
-
-
-
-          </div>
+          <section id="inclusao-acessibilidade" aria-labelledby="titulo-inclusao" className="mb-8 scroll-mt-24 rounded-3xl border border-emerald-200 bg-white p-5 text-left text-slate-900 shadow-xl sm:p-7">
+            <h2 id="titulo-inclusao" className="text-xl font-black text-emerald-900 sm:text-2xl">Inclusão e acessibilidade</h2>
+            <div className="mt-4 grid gap-4 md:grid-cols-2">
+              <div className="rounded-2xl border border-slate-200 p-4">
+                <h3 className="font-bold text-emerald-900">Meia-entrada — Idosos e PcD</h3>
+                <p className="mt-2 text-lg font-black">R$ 30,00</p>
+                <p className="mt-2 text-sm leading-relaxed">Para pessoas com 60 anos ou mais e pessoas com deficiência (PcD). Apresente na portaria documento oficial de identificação e comprovante da idade ou da deficiência, como carteira oficial de identificação da pessoa com deficiência, laudo médico ou outro documento válido.</p>
+                <div className="mt-4 flex flex-wrap gap-2"><a href="/ingressos/idoso" className="inline-flex rounded-xl bg-emerald-800 px-4 py-3 text-sm font-bold text-white">Meia-entrada Parque — R$ 30</a><a href="/ingressos/elevador?categoria=meia" className="inline-flex rounded-xl border border-emerald-800 px-4 py-3 text-sm font-bold text-emerald-900">Meia-entrada Elevador — R$ 37,50</a></div>
+              </div>
+              <div className="rounded-2xl bg-emerald-50 p-4">
+                <h3 className="font-bold text-emerald-900">Pessoas com Transtorno do Espectro Autista (TEA)</h3>
+                <p className="mt-2 text-lg font-black text-emerald-900">Parque e Elevador gratuitos</p>
+                <p className="mt-2 text-sm leading-relaxed">Não é necessário comprar ingresso ou combo para a própria pessoa com TEA. O acesso ao Elevador é gratuito quando a atração estiver em funcionamento. Apresente na portaria a CIPTEA (Carteira de Identificação da Pessoa com Transtorno do Espectro Autista), laudo médico ou outro documento oficial adequado que comprove a condição, acompanhado de identificação quando necessário.</p>
+              </div>
+            </div>
+            <p className="mt-4 text-sm leading-relaxed text-slate-700">Não envie laudos pelo site. Meia-entrada: Parque R$ 30,00 e Elevador R$ 37,50 por pessoa. Não cumulativa com promoções: apenas ingressos inteiros contam para a promoção por quantidade. Para acompanhantes e demais atrações, consulte nossa equipe, respeitados os direitos previstos em lei.</p>
+          </section>
 
 
 

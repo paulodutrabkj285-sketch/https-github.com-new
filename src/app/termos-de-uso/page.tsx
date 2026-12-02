@@ -118,6 +118,10 @@ export default function TermosDeUsoPage() {
                     <strong> contato@parquemundonovosc.com.br</strong>
                 </p>
 
+                <h2 className="mt-6 text-xl font-bold text-green-800">10. Meia-entrada e gratuidade no Parque</h2>
+                <p className="mt-2">Pessoas com 60 anos ou mais e pessoas com deficiência (PcD) podem adquirir a meia-entrada do Parque. Na portaria, devem apresentar documento oficial de identificação e comprovação de idade ou da deficiência, conforme o benefício, incluindo documentos oficiais válidos ou laudo médico quando pertinente.</p>
+                <p className="mt-2">Pessoas com Transtorno do Espectro Autista (TEA) têm acesso gratuito ao Parque e ao Elevador Panorâmico, quando em funcionamento, mediante apresentação da CIPTEA, laudo médico ou outro comprovante oficial adequado. Não precisam comprar ingresso ou combo para si. Não solicitamos envio de laudos pelo site. Para acompanhantes e demais atrações, consulte a equipe sobre os benefícios aplicáveis, respeitados os direitos previstos em lei.</p>
+                <p className="mt-2">Meia-entrada do Parque: R$ 30,00. Meia-entrada do Elevador: R$ 37,50. Os benefícios são pessoais, não cumulativos com promoções e não contam para a quantidade mínima das promoções de ingressos inteiros. Cada visitante deverá comprovar seu benefício.</p>
                 <p className="mt-8 font-semibold">
                     Obrigado por visitar o Parque Mundo Novo.
                 </p>

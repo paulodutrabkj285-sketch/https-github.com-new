@@ -389,6 +389,25 @@ test('promoção Elevador preserva valores e valida pedido promocional', () => {
   assert.equal(mod.valorPromocionalValido({ tipo: 'elevador', origem: 'site', promocao: mod.PROMOCAO_ELEVADOR, quantidade: 2, valorTotal: 150 }), false);
 });
 
+test('meia entrada elevador isolada da promoção atual e preço legado preservado', () => {
+  const mod = carregar('src/lib/preco-elevador.ts');
+  for (const [qtd, inteira, meia] of [[1,75,37.5],[2,120,75],[3,180,112.5],[4,240,150]]) {
+    for (const [beneficio, total] of [[false,inteira],[true,meia]]) {
+      const preco = mod.calcularPrecoElevadorAtual(qtd, beneficio);
+      assert.equal(preco.valorTotal, total);
+      const pedido = { ...preco, tipo:'elevador', origem:'site', produto: beneficio ? mod.PRODUTO_MEIA_ENTRADA_ELEVADOR : 'Elevador Panorâmico', quantidade:qtd };
+      assert.equal(mod.valorPromocionalValido(pedido), true);
+      assert.equal(mod.valorPromocionalValido({...pedido, valorTotal:total-1}), false);
+      if (beneficio) {
+        assert.equal(preco.desconto,0);
+        assert.equal(mod.valorPromocionalValido({...pedido,promocao:mod.PROMOCAO_ELEVADOR}),false);
+      }
+    }
+  }
+  assert.equal(mod.calcularPrecoElevador(3).valorTotal,195);
+  assert.throws(()=>mod.calcularPrecoElevadorAtual(0,true));
+});
+ 
 test('janelas Efí respeitam os horários locais e o fim exclusivo', () => {
   const { efiDisponivelParaCriacao } = carregar('src/lib/efi-pix.ts', {
     axios: {}, qrcode: {}, '@/lib/sicredi-pix': {},

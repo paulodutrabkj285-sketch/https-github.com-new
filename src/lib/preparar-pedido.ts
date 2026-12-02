@@ -1,5 +1,5 @@
 import type { PedidoInput } from "./pedidos";
-import { calcularPrecoElevador, cienciaElevadorValida, validadeElevadorCivil } from "./preco-elevador";
+import { calcularPrecoElevadorAtual, MEIA_ENTRADA_ELEVADOR, PRODUTO_MEIA_ENTRADA_ELEVADOR, cienciaElevadorValida, validadeElevadorCivil } from "./preco-elevador";
 
 function gerarCodigoIngresso() {
 
@@ -61,8 +61,8 @@ export function prepararPedido(dados: PedidoInput) {
 
   const valorUnitarioElevador =
     !dados.cortesia && quantidadeElevador > 0
-      ? calcularPrecoElevador(
-        quantidadeElevador
+      ? calcularPrecoElevadorAtual(
+        quantidadeElevador, dados.promocao === MEIA_ENTRADA_ELEVADOR && dados.tipo === "elevador"
       ).valorUnitario
       : dados.cortesia ? 0 : 75;
 
@@ -153,9 +153,10 @@ export function prepararPedido(dados: PedidoInput) {
           !ehCarrinhoParqueElevador
           ? {
             origem: "site",
-            ...calcularPrecoElevador(
-              dados.quantidade
+            ...calcularPrecoElevadorAtual(
+              dados.quantidade, dados.promocao === MEIA_ENTRADA_ELEVADOR
             ),
+            produto: dados.promocao === MEIA_ENTRADA_ELEVADOR ? PRODUTO_MEIA_ENTRADA_ELEVADOR : "Elevador Panorâmico",
           }
           : {}),
 

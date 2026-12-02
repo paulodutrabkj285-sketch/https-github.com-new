@@ -225,6 +225,12 @@ test('compras normais, parceiros e cortesias mantêm a preparação e preços ex
   assert.equal(preparar.prepararPedido({ produto: 'Elevador Panorâmico', tipo: 'elevador',
     quantidade: 1, valorUnitario: 75, valorTotal: 75 }).valorTotal, 75);
   assert.equal(preparar.prepararPedido({ ...base, origem: 'parceiro', valorParque: 40, valorElevador: 50 }).valorTotal, 90);
+  const meia = preparar.prepararPedido({ produto: 'Elevador Panorâmico - Meia Entrada', tipo:'elevador', origem:'site', promocao:'elevador-meia-entrada-v1', quantidade:3, valorUnitario:1, valorTotal:1 });
+  assert.equal(meia.valorUnitario,37.5);
+  assert.equal(meia.valorTotal,112.5);
+  assert.equal(meia.desconto,0);
+  assert.equal(meia.promocao,'elevador-meia-entrada-v1');
+  assert.equal(preparar.prepararPedido({produto:'Elevador Panorâmico',tipo:'elevador',quantidade:3,valorTotal:1,valorUnitario:1}).valorTotal,180);
   const cortesia = preparar.prepararPedido({ ...base, cortesia: true, valorParque: 0, valorElevador: 0, valorTotal: 0 });
   assert.equal(cortesia.valorTotal, 0);
   assert.equal(cortesia.qrCodeIngressoParque, cortesia.codigoIngressoParque);

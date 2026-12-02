@@ -622,7 +622,7 @@ export default function DashboardPage() {
                 />
 
                 <CardProduto
-                  titulo="Meia Entrada Idoso"
+                  titulo="Meia-entrada — Idosos e PcD"
                   icone="👴"
                   quantidade={
                     desdeLancamento
@@ -1084,7 +1084,7 @@ export default function DashboardPage() {
               <p className="mt-3 text-xs text-gray-500">
                 Parque inclui
                 Ingresso Parque e
-                Meia Entrada Idoso.
+                Meia-entrada — Idosos e PcD.
                 O Elevador usa a
                 validação própria
                 do aplicativo do
@@ -1333,8 +1333,7 @@ export default function DashboardPage() {
                     </option>
 
                     <option value="Meia Entrada Idoso">
-                      Meia Entrada
-                      Idoso
+                      Meia-entrada — Idosos e PcD
                     </option>
 
                     <option value="Elevador Panorâmico">
@@ -1685,7 +1684,7 @@ export default function DashboardPage() {
 const produtosVendasDoDia = {
   parque: "Parque",
   elevador: "Elevador",
-  idoso: "Meia Entrada Idoso",
+  idoso: "Meia-entrada — Idosos e PcD",
   camping: "Camping",
 };
 
@@ -2959,7 +2958,7 @@ function filtrarPedidosHistorico(
         filtros.produto !==
         "todos" &&
         pedido.produto !==
-        filtros.produto
+        filtros.produto && !(filtros.produto === "Elevador Panorâmico" && pedido.tipo === "elevador") && !(filtros.produto === "Meia Entrada Idoso" && (pedido.tipo === "idoso" || pedido.produto === "Meia Entrada - Idosos e PcD"))
       ) {
         return false;
       }
@@ -3092,8 +3091,7 @@ function gerarResumoDesdeLancamento(
     const lista =
       pagos.filter(
         (pedido) =>
-          pedido.produto ===
-          nome
+          (pedido.produto === nome || (nome === "Elevador Panorâmico" && pedido.tipo === "elevador") || (nome === "Meia Entrada Idoso" && (pedido.tipo === "idoso" || pedido.produto === "Meia Entrada - Idosos e PcD")))
       );
 
     return {

@@ -1496,6 +1496,13 @@ export default function ParquePage() {
             <p className="mt-2 text-sm leading-relaxed">{AVISO_MANUTENCAO_ELEVADOR}</p>
             <p className="mt-2 text-sm font-bold">O Parque Mundo Novo permanece aberto normalmente.</p>
           </div>
+        <div className="mt-5 rounded-2xl border border-emerald-300 bg-emerald-50 p-4 text-sm leading-relaxed text-emerald-950">
+  <p className="font-bold">Inclusão e acessibilidade — gratuidade TEA</p>
+  <p className="mt-2">Pessoas com Transtorno do Espectro Autista (TEA) têm acesso gratuito ao Parque e ao Elevador Panorâmico, quando a atração estiver em funcionamento. Não compre ingresso ou combo para a própria pessoa beneficiada. Apresente a CIPTEA, laudo médico ou outro comprovante oficial adequado à equipe na chegada.</p>
+  <p className="mt-2">As promoções do carrinho são exclusivas de ingressos inteiros. Idosos e PcD podem adquirir meia-entrada separadamente: Parque R$ 30,00 e Elevador R$ 37,50, sem acumular promoções. Para acompanhantes, consulte os direitos aplicáveis.</p>
+  <a href="/ingressos/idoso" className="mt-2 block font-bold underline">Meia-entrada Parque</a><a href="/ingressos/elevador?categoria=meia" className="mt-2 block font-bold underline">Meia-entrada Elevador</a>
+  <a href="/ingressos#inclusao-acessibilidade" className="mt-2 inline-block font-bold underline">Orientações de acessibilidade</a>
+</div>
         {erroCombo && (
           <div role="alert" className="mt-6 rounded-2xl bg-amber-50 p-5 font-semibold text-amber-950">
             <p>{erroCombo}</p>
