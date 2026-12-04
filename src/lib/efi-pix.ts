@@ -20,6 +20,7 @@ const janelasEfi = [
     { inicio: Date.parse("2026-11-26T21:00:00-03:00"), fim: Date.parse("2026-11-27T07:00:00-03:00") },
     { inicio: Date.parse("2026-11-27T21:00:00-03:00"), fim: Date.parse("2026-11-28T07:00:00-03:00") },
     { inicio: Date.parse("2026-11-29T21:00:00-03:00"), fim: Date.parse("2026-11-30T07:30:00-03:00") },
+    { inicio: Date.parse("2026-12-04T20:00:00-03:00"), fim: Date.parse("2026-12-05T06:00:00-03:00") },
 ];
 const baseUrl = "https://pix.api.efipay.com.br";
 const timeout = 5000;
