@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useState, type ReactNode } from "react";
+import { centavosReembolso, formaReembolsoValida, formasReembolso } from "@/lib/dados-reembolso";
 import { flushSync } from "react-dom";
 import { useRouter } from "next/navigation";
 import {
@@ -319,7 +320,7 @@ export default function DashboardPage() {
   }
 
   function exportarReembolsos() {
-    const cabecalho = ["Data do registro", "Pedido", "Código do ingresso", "Produto(s)", "Qtd. no pedido", "Motivo", "Valor original (R$)", "Valor devolvido confirmado (R$)"];
+    const cabecalho = ["Data da devolução ou do registro", "Pedido", "Código do ingresso", "Produto(s)", "Qtd. no pedido", "Motivo", "Valor original (R$)", "Valor devolvido confirmado (R$)", "Forma da devolução"];
     const linhas = reembolsos.registros.map(registro => [
       registro.data === null ? "Não registrada" : formatarDataVenda.format(registro.data),
       registro.id,
@@ -329,6 +330,7 @@ export default function DashboardPage() {
       registro.motivo,
       registro.original === null ? "" : (registro.original / 100).toFixed(2).replace(".", ","),
       registro.devolvido === null ? "" : (registro.devolvido / 100).toFixed(2).replace(".", ","),
+      registro.forma || "Não registrada",
     ]);
     const campoCSV = (valor: string | number) => {
       const texto = String(valor);
@@ -1767,8 +1769,6 @@ const formatarValor = (centavos: number) => moedaRelatorio.format(centavos / 100
 type DadosReembolso = Pedido & {
   motivoCancelamento?: string;
   canceladoEm?: string;
-  reembolsadoEm?: string;
-  valorReembolsado?: number;
 };
 
 function centavosRegistrados(valor: unknown) {
@@ -1799,7 +1799,8 @@ function gerarReembolsos(pedidos: Pedido[], noPeriodo?: (data: number) => boolea
       data,
       motivo: typeof pedido.motivoCancelamento === "string" ? pedido.motivoCancelamento.trim() || "Não registrado" : "Não registrado",
       original: centavosRegistrados(pedido.valorPago) ?? centavosRegistrados(pedido.valorTotal),
-      devolvido: centavosRegistrados(pedido.valorReembolsado),
+      devolvido: centavosReembolso(pedido.valorReembolsado),
+      forma: formaReembolsoValida(pedido.formaReembolso) ? formasReembolso[pedido.formaReembolso] : null,
     };
   });
   const registros = todos.filter(registro =>
@@ -1849,7 +1850,7 @@ function ResumoReembolsos({ resumo, exibirValores = false, imprimir = false, exp
       </p>
       <p className="mt-1">
         Inclui apenas pedidos marcados como reembolsados. Cancelamentos e solicitações sem reembolso não entram.
-        O valor original da compra não comprova o valor devolvido.
+        A forma da devolução é independente da forma de pagamento da compra.
       </p>
       {resumo.comValorConfirmado < resumo.registros.length && (
         <p>{resumo.registros.length - resumo.comValorConfirmado} pedido(s) sem valor devolvido registrado.</p>
@@ -1861,8 +1862,8 @@ function ResumoReembolsos({ resumo, exibirValores = false, imprimir = false, exp
         <div className="mt-3 overflow-x-auto print:overflow-visible">
           <table className="w-full border-collapse text-left [&_td]:border-b [&_td]:px-2 [&_td]:py-1 [&_td]:align-top [&_th]:border-b [&_th]:px-2 [&_tr]:break-inside-avoid">
             <thead><tr>
-              <th>Data do registro</th><th>Pedido / código</th><th>Produto(s)</th><th>Qtd.</th>
-              <th>Motivo</th><th>Valor original</th><th>Valor devolvido</th>
+              <th>Data da devolução ou do registro</th><th>Pedido / código</th><th>Produto(s)</th><th>Qtd.</th>
+              <th>Motivo</th><th>Valor original</th><th>Valor devolvido</th><th>Forma da devolução</th>
             </tr></thead>
             <tbody>{resumo.registros.map(registro => (
               <tr key={registro.id}>
@@ -1871,7 +1872,7 @@ function ResumoReembolsos({ resumo, exibirValores = false, imprimir = false, exp
                 <td>{registro.itens.map(item => item.nome + " (" + item.quantidade + ")").join(" + ") || "Não registrado"}</td>
                 <td>{registro.quantidade || "Não registrada"}</td>
                 <td className="[overflow-wrap:anywhere]">{registro.motivo}</td>
-                <td>{moeda(registro.original)}</td><td>{moeda(registro.devolvido)}</td>
+                <td>{moeda(registro.original)}</td><td>{moeda(registro.devolvido)}</td><td>{registro.forma || "Não registrada"}</td>
               </tr>
             ))}</tbody>
           </table>

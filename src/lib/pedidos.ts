@@ -1,3 +1,4 @@
+import { centavosReembolso, diaAtualReembolso, formaReembolsoValida, lerDataReembolso, type FormaReembolso } from "@/lib/dados-reembolso";
 import { prepararPedido } from "./preparar-pedido";
 import {
 
@@ -893,6 +894,9 @@ export type Pedido =
 
 
     valorPago?: number;
+    valorReembolsado?: number;
+    formaReembolso?: FormaReembolso;
+    reembolsadoEm?: string;
 
 
 
@@ -3488,17 +3492,20 @@ export function pedidoPermiteRegistroReembolso(pedido: {
 export async function registrarReembolsoAdministrativo(
   pedidoId: string,
   motivo: string,
-  responsavel: string
+  responsavel: string,
+  dados: { valorReembolsado: number; formaReembolso: FormaReembolso; dataDevolucao?: string }
 ) {
   const justificativa = motivo.trim();
-  if (justificativa.length < 5) throw new Error("Informe um motivo com pelo menos 5 caracteres.");
+  const centavos = centavosReembolso(dados.valorReembolsado);
+  if (centavos === null) throw new Error("Informe o valor realmente devolvido, maior que zero.");
+  if (!formaReembolsoValida(dados.formaReembolso)) throw new Error("Selecione como o valor foi devolvido.");
+
+  const dataDevolucao = dados.dataDevolucao ? lerDataReembolso(dados.dataDevolucao) : null;
+  if (dados.dataDevolucao && (!dataDevolucao || dados.dataDevolucao > diaAtualReembolso())) {
+    throw new Error("Informe uma data de devolução válida, não posterior a hoje.");
+  }
 
   const referencia = doc(db, "pedidos", pedidoId);
-  const status = {
-    statusPagamento: "reembolsado",
-    statusOperacional: "bloqueado",
-  };
-
   return runTransaction(db, async (tx) => {
     const snap = await tx.get(referencia);
     if (!snap.exists()) throw new Error("Pedido não encontrado.");
@@ -3506,14 +3513,38 @@ export async function registrarReembolsoAdministrativo(
     if (!pedidoPermiteRegistroReembolso(pedido)) {
       throw new Error("O registro exige um pedido direto com pagamento confirmado.");
     }
-    if (pedidoReembolsado(pedido) && pedido.statusOperacional === "bloqueado") {
-      return status;
+
+    const jaReembolsado = pedidoReembolsado(pedido);
+    const valorRegistrado = jaReembolsado ? centavosReembolso(pedido.valorReembolsado) : null;
+    const formaRegistrada = jaReembolsado && formaReembolsoValida(pedido.formaReembolso)
+      ? pedido.formaReembolso
+      : null;
+    if ((valorRegistrado !== null && valorRegistrado !== centavos) ||
+        (formaRegistrada !== null && formaRegistrada !== dados.formaReembolso)) {
+      throw new Error("Valor ou forma de devolução já registrado neste pedido. Atualize a página para conferir.");
     }
 
+    const pago = centavosReembolso(pedido.valorPago) ?? centavosReembolso(pedido.valorTotal);
+    if (valorRegistrado === null && pago !== null && centavos > pago) {
+      throw new Error("O valor devolvido não pode ser maior que o valor pago.");
+    }
+
+    const financeiro = { valorReembolsado: centavos / 100, formaReembolso: dados.formaReembolso };
     const agora = new Date().toISOString();
+    if (jaReembolsado) {
+      if (valorRegistrado !== null && formaRegistrada !== null) return financeiro;
+      tx.update(referencia, { ...financeiro, updatedAt: agora });
+      return financeiro;
+    }
+
+    if (!dataDevolucao) throw new Error("Informe a data em que o valor foi devolvido.");
+    if (justificativa.length < 5) throw new Error("Informe um motivo com pelo menos 5 caracteres.");
     const atualizacao = {
-      ...status,
+      ...financeiro,
+      statusPagamento: "reembolsado",
+      statusOperacional: "bloqueado",
       motivoCancelamento: justificativa,
+      reembolsadoEm: dataDevolucao,
       canceladoEm: agora,
       canceladoPor: responsavel,
       updatedAt: agora,

@@ -17,6 +17,7 @@ function carregar(file, mocks = {}, globals = {}) {
     ...globals,
   })((id) => {
     if (Object.hasOwn(mocks, id)) return mocks[id];
+    if (id === '@/lib/dados-reembolso') return carregar('src/lib/dados-reembolso.ts');
     if (['https', 'crypto', 'net'].includes(id)) return require(id);
     throw new Error(`Dependência externa não simulada: ${id}`);
   }, module, module.exports);
@@ -588,4 +589,47 @@ test('cadastro Efí protegido envia skip-mTLS e URL codificada e mantém o HMAC 
   const erro = await cadastro.POST(req('Bearer admin-teste'));
   assert.equal(erro.status, 502);
   assert.doesNotMatch(JSON.stringify([res, erro]), /hmac|ficticio/i);
+});
+
+test('registra valor e Pix da devolução sem alterar a forma de pagamento da compra', async () => {
+  const mem = memoria({ 'pedidos/ficticio': { statusPagamento: 'pago', statusOperacional: 'ativo',
+    formaPagamento: 'cartao', valorPago: 120 } });
+  const pedidos = carregar('src/lib/pedidos.ts', {
+    './preparar-pedido': {}, './preco-elevador': carregar('src/lib/preco-elevador.ts'),
+    './firebase': { db: {} }, 'firebase/firestore': mem.firestore,
+  });
+  const dados = { valorReembolsado: 75.25, formaReembolso: 'pix', dataDevolucao: '2025-01-12' };
+  await assert.rejects(pedidos.registrarReembolsoAdministrativo('ficticio', 'Área Kids', 'teste',
+    { ...dados, valorReembolsado: 121 }), /maior que o valor pago/);
+  await assert.rejects(pedidos.registrarReembolsoAdministrativo('ficticio', 'Área Kids', 'teste',
+    { ...dados, formaReembolso: 'invalida' }), /Selecione como/);
+  await pedidos.registrarReembolsoAdministrativo('ficticio', 'Área Kids', 'teste', dados);
+  const salvo = mem.store.get('pedidos/ficticio');
+  assert.equal(salvo.valorReembolsado, 75.25);
+  assert.equal(salvo.formaReembolso, 'pix');
+  assert.equal(salvo.formaPagamento, 'cartao');
+  assert.equal(salvo.reembolsadoEm, '2025-01-12T00:00:00-03:00');
+  assert.equal(salvo.statusOperacional, 'bloqueado');
+  await assert.rejects(pedidos.registrarReembolsoAdministrativo('ficticio', 'Área Kids', 'teste',
+    { ...dados, valorReembolsado: 80 }), /já registrado/);
+});
+
+test('completa valor e forma de reembolso antigo sem mudar sua data nem seu status', async () => {
+  const antigo = { statusPagamento: 'reembolsado', statusOperacional: 'bloqueado',
+    canceladoEm: '2025-01-02T13:00:00.000Z', motivoCancelamento: 'Desistência', valorTotal: 60 };
+  const mem = memoria({ 'pedidos/antigo': antigo });
+  const { lerValorReembolso, lerDataReembolso } = carregar('src/lib/dados-reembolso.ts');
+  const pedidos = carregar('src/lib/pedidos.ts', {
+    './preparar-pedido': {}, './preco-elevador': carregar('src/lib/preco-elevador.ts'),
+    './firebase': { db: {} }, 'firebase/firestore': mem.firestore,
+  });
+  assert.equal(lerValorReembolso('1.234,50'), 1234.5);
+  assert.equal(lerValorReembolso('0,00'), null);
+  assert.equal(lerValorReembolso('12,345'), null);
+  assert.equal(lerDataReembolso('2025-02-29'), null);
+  await pedidos.registrarReembolsoAdministrativo('antigo', '', 'teste',
+    { valorReembolsado: 60, formaReembolso: 'pix' });
+  const { updatedAt, ...salvo } = mem.store.get('pedidos/antigo');
+  assert.ok(updatedAt);
+  assert.deepEqual(salvo, { ...antigo, valorReembolsado: 60, formaReembolso: 'pix' });
 });

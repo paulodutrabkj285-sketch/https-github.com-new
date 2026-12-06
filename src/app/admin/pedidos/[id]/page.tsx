@@ -4,6 +4,7 @@ import { validadeNovaElevador } from "@/lib/preco-elevador";
 
 
 import { corrigirEmailPedidoAdmin, buscarPedidoPorIdAdmin, cancelarIngressoAdministrativo, pedidoReembolsado, pedidoPermiteRegistroReembolso, registrarPagamentoComprovadoAdministrativo, registrarReembolsoAdministrativo, registrarUtilizacaoAdministrativa, Pedido } from "@/lib/pedidos";
+import { centavosReembolso, diaAtualReembolso, formasReembolso, formaReembolsoValida, lerValorReembolso } from "@/lib/dados-reembolso";
 import { getAuth, onAuthStateChanged } from "firebase/auth";
 import { QRCodeSVG } from "qrcode.react";
 
@@ -43,6 +44,10 @@ export default function PedidoDetalhePage() {
   }), []);
   const [cancelando, setCancelando] = useState(false);
   const [motivoCancelamento, setMotivoCancelamento] = useState("");
+  const [motivoReembolso, setMotivoReembolso] = useState("");
+  const [valorReembolso, setValorReembolso] = useState("");
+  const [formaDevolucao, setFormaDevolucao] = useState("");
+  const [dataDevolucao, setDataDevolucao] = useState("");
   const [confirmandoPagamento, setConfirmandoPagamento] = useState(false);
   const [referenciaPagamento, setReferenciaPagamento] = useState("");
   const [ultimosDigitosPagamento, setUltimosDigitosPagamento] = useState("");
@@ -258,16 +263,39 @@ export default function PedidoDetalhePage() {
 
   async function registrarReembolso() {
     if (!pedido || cancelando) return;
-    const motivo = motivoCancelamento.trim();
-    if (!window.confirm("Confirma que o reembolso já foi concluído? O registro bloqueia todos os acessos deste pedido.")) return;
+    const jaReembolsado = pedidoReembolsado(pedido);
+    const motivo = motivoReembolso.trim();
+    const valor = centavosReembolso(pedido.valorReembolsado) === null
+      ? lerValorReembolso(valorReembolso)
+      : pedido.valorReembolsado ?? null;
+    const forma = formaReembolsoValida(pedido.formaReembolso) ? pedido.formaReembolso : formaDevolucao;
+    if (valor === null || !formaReembolsoValida(forma)) {
+      alert("Informe o valor realmente devolvido e selecione a forma da devolução.");
+      return;
+    }
+    if (!jaReembolsado && (motivo.length < 5 || !dataDevolucao)) {
+      alert("Informe a data da devolução e um motivo com pelo menos 5 caracteres.");
+      return;
+    }
+    const efeito = jaReembolsado
+      ? "Isso só completa o relatório, sem fazer novo estorno."
+      : "Isso não faz o estorno, mas bloqueia todos os acessos deste pedido. Não use se algum ingresso ainda precisar ficar válido.";
+    if (!window.confirm("Registrar devolução de " + formatarMoeda(valor) + " por " + formasReembolso[forma] + "? " + efeito)) return;
 
     setCancelando(true);
     try {
       const usuario = getAuth().currentUser;
       if (!usuario) throw new Error("Faça login no painel administrativo novamente.");
-      const bloqueio = await registrarReembolsoAdministrativo(pedido.id, motivo, usuario.email || usuario.uid);
-      setPedido((atual) => atual?.id === pedido.id ? { ...atual, ...bloqueio } : atual);
-      setMotivoCancelamento("");
+      const registro = await registrarReembolsoAdministrativo(pedido.id, motivo, usuario.email || usuario.uid, {
+        valorReembolsado: valor,
+        formaReembolso: forma,
+        dataDevolucao: jaReembolsado ? undefined : dataDevolucao,
+      });
+      setPedido((atual) => atual?.id === pedido.id ? { ...atual, ...registro } : atual);
+      setMotivoReembolso("");
+      setValorReembolso("");
+      setFormaDevolucao("");
+      setDataDevolucao("");
     } catch (erro) {
       alert(erro instanceof Error ? erro.message : "Erro ao registrar reembolso.");
     } finally {
@@ -468,8 +496,10 @@ export default function PedidoDetalhePage() {
 
   const reembolsado = pedidoReembolsado(pedido);
   const statusOperacional = reembolsado ? "bloqueado" : pedido.statusOperacional || "ativo";
+  const temValorReembolso = centavosReembolso(pedido.valorReembolsado) !== null;
+  const formaRegistrada = formaReembolsoValida(pedido.formaReembolso) ? formasReembolso[pedido.formaReembolso] : null;
   const podeRegistrarReembolso = pedidoPermiteRegistroReembolso(pedido) &&
-    (!reembolsado || pedido.statusOperacional !== "bloqueado");
+    (!reembolsado || !temValorReembolso || !formaRegistrada);
   const podeCancelar = !["cancelado", "bloqueado"].includes(statusOperacional.toLowerCase());
 
   const statusPagamentoExibido = reembolsado ? "Reembolsado" : pedido.statusPagamento;
@@ -1014,7 +1044,7 @@ export default function PedidoDetalhePage() {
                 <p>{reembolsado ? "Bloqueio registrado em" : "Cancelado em"}: {formatarDataHora((pedido as Pedido & { canceladoEm?: string }).canceladoEm)}</p>
               </div>
             )}
-            {(podeCancelar || podeRegistrarReembolso) && (
+            {podeCancelar && (
               <div className="space-y-3">
                 {podeCancelar && (
                   <p className="text-sm text-gray-700">Cancela o acesso pelo QR Code, sem efetuar reembolso ou apagar o pagamento.</p>
@@ -1031,17 +1061,68 @@ export default function PedidoDetalhePage() {
                       {cancelando ? "Registrando..." : "Cancelar / Bloquear ingresso"}
                     </button>
                   )}
-                  {podeRegistrarReembolso && (
-                    <button type="button" onClick={registrarReembolso}
-                      disabled={cancelando || motivoCancelamento.trim().length < 5}
-                      className="rounded-xl bg-red-700 px-5 py-3 font-bold text-white disabled:opacity-50">
-                      {cancelando ? "Registrando..." : "Registrar reembolso concluído"}
-                    </button>
-                  )}
                 </div>
               </div>
             )}
           </Bloco>
+
+          {(reembolsado || podeRegistrarReembolso) && (
+            <Bloco titulo="Reembolso" extraClass="mt-6">
+              <div className="space-y-3">
+                <p className="text-sm text-gray-700">Registre somente dinheiro já devolvido. O painel não envia Pix nem faz estorno.</p>
+                {reembolsado && (
+                  <p className="font-semibold">
+                    Valor devolvido: {temValorReembolso ? formatarMoeda(pedido.valorReembolsado) : "Não registrado"} ·
+                    {" "}Forma da devolução: {formaRegistrada || "Não registrada"}
+                    {pedido.reembolsadoEm && Number.isFinite(Date.parse(pedido.reembolsadoEm)) && <> · Data: {new Intl.DateTimeFormat("pt-BR", { timeZone: "America/Sao_Paulo" }).format(new Date(pedido.reembolsadoEm))}</>}
+                  </p>
+                )}
+                {podeRegistrarReembolso && (
+                  <>
+                    {!reembolsado && (
+                      <>
+                        <p className="text-sm text-red-800">Ao marcar como reembolsado, todos os acessos do pedido ficam bloqueados.</p>
+                        <label className="block font-semibold">
+                          Motivo da devolução
+                          <textarea className="mt-1 w-full rounded-xl border p-3 text-gray-900" rows={2}
+                            value={motivoReembolso} onChange={(e) => setMotivoReembolso(e.target.value)} />
+                        </label>
+                        <label className="block font-semibold">
+                          Data da devolução
+                          <input className="mt-1 block rounded-xl border p-3 text-gray-900" type="date"
+                            max={diaAtualReembolso()} value={dataDevolucao} onChange={(e) => setDataDevolucao(e.target.value)} />
+                        </label>
+                      </>
+                    )}
+                    {!temValorReembolso && (
+                      <label className="block font-semibold">
+                        Valor devolvido (R$)
+                        <input className="mt-1 block rounded-xl border p-3 text-gray-900" type="text" inputMode="decimal"
+                          placeholder="0,00" value={valorReembolso} onChange={(e) => setValorReembolso(e.target.value)} />
+                      </label>
+                    )}
+                    {!formaRegistrada && (
+                      <label className="block font-semibold">
+                        Forma da devolução
+                        <select className="mt-1 block rounded-xl border p-3 text-gray-900"
+                          value={formaDevolucao} onChange={(e) => setFormaDevolucao(e.target.value)}>
+                          <option value="">Selecione</option>
+                          {Object.entries(formasReembolso).map(([id, nome]) => <option key={id} value={id}>{nome}</option>)}
+                        </select>
+                      </label>
+                    )}
+                    <button type="button" onClick={registrarReembolso}
+                      disabled={cancelando || (!temValorReembolso && lerValorReembolso(valorReembolso) === null) ||
+                        (!formaRegistrada && !formaReembolsoValida(formaDevolucao)) ||
+                        (!reembolsado && (motivoReembolso.trim().length < 5 || !dataDevolucao))}
+                      className="rounded-xl bg-red-700 px-5 py-3 font-bold text-white disabled:opacity-50">
+                      {cancelando ? "Registrando..." : reembolsado ? "Completar dados do reembolso" : "Registrar reembolso concluído"}
+                    </button>
+                  </>
+                )}
+              </div>
+            </Bloco>
+          )}
 
           <Bloco titulo="Histórico" extraClass="mt-6">
 
