@@ -7,6 +7,7 @@ import {
   atualizarMesProgramaParceiro,
   buscarAgenciaPorId,
   calcularDescontoParceiro,
+  descontoMinimoComercialParceiro,
   calcularPontosReserva,
   calcularProgressoParceiro,
   obterInformacoesNivel,
@@ -61,7 +62,7 @@ const WHATSAPP_PARQUE =
  * o parceiro aceitou naquele momento.
  */
 const VERSAO_REGRAS_PARCEIROS =
-  "2026-10-06-v2-tarifa-local";
+  "2026-12-05-v3-beneficio-comercial";
 
 /* ==========================================
    TIPOS
@@ -654,6 +655,9 @@ export default function ReservaParceiroPage() {
       categoriaAtual,
     ]);
 
+  const descontoAntecipado = calcularDescontoParceiro(agencia, "antecipado");
+  const descontoComercial = descontoMinimoComercialParceiro(agencia);
+
   const parceiroTarifaEspecial =
     useMemo(() => {
       const documento =
@@ -1171,6 +1175,9 @@ ${observacoes ||
 
       descontoNivelParceiro:
         infoNivel.desconto,
+
+      descontoComercialMinimo:
+        descontoComercial,
 
       descontoAplicado:
         calculo.percentualDesconto,
@@ -1975,7 +1982,7 @@ ${observacoes ||
                 </p>
 
                 <p className="mt-1 text-sm font-bold text-green-300">
-                  Até {infoNivel.desconto}% de benefício
+                  Até {descontoAntecipado}% de benefício
                 </p>
               </div>
             </div>
@@ -2336,12 +2343,14 @@ ${observacoes ||
                       ? "⭐ Tarifa especial • R$ 50 por ingresso inteiro"
                       : `${iconeCategoria(
                         categoriaAtual
-                      )} ${categoriaAtual} • ${infoNivel.desconto}%`}
+                      )} ${categoriaAtual} • ${descontoAntecipado}%`}
                   </p>
                 </div>
 
                 <p className="mt-3 text-xs font-black uppercase text-emerald-700">
-                  ✓ Benefício elegível
+                  {descontoComercial > 0
+                    ? "✓ Condição comercial: mínimo de 10% nos ingressos inteiros do Parque, sem acúmulo com outros descontos."
+                    : "✓ Benefício elegível"}
                 </p>
               </button>
 
@@ -2438,7 +2447,7 @@ ${observacoes ||
 
                     <p className="mt-2 text-sm font-bold">
                       Benefício atual:{" "}
-                      {infoNivel.desconto}%.
+                      {descontoAntecipado}%.
                     </p>
                   </>
                 )}
@@ -3098,7 +3107,7 @@ ${observacoes ||
                   <strong>
                     {parceiroTarifaEspecial
                       ? "tarifa especial R$ 50,00"
-                      : `${infoNivel.desconto}%`}
+                      : `${descontoAntecipado}%`}
                   </strong>
                 </p>
               </div>
