@@ -2,9 +2,17 @@ import Link from "next/link";
 import type { Metadata } from "next";
 
 export const metadata: Metadata = {
-    title: "O que fazer em Urubici | Parque Mundo Novo",
+    title: "O que fazer em Urubici: Cascata do Avencal | Parque Mundo Novo",
     description:
-        "Descubra o que fazer em Urubici: cachoeiras, mirantes, camping, elevador panorâmico, natureza e aventura no Parque Mundo Novo.",
+        "Veja a Cascata do Avencal pelos mirantes do Parque Mundo Novo, em Urubici (SC). Confira localização, horários, atrações e ingressos oficiais.",
+    alternates: { canonical: "/o-que-fazer-em-urubici" },
+    openGraph: {
+        title: "Cascata do Avencal em Urubici | Parque Mundo Novo",
+        description:
+            "Veja a Cascata do Avencal pelos mirantes do Parque Mundo Novo. Confira como chegar e planeje sua visita.",
+        url: "/o-que-fazer-em-urubici",
+        images: [{ url: "/fotos/cascata-avencal.png", alt: "Cascata do Avencal vista do Parque Mundo Novo, em Urubici" }],
+    },
     keywords: [
         "O que fazer em Urubici",
         "Turismo em Urubici",
@@ -19,8 +27,8 @@ export const metadata: Metadata = {
 
 const atracoes = [
     {
-        titulo: "Cachoeiras",
-        texto: "Contato direto com a natureza em um dos cenários mais bonitos da Serra Catarinense.",
+        titulo: "Cascata do Avencal e cachoeiras",
+        texto: "Veja a Cascata do Avencal pelos mirantes do parque e conheça também a Cachoeira Mundo Novo.",
         icone: "🌊",
     },
     {
@@ -51,6 +59,7 @@ const atracoes = [
 ];
 
 const fotos = [
+    "/fotos/cascata-avencal.png",
     "/fotos/conheca/foto1.png",
     "/fotos/conheca/foto2.png",
     "/fotos/conheca/foto3.png",
@@ -73,7 +82,7 @@ const perguntas = [
     {
         pergunta: "O Elevador Panorâmico está incluso no ingresso?",
         resposta:
-            "Não. O Elevador Panorâmico é uma atração opcional e possui ingresso vendido separadamente.",
+            "Não. O Elevador Panorâmico é opcional e tem ingresso próprio. Consulte o aviso de funcionamento na página de ingressos antes da visita.",
     },
     {
         pergunta: "O camping inclui acesso ao parque?",
@@ -133,16 +142,16 @@ export default function OQueFazerEmUrubiciPage() {
                     </h1>
 
                     <p className="mt-6 max-w-3xl text-lg leading-relaxed text-white/85 md:text-2xl">
-                        Cachoeiras, mirantes, camping, elevador panorâmico, natureza e
-                        aventura em um dos destinos mais especiais da Serra Catarinense.
+                        Veja a Cascata do Avencal pelos mirantes do Parque Mundo Novo e
+                        aproveite as trilhas e cachoeiras da Serra Catarinense.
                     </p>
 
                     <div className="mt-8 flex flex-col gap-4 sm:flex-row">
                         <Link
-                            href="/ingressos"
+                            href="/ingressos/parque"
                             className="rounded-2xl bg-emerald-500 px-8 py-4 text-center text-lg font-black text-emerald-950 shadow-xl transition hover:bg-emerald-400"
                         >
-                            Comprar ingresso
+                            Comprar ingresso do parque
                         </Link>
 
                         <Link
@@ -175,10 +184,10 @@ export default function OQueFazerEmUrubiciPage() {
                         </p>
 
                         <p>
-                            Para quem procura o que fazer em Urubici, o Parque Mundo Novo é
-                            uma opção completa para famílias, casais, grupos de amigos,
-                            campistas e visitantes que desejam aproveitar a natureza com
-                            conforto e praticidade.
+                            O Parque Mundo Novo fica na SC-110, km 34, em Urubici (SC).
+                            Os mirantes da Cascata do Avencal fazem parte da visita ao
+                            parque e não exigem ingresso do Elevador Panorâmico. O parque
+                            abre todos os dias, das 8h às 17h30.
                         </p>
                     </div>
                 </div>
@@ -240,7 +249,7 @@ export default function OQueFazerEmUrubiciPage() {
                             >
                                 <img
                                     src={foto}
-                                    alt={`Foto do Parque Mundo Novo em Urubici ${index + 1}`}
+                                    alt={index === 0 ? "Cascata do Avencal vista do Parque Mundo Novo, em Urubici" : `Foto do Parque Mundo Novo em Urubici ${index}`}
                                     className="h-72 w-full object-cover transition duration-500 hover:scale-105"
                                 />
                             </div>
@@ -294,6 +303,11 @@ export default function OQueFazerEmUrubiciPage() {
                                 <p className="mt-3 leading-relaxed text-white/70">
                                     {item.resposta}
                                 </p>
+                                {item.pergunta.startsWith("O Elevador") && (
+                                    <Link href="/ingressos" className="mt-3 inline-block font-semibold text-emerald-300 underline">
+                                        Conferir aviso de funcionamento
+                                    </Link>
+                                )}
                             </div>
                         ))}
                     </div>
@@ -312,7 +326,7 @@ export default function OQueFazerEmUrubiciPage() {
                     </p>
 
                     <Link
-                        href="/ingressos"
+                        href="/ingressos/parque"
                         className="mt-8 inline-block rounded-2xl bg-emerald-400 px-10 py-4 text-lg font-black text-emerald-950 transition hover:bg-emerald-300"
                     >
                         Comprar ingresso agora
