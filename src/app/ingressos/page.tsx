@@ -482,15 +482,8 @@ export default function IngressosPage() {
 
 
 
-      texto:
-
-
-
-        "Espaço seguro e divertido para as crianças.",
-
-
-
-      imagem: "/fotos/area-kids.png",
+      texto: null,
+      imagem: null,
 
 
 
@@ -3893,27 +3886,18 @@ export default function IngressosPage() {
 
 
 
-                  <img
-
-
-
-                    src={item.imagem}
-
-
-
-                    alt={`${item.titulo} no Parque Mundo Novo em Urubici`}
-
-
-
-                    className="absolute inset-0 h-full w-full object-cover transition duration-700 group-hover:scale-110"
-
-
-
-                  />
-
-
-
-                  <div className="absolute inset-0 bg-gradient-to-t from-black via-black/55 to-black/10" />
+                  {item.imagem ? (
+                    <>
+                      <img
+                        src={item.imagem}
+                        alt={`${item.titulo} no Parque Mundo Novo em Urubici`}
+                        className="absolute inset-0 h-full w-full object-cover transition duration-700 group-hover:scale-110"
+                      />
+                      <div className="absolute inset-0 bg-gradient-to-t from-black via-black/55 to-black/10" />
+                    </>
+                  ) : (
+                    <div className="absolute inset-0 bg-gradient-to-br from-emerald-900/70 to-slate-950" />
+                  )}
 
 
 
@@ -3945,15 +3929,11 @@ export default function IngressosPage() {
 
 
 
-                    <p className="mt-3 text-sm leading-relaxed text-white/85">
-
-
-
-                      {item.texto}
-
-
-
-                    </p>
+                    {item.texto && (
+                      <p className="mt-3 text-sm leading-relaxed text-white/85">
+                        {item.texto}
+                      </p>
+                    )}
 
 
 
