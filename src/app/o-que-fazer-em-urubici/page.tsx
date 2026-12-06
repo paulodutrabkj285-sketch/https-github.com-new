@@ -2,7 +2,7 @@ import Link from "next/link";
 import type { Metadata } from "next";
 
 export const metadata: Metadata = {
-    title: "O que fazer em Urubici: Cascata do Avencal | Parque Mundo Novo",
+    title: "O que fazer em Urubici: Cascata do Avencal",
     description:
         "Veja a Cascata do Avencal pelos mirantes do Parque Mundo Novo, em Urubici (SC). Confira localização, horários, atrações e ingressos oficiais.",
     alternates: { canonical: "/o-que-fazer-em-urubici" },
