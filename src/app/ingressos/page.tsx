@@ -2780,6 +2780,10 @@ export default function IngressosPage() {
 
               </p>
 
+              <a href="/o-que-fazer-em-urubici" className="mt-4 inline-block font-semibold text-emerald-200 underline underline-offset-4 hover:text-white focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4">
+                Veja o que fazer em Urubici: Cascata do Avencal e mirantes
+              </a>
+
 
 
             </div>
