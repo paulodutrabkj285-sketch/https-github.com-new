@@ -480,10 +480,19 @@ export function calcularDescontoParceiro(
      * Bronze é utilizado.
      */
 
-    return calcularDescontoCategoria(
+    const descontoNivel = calcularDescontoCategoria(
         agencia.categoria ||
         "Bronze"
     );
+
+    // AndreyTur: condição comercial de pagamento antecipado.
+    // Garante 10% sem reduzir benefícios superiores já conquistados.
+    return Math.max(descontoNivel, descontoMinimoComercialParceiro(agencia));
+}
+
+/** Benefício comercial sobre ingressos inteiros do Parque, sem acúmulo. */
+export function descontoMinimoComercialParceiro(agencia: Agencia | null | undefined) {
+    return somenteDigitos(agencia?.documento) === "09084776000101" ? 10 : 0;
 }
 
 /* ==========================================
