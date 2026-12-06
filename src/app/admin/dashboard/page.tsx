@@ -47,6 +47,7 @@ type EntradaRegistro = {
 export default function DashboardPage() {
   const router = useRouter();
   const [mostrarValores, setMostrarValores] = useState(false);
+  const [erroPedidos, setErroPedidos] = useState(false);
 
   const [pedidos, setPedidos] =
     useState<Pedido[]>([]);
@@ -124,10 +125,12 @@ export default function DashboardPage() {
     return observarPedidosAdmin(
       (pedidosAtuais) => {
         setPedidos(pedidosAtuais.filter(pedido => pedido.testeEfi !== true));
+        setErroPedidos(false);
         setCarregando(false);
       },
       (error) => {
         console.error("DASHBOARD: erro ao acompanhar pedidos:", error);
+        setErroPedidos(true);
         setCarregando(false);
       }
     );
@@ -242,6 +245,7 @@ export default function DashboardPage() {
   }
 
   const dicasFinanceiras = gerarDicasFinanceiras(resumo, desdeLancamento, formatarMoeda);
+  const reembolsos = gerarReembolsos(pedidos);
 
   function exportarCSV() {
     const cabecalho = [
@@ -312,6 +316,26 @@ export default function DashboardPage() {
           "-"
         )}.csv`
     );
+  }
+
+  function exportarReembolsos() {
+    const cabecalho = ["Data do registro", "Pedido", "Código do ingresso", "Produto(s)", "Qtd. no pedido", "Motivo", "Valor original (R$)", "Valor devolvido confirmado (R$)"];
+    const linhas = reembolsos.registros.map(registro => [
+      registro.data === null ? "Não registrada" : formatarDataVenda.format(registro.data),
+      registro.id,
+      registro.codigo,
+      registro.itens.map(item => item.nome + " (" + item.quantidade + ")").join(" + "),
+      registro.quantidade,
+      registro.motivo,
+      registro.original === null ? "" : (registro.original / 100).toFixed(2).replace(".", ","),
+      registro.devolvido === null ? "" : (registro.devolvido / 100).toFixed(2).replace(".", ","),
+    ]);
+    const campoCSV = (valor: string | number) => {
+      const texto = String(valor);
+      const seguro = /^\s*[=+\-@]/.test(texto) || /^[\t\r\n]/.test(texto) ? "'" + texto : texto;
+      return '"' + seguro.replaceAll('"', '""') + '"';
+    };
+    baixarCSV([cabecalho, ...linhas].map(linha => linha.map(campoCSV).join(";")).join("\n"), "reembolsos-parque.csv");
   }
 
   function exportarEntradas() {
@@ -758,6 +782,14 @@ export default function DashboardPage() {
               />
 
             </section>
+
+            {erroPedidos ? (
+              <p role="alert" className="mt-6 rounded-lg bg-red-100 p-4 text-red-950">
+                Não foi possível consultar os reembolsos. Reabra o painel ou gere o relatório novamente.
+              </p>
+            ) : (
+              <ResumoReembolsos resumo={reembolsos} exibirValores={mostrarValores} exportar={exportarReembolsos} />
+            )}
 
             <section className="mt-8 rounded-2xl bg-white p-5 shadow-md">
 
@@ -1732,11 +1764,143 @@ const formatarHoraVenda = new Intl.DateTimeFormat("pt-BR", { timeStyle: "medium"
 const moedaRelatorio = new Intl.NumberFormat("pt-BR", { style: "currency", currency: "BRL" });
 const formatarValor = (centavos: number) => moedaRelatorio.format(centavos / 100);
 
+type DadosReembolso = Pedido & {
+  motivoCancelamento?: string;
+  canceladoEm?: string;
+  reembolsadoEm?: string;
+  valorReembolsado?: number;
+};
+
+function centavosRegistrados(valor: unknown) {
+  return typeof valor === "number" && Number.isFinite(valor) && valor >= 0
+    ? Math.round(valor * 100)
+    : null;
+}
+
+function gerarReembolsos(pedidos: Pedido[], noPeriodo?: (data: number) => boolean) {
+  const todos = pedidos.filter((pedido): pedido is DadosReembolso =>
+    pedidoReembolsado(pedido) && !pedido.testeEfi && !pedido.cortesia && !pedido.ocultarNoAdmin
+  ).map(pedido => {
+    const data = [pedido.reembolsadoEm, pedido.canceladoEm]
+      .map(valor => typeof valor === "string" ? Date.parse(valor) : NaN)
+      .find(Number.isFinite) ?? null;
+    const itens = obterItensVenda(pedido).flatMap(item =>
+      Number.isSafeInteger(item.quantidade) && item.quantidade > 0
+        ? [{ nome: item.produto === "outro" ? pedido.produto : produtosVendasDoDia[item.produto], quantidade: item.quantidade }]
+        : []
+    );
+    return {
+      id: pedido.id,
+      codigo: [pedido.codigoIngresso, pedido.codigoIngressoElevador].filter((codigo, i, codigos) =>
+        Boolean(codigo) && codigos.indexOf(codigo) === i
+      ).join(" / "),
+      itens,
+      quantidade: itens.reduce((soma, item) => soma + item.quantidade, 0),
+      data,
+      motivo: typeof pedido.motivoCancelamento === "string" ? pedido.motivoCancelamento.trim() || "Não registrado" : "Não registrado",
+      original: centavosRegistrados(pedido.valorPago) ?? centavosRegistrados(pedido.valorTotal),
+      devolvido: centavosRegistrados(pedido.valorReembolsado),
+    };
+  });
+  const registros = todos.filter(registro =>
+    !noPeriodo || (registro.data !== null && noPeriodo(registro.data))
+  ).sort((a, b) => (b.data ?? -Infinity) - (a.data ?? -Infinity) || a.id.localeCompare(b.id));
+  const comValorConfirmado = registros.filter(registro => registro.devolvido !== null);
+  const aConciliar = noPeriodo ? [] : pedidos.filter(pedido =>
+    !pedido.testeEfi && !pedido.cortesia && !pedido.ocultarNoAdmin && pedido.statusPagamento === "pago" &&
+    /^(cancelado|bloqueado)$/.test(String(pedido.statusOperacional ?? ""))
+  ).map(pedido => ({
+    id: pedido.id,
+    codigo: pedido.codigoIngresso || pedido.codigoIngressoElevador || pedido.id,
+    motivo: (pedido as DadosReembolso).motivoCancelamento?.toString().trim() || "Não registrado",
+  }));
+  return {
+    registros,
+    ingressos: registros.reduce((soma, registro) => soma + registro.quantidade, 0),
+    comValorConfirmado: comValorConfirmado.length,
+    aConciliar,
+    totalDevolvido: comValorConfirmado.reduce((soma, registro) => soma + (registro.devolvido ?? 0), 0),
+    foraDoPeriodoPorFaltaDeData: noPeriodo ? todos.filter(registro => registro.data === null).length : 0,
+  };
+}
+
+function ResumoReembolsos({ resumo, exibirValores = false, imprimir = false, exportar }: {
+  resumo: ReturnType<typeof gerarReembolsos>;
+  exibirValores?: boolean;
+  imprimir?: boolean;
+  exportar?: () => void;
+}) {
+  const moeda = (valor: number | null) =>
+    valor === null ? "Não registrado" : (imprimir || exibirValores ? formatarValor(valor) : "Valor oculto");
+  return (
+    <section className={imprimir ? "mt-4" : "mt-6 rounded-2xl border border-green-200 bg-white p-5 shadow-md"}>
+      <div className="flex flex-wrap items-center justify-between gap-2">
+        <h2 className={imprimir ? "break-after-avoid font-bold" : "text-2xl font-bold text-[#166534]"}>Reembolsos registrados</h2>
+        {exportar && (
+          <button type="button" onClick={exportar} disabled={!resumo.registros.length}
+            className="rounded-lg bg-green-800 px-3 py-2 text-sm font-semibold text-white disabled:opacity-50 print:hidden">
+            Exportar reembolsos (CSV)
+          </button>
+        )}
+      </div>
+      <p className="mt-2 font-semibold">
+        {resumo.registros.length} pedido(s) · {resumo.ingressos} ingresso(s) nesses pedidos
+        {resumo.comValorConfirmado > 0 && <> · Devolvido com valor registrado: {moeda(resumo.totalDevolvido)}</>}
+      </p>
+      <p className="mt-1">
+        Inclui apenas pedidos marcados como reembolsados. Cancelamentos e solicitações sem reembolso não entram.
+        O valor original da compra não comprova o valor devolvido.
+      </p>
+      {resumo.comValorConfirmado < resumo.registros.length && (
+        <p>{resumo.registros.length - resumo.comValorConfirmado} pedido(s) sem valor devolvido registrado.</p>
+      )}
+      {resumo.foraDoPeriodoPorFaltaDeData > 0 && (
+        <p>{resumo.foraDoPeriodoPorFaltaDeData} pedido(s) sem data de registro aparecem apenas no histórico geral.</p>
+      )}
+      {!resumo.registros.length ? <p className="mt-2">Nenhum reembolso registrado neste período.</p> : (
+        <div className="mt-3 overflow-x-auto print:overflow-visible">
+          <table className="w-full border-collapse text-left [&_td]:border-b [&_td]:px-2 [&_td]:py-1 [&_td]:align-top [&_th]:border-b [&_th]:px-2 [&_tr]:break-inside-avoid">
+            <thead><tr>
+              <th>Data do registro</th><th>Pedido / código</th><th>Produto(s)</th><th>Qtd.</th>
+              <th>Motivo</th><th>Valor original</th><th>Valor devolvido</th>
+            </tr></thead>
+            <tbody>{resumo.registros.map(registro => (
+              <tr key={registro.id}>
+                <td>{registro.data === null ? "Não registrada" : formatarDataVenda.format(registro.data)}</td>
+                <td className="[overflow-wrap:anywhere]">{registro.codigo || registro.id}</td>
+                <td>{registro.itens.map(item => item.nome + " (" + item.quantidade + ")").join(" + ") || "Não registrado"}</td>
+                <td>{registro.quantidade || "Não registrada"}</td>
+                <td className="[overflow-wrap:anywhere]">{registro.motivo}</td>
+                <td>{moeda(registro.original)}</td><td>{moeda(registro.devolvido)}</td>
+              </tr>
+            ))}</tbody>
+          </table>
+        </div>
+      )}
+      {resumo.aConciliar.length > 0 && (
+        <details className="mt-4 rounded-lg border p-3 print:hidden">
+          <summary className="cursor-pointer font-semibold">{resumo.aConciliar.length} pedido(s) bloqueado(s) ou cancelado(s) para conferir</summary>
+          <p className="mt-2">O pagamento ainda consta como pago. Confira o comprovante antes de registrar a devolução. Estes pedidos não entram no total de reembolsos.</p>
+          <ul className="mt-2 list-disc space-y-1 pl-5">
+            {resumo.aConciliar.map(pedido => (
+              <li key={pedido.id}>
+                <a href={"/admin/pedidos/" + encodeURIComponent(pedido.id)} className="font-semibold underline">{pedido.codigo}</a>
+                {" · Motivo: "}{pedido.motivo}
+              </li>
+            ))}
+          </ul>
+        </details>
+      )}
+    </section>
+  );
+}
+
 function gerarVendasDoDia(pedidos: Pedido[], agora: Date) {
   const data = formatarDataVenda.format(agora);
   return {
     data,
     ...gerarVendasConfirmadas(pedidos, confirmacao => formatarDataVenda.format(confirmacao) === data),
+    reembolsos: gerarReembolsos(pedidos, registro => registro <= agora.getTime() && formatarDataVenda.format(registro) === data),
   };
 }
 
@@ -1750,7 +1914,11 @@ function gerarVendasDoMes(pedidos: Pedido[], agora: Date) {
   const vendasDoMes = gerarVendasConfirmadas(pedidos, confirmacao =>
     confirmacao <= agora.getTime() && formatarMes.format(confirmacao) === mes
   );
-  return { mes, ...vendasDoMes };
+  return {
+    mes,
+    ...vendasDoMes,
+    reembolsos: gerarReembolsos(pedidos, registro => registro <= agora.getTime() && formatarMes.format(registro) === mes),
+  };
 }
 
 function gerarVendasConfirmadas(pedidos: Pedido[], noPeriodo: (confirmacao: number) => boolean) {
@@ -1882,6 +2050,7 @@ function RelatorioVendasDoDia({ relatorio }: { relatorio: ReturnType<typeof gera
           {vendas.length === 0 && <tbody><tr><td colSpan={6}>Nenhum pedido pago no dia.</td></tr></tbody>}
         </table>
       </section>
+      <ResumoReembolsos resumo={relatorio.reembolsos} imprimir />
     </article>
   );
 }
@@ -1977,6 +2146,7 @@ function RelatorioVendasDoMes({ relatorio }: { relatorio: ReturnType<typeof gera
           {vendas.length === 0 && <tbody><tr><td colSpan={7}>Nenhum pedido pago no mês.</td></tr></tbody>}
         </table>
       </section>
+      <ResumoReembolsos resumo={relatorio.reembolsos} imprimir />
     </article>
   );
 }
