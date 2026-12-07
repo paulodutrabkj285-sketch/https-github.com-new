@@ -633,3 +633,36 @@ test('completa valor e forma de reembolso antigo sem mudar sua data nem seu stat
   assert.ok(updatedAt);
   assert.deepEqual(salvo, { ...antigo, valorReembolsado: 60, formaReembolso: 'pix' });
 });
+
+test('reembolso já confirmado sem comprovante só muda o status de pedido que já estava bloqueado', async () => {
+  const anterior = { statusPagamento: 'pago', statusOperacional: 'cancelado',
+    canceladoEm: '2025-01-03T12:00:00.000Z', motivoCancelamento: 'Pedido de Devolução', valorPago: 80 };
+  const mem = memoria({
+    'pedidos/bloqueado': anterior,
+    'pedidos/ativo': { ...anterior, statusOperacional: 'ativo' },
+    'pedidos/cortesia': { ...anterior, cortesia: true },
+  });
+  const pedidos = carregar('src/lib/pedidos.ts', {
+    './preparar-pedido': {}, './preco-elevador': carregar('src/lib/preco-elevador.ts'),
+    './firebase': { db: {} }, 'firebase/firestore': mem.firestore,
+  });
+  for (const id of ['ativo', 'cortesia']) {
+    await assert.rejects(pedidos.confirmarReembolsoComDadosPendentes(id, 'admin-teste'), /já bloqueado/);
+  }
+  await pedidos.confirmarReembolsoComDadosPendentes('bloqueado', 'admin-teste');
+  const salvo = mem.store.get('pedidos/bloqueado');
+  assert.equal(salvo.statusPagamento, 'reembolsado');
+  assert.equal(salvo.statusOperacional, 'cancelado');
+  assert.equal(salvo.canceladoEm, anterior.canceladoEm);
+  assert.equal(salvo.motivoCancelamento, anterior.motivoCancelamento);
+  assert.equal(salvo.reembolsoDataPendente, true);
+  assert.equal(salvo.reembolsoConfirmadoPor, 'admin-teste');
+  for (const k of ['formaReembolso', 'valorReembolsado', 'reembolsadoEm']) assert.equal(Object.hasOwn(salvo, k), false);
+  await assert.rejects(pedidos.confirmarReembolsoComDadosPendentes('bloqueado', 'admin-teste'), /já bloqueado/);
+  await pedidos.registrarReembolsoAdministrativo('bloqueado', '', 'admin-teste',
+    { valorReembolsado: 70, formaReembolso: 'pix', dataDevolucao: '2025-01-05' });
+  const conciliado = mem.store.get('pedidos/bloqueado');
+  assert.equal(conciliado.reembolsadoEm, '2025-01-05T00:00:00-03:00');
+  assert.equal(conciliado.reembolsoDataPendente, false);
+  assert.equal(conciliado.canceladoEm, anterior.canceladoEm);
+});

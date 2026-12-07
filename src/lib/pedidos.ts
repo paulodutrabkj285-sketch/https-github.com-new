@@ -897,6 +897,7 @@ export type Pedido =
     valorReembolsado?: number;
     formaReembolso?: FormaReembolso;
     reembolsadoEm?: string;
+    reembolsoDataPendente?: boolean;
 
 
 
@@ -3488,6 +3489,39 @@ export function pedidoPermiteRegistroReembolso(pedido: {
     (pedido.statusPagamento === "pago" || pedidoReembolsado(pedido));
 }
 
+export function pedidoPermiteReembolsoComDadosPendentes(pedido: {
+  statusPagamento?: unknown; statusOperacional?: unknown; origem?: unknown;
+  reservaAgenciaId?: unknown; agenciaId?: unknown; testeEfi?: unknown;
+  cortesia?: unknown; ocultarNoAdmin?: unknown;
+}) {
+  return pedido.statusPagamento === "pago" && pedidoPermiteRegistroReembolso(pedido) &&
+    /^(cancelado|bloqueado)$/.test(String(pedido.statusOperacional ?? "")) &&
+    !pedido.testeEfi && !pedido.cortesia && !pedido.ocultarNoAdmin;
+}
+
+/** Apenas registra uma devolução já confirmada, deixando dados desconhecidos em branco. */
+export async function confirmarReembolsoComDadosPendentes(pedidoId: string, responsavel: string) {
+  const referencia = doc(db, "pedidos", pedidoId);
+  return runTransaction(db, async (tx) => {
+    const snap = await tx.get(referencia);
+    if (!snap.exists()) throw new Error("Pedido não encontrado.");
+    const pedido = snap.data();
+    if (!pedidoPermiteReembolsoComDadosPendentes(pedido)) {
+      throw new Error("Só é possível usar esta opção em um pedido direto, pago e já bloqueado ou cancelado.");
+    }
+    const agora = new Date().toISOString();
+    const atualizacao = {
+      statusPagamento: "reembolsado",
+      reembolsoDataPendente: !(typeof pedido.reembolsadoEm === "string" && Number.isFinite(Date.parse(pedido.reembolsadoEm))),
+      reembolsoConfirmadoEm: agora,
+      reembolsoConfirmadoPor: responsavel,
+      updatedAt: agora,
+    };
+    tx.update(referencia, atualizacao);
+    return atualizacao;
+  });
+}
+
 /** Registra um reembolso já concluído fora do painel. */
 export async function registrarReembolsoAdministrativo(
   pedidoId: string,
@@ -3532,9 +3566,13 @@ export async function registrarReembolsoAdministrativo(
     const financeiro = { valorReembolsado: centavos / 100, formaReembolso: dados.formaReembolso };
     const agora = new Date().toISOString();
     if (jaReembolsado) {
-      if (valorRegistrado !== null && formaRegistrada !== null) return financeiro;
-      tx.update(referencia, { ...financeiro, updatedAt: agora });
-      return financeiro;
+      const temDataDevolucao = typeof pedido.reembolsadoEm === "string" && Number.isFinite(Date.parse(pedido.reembolsadoEm));
+      const atualizacao = dataDevolucao && !temDataDevolucao
+        ? { ...financeiro, reembolsadoEm: dataDevolucao, reembolsoDataPendente: false }
+        : financeiro;
+      if (valorRegistrado !== null && formaRegistrada !== null && !("reembolsadoEm" in atualizacao)) return atualizacao;
+      tx.update(referencia, { ...atualizacao, updatedAt: agora });
+      return atualizacao;
     }
 
     if (!dataDevolucao) throw new Error("Informe a data em que o valor foi devolvido.");

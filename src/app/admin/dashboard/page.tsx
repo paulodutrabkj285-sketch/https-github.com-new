@@ -1781,7 +1781,7 @@ function gerarReembolsos(pedidos: Pedido[], noPeriodo?: (data: number) => boolea
   const todos = pedidos.filter((pedido): pedido is DadosReembolso =>
     pedidoReembolsado(pedido) && !pedido.testeEfi && !pedido.cortesia && !pedido.ocultarNoAdmin
   ).map(pedido => {
-    const data = [pedido.reembolsadoEm, pedido.canceladoEm]
+    const data = [pedido.reembolsadoEm, pedido.reembolsoDataPendente ? undefined : pedido.canceladoEm]
       .map(valor => typeof valor === "string" ? Date.parse(valor) : NaN)
       .find(Number.isFinite) ?? null;
     const itens = obterItensVenda(pedido).flatMap(item =>

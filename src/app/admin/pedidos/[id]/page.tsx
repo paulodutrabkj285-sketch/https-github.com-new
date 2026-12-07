@@ -3,7 +3,7 @@ import { validadeNovaElevador } from "@/lib/preco-elevador";
 
 
 
-import { corrigirEmailPedidoAdmin, buscarPedidoPorIdAdmin, cancelarIngressoAdministrativo, pedidoReembolsado, pedidoPermiteRegistroReembolso, registrarPagamentoComprovadoAdministrativo, registrarReembolsoAdministrativo, registrarUtilizacaoAdministrativa, Pedido } from "@/lib/pedidos";
+import { corrigirEmailPedidoAdmin, buscarPedidoPorIdAdmin, cancelarIngressoAdministrativo, pedidoReembolsado, pedidoPermiteRegistroReembolso, pedidoPermiteReembolsoComDadosPendentes, confirmarReembolsoComDadosPendentes, registrarPagamentoComprovadoAdministrativo, registrarReembolsoAdministrativo, registrarUtilizacaoAdministrativa, Pedido } from "@/lib/pedidos";
 import { centavosReembolso, diaAtualReembolso, formasReembolso, formaReembolsoValida, lerValorReembolso } from "@/lib/dados-reembolso";
 import { getAuth, onAuthStateChanged } from "firebase/auth";
 import { QRCodeSVG } from "qrcode.react";
@@ -289,13 +289,29 @@ export default function PedidoDetalhePage() {
       const registro = await registrarReembolsoAdministrativo(pedido.id, motivo, usuario.email || usuario.uid, {
         valorReembolsado: valor,
         formaReembolso: forma,
-        dataDevolucao: jaReembolsado ? undefined : dataDevolucao,
+        dataDevolucao: dataDevolucao || undefined,
       });
       setPedido((atual) => atual?.id === pedido.id ? { ...atual, ...registro } : atual);
       setMotivoReembolso("");
       setValorReembolso("");
       setFormaDevolucao("");
       setDataDevolucao("");
+    } catch (erro) {
+      alert(erro instanceof Error ? erro.message : "Erro ao registrar reembolso.");
+    } finally {
+      setCancelando(false);
+    }
+  }
+
+  async function confirmarDevolucaoComDadosPendentes() {
+    if (!pedido || cancelando || !pedidoPermiteReembolsoComDadosPendentes(pedido)) return;
+    if (!window.confirm("Confirma que este pedido já foi reembolsado? Isso só registra a devolução, sem enviar dinheiro nem preencher dados desconhecidos.")) return;
+    setCancelando(true);
+    try {
+      const usuario = getAuth().currentUser;
+      if (!usuario) throw new Error("Faça login no painel administrativo novamente.");
+      const registro = await confirmarReembolsoComDadosPendentes(pedido.id, usuario.email || usuario.uid);
+      setPedido((atual) => atual?.id === pedido.id ? { ...atual, ...registro } : atual);
     } catch (erro) {
       alert(erro instanceof Error ? erro.message : "Erro ao registrar reembolso.");
     } finally {
@@ -498,8 +514,10 @@ export default function PedidoDetalhePage() {
   const statusOperacional = reembolsado ? "bloqueado" : pedido.statusOperacional || "ativo";
   const temValorReembolso = centavosReembolso(pedido.valorReembolsado) !== null;
   const formaRegistrada = formaReembolsoValida(pedido.formaReembolso) ? formasReembolso[pedido.formaReembolso] : null;
+  const temDataDevolucao = Boolean(pedido.reembolsadoEm && Number.isFinite(Date.parse(pedido.reembolsadoEm)));
   const podeRegistrarReembolso = pedidoPermiteRegistroReembolso(pedido) &&
-    (!reembolsado || !temValorReembolso || !formaRegistrada);
+    (!reembolsado || !temValorReembolso || !formaRegistrada || (pedido.reembolsoDataPendente && !temDataDevolucao));
+  const podeConfirmarDevolucaoPendente = pedidoPermiteReembolsoComDadosPendentes(pedido);
   const podeCancelar = !["cancelado", "bloqueado"].includes(statusOperacional.toLowerCase());
 
   const statusPagamentoExibido = reembolsado ? "Reembolsado" : pedido.statusPagamento;
@@ -1074,7 +1092,8 @@ export default function PedidoDetalhePage() {
                   <p className="font-semibold">
                     Valor devolvido: {temValorReembolso ? formatarMoeda(pedido.valorReembolsado) : "Não registrado"} ·
                     {" "}Forma da devolução: {formaRegistrada || "Não registrada"}
-                    {pedido.reembolsadoEm && Number.isFinite(Date.parse(pedido.reembolsadoEm)) && <> · Data: {new Intl.DateTimeFormat("pt-BR", { timeZone: "America/Sao_Paulo" }).format(new Date(pedido.reembolsadoEm))}</>}
+                    {temDataDevolucao && pedido.reembolsadoEm && <> · Data: {new Intl.DateTimeFormat("pt-BR", { timeZone: "America/Sao_Paulo" }).format(new Date(pedido.reembolsadoEm))}</>}
+                    {pedido.reembolsoDataPendente && !temDataDevolucao && <> · Data da devolução não informada</>}
                   </p>
                 )}
                 {podeRegistrarReembolso && (
@@ -1093,6 +1112,13 @@ export default function PedidoDetalhePage() {
                             max={diaAtualReembolso()} value={dataDevolucao} onChange={(e) => setDataDevolucao(e.target.value)} />
                         </label>
                       </>
+                    )}
+                    {reembolsado && !temDataDevolucao && (
+                      <label className="block font-semibold">
+                        Data da devolução (se conhecida)
+                        <input className="mt-1 block rounded-xl border p-3 text-gray-900" type="date"
+                          max={diaAtualReembolso()} value={dataDevolucao} onChange={(e) => setDataDevolucao(e.target.value)} />
+                      </label>
                     )}
                     {!temValorReembolso && (
                       <label className="block font-semibold">
@@ -1114,11 +1140,18 @@ export default function PedidoDetalhePage() {
                     <button type="button" onClick={registrarReembolso}
                       disabled={cancelando || (!temValorReembolso && lerValorReembolso(valorReembolso) === null) ||
                         (!formaRegistrada && !formaReembolsoValida(formaDevolucao)) ||
-                        (!reembolsado && (motivoReembolso.trim().length < 5 || !dataDevolucao))}
+                        (!reembolsado && (motivoReembolso.trim().length < 5 || !dataDevolucao)) ||
+                        (reembolsado && temValorReembolso && !!formaRegistrada && !dataDevolucao)}
                       className="rounded-xl bg-red-700 px-5 py-3 font-bold text-white disabled:opacity-50">
                       {cancelando ? "Registrando..." : reembolsado ? "Completar dados do reembolso" : "Registrar reembolso concluído"}
                     </button>
                   </>
+                )}
+                {podeConfirmarDevolucaoPendente && (
+                  <button type="button" onClick={confirmarDevolucaoComDadosPendentes} disabled={cancelando}
+                    className="rounded-xl border border-red-700 px-5 py-3 font-semibold text-red-800 disabled:opacity-50">
+                    Confirmar reembolso com dados pendentes
+                  </button>
                 )}
               </div>
             </Bloco>
