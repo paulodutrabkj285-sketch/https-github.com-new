@@ -794,28 +794,42 @@ export default function DashboardPage() {
 
             </section>
 
-            {erroPedidos ? (
-              <p role="alert" className="mt-6 rounded-lg bg-red-100 p-4 text-red-950">
-                Não foi possível consultar os reembolsos. Reabra o painel ou gere o relatório novamente.
-              </p>
-            ) : (
-              <>
-                <div className="mt-6 flex flex-wrap items-end gap-3 print:hidden">
-                  <label className="block text-sm font-semibold text-[#166534]">Mês das devoluções
-                    <select className="mt-1 block rounded-lg border border-green-200 bg-white p-2 text-gray-900"
-                      value={mesDosReembolsos} onChange={e => setMesDosReembolsos(e.target.value)}>
-                      <option value="">Histórico completo</option>
-                      {mesesDosReembolsos.map(mes => <option key={mes} value={mes}>{nomeMesFinanceiro(mes)}</option>)}
-                    </select>
-                  </label>
-                  <button type="button" className="rounded-lg bg-purple-700 px-3 py-2 text-sm font-semibold text-white disabled:opacity-50"
-                    disabled={Boolean(preparandoRelatorio)} onClick={() => imprimirVendas("mês")}>
-                    Imprimir relatório do mês
-                  </button>
-                  {!mesDosReembolsos && <p className="text-sm text-gray-700">Sem seleção, a impressão usa o mês atual.</p>}
-                </div>
-                <ResumoReembolsos resumo={reembolsos} exibirValores={mostrarValores} exportar={exportarReembolsos} />
-              </>
+            <details className="group/reembolsos mt-6 rounded-2xl border border-green-200 bg-white shadow-sm print:hidden">
+              <summary className="flex cursor-pointer list-none items-center justify-between gap-3 rounded-2xl px-4 py-3 text-[#166534] focus-visible:outline-2 focus-visible:outline-green-700 [&::-webkit-details-marker]:hidden">
+                <span className="font-bold">Reembolsos</span>
+                <span className="text-sm font-semibold group-open/reembolsos:hidden">Mostrar</span>
+                <span className="hidden text-sm font-semibold group-open/reembolsos:inline">Ocultar</span>
+              </summary>
+              <div className="border-t border-green-100 px-4 pb-4 pt-3">
+                {erroPedidos ? (
+                  <p role="alert" className="mt-6 rounded-lg bg-red-100 p-4 text-red-950">
+                    Não foi possível consultar os reembolsos. Reabra o painel ou gere o relatório novamente.
+                  </p>
+                ) : (
+                  <>
+                    <div className="flex flex-wrap items-end gap-3 print:hidden">
+                      <label className="block text-sm font-semibold text-[#166534]">Mês das devoluções
+                        <select className="mt-1 block rounded-lg border border-green-200 bg-white p-2 text-gray-900"
+                          value={mesDosReembolsos} onChange={e => setMesDosReembolsos(e.target.value)}>
+                          <option value="">Histórico completo</option>
+                          {mesesDosReembolsos.map(mes => <option key={mes} value={mes}>{nomeMesFinanceiro(mes)}</option>)}
+                        </select>
+                      </label>
+                      <button type="button" className="rounded-lg bg-purple-700 px-3 py-2 text-sm font-semibold text-white disabled:opacity-50"
+                        disabled={Boolean(preparandoRelatorio)} onClick={() => imprimirVendas("mês")}>
+                        Imprimir relatório do mês
+                      </button>
+                      {!mesDosReembolsos && <p className="text-sm text-gray-700">Sem seleção, a impressão usa o mês atual.</p>}
+                    </div>
+                    <ResumoReembolsos resumo={reembolsos} exibirValores={mostrarValores} exportar={exportarReembolsos} />
+                  </>
+                )}
+              </div>
+            </details>
+            {!erroPedidos && (
+              <div className="hidden print:block">
+                <ResumoReembolsos resumo={reembolsos} exibirValores={mostrarValores} />
+              </div>
             )}
 
             <section className="mt-8 rounded-2xl bg-white p-5 shadow-md">
