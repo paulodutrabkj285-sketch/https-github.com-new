@@ -479,11 +479,8 @@ export default function IngressosPage() {
 
 
       titulo: "Área Kids",
-
-
-
-      texto: null,
-      imagem: null,
+      texto: "Consulte a equipe sobre a disponibilidade e as condições de uso.",
+      imagem: "/fotos/area-kids-ilustrativa.svg",
 
 
 
@@ -3894,7 +3891,7 @@ export default function IngressosPage() {
                     <>
                       <img
                         src={item.imagem}
-                        alt={`${item.titulo} no Parque Mundo Novo em Urubici`}
+                        alt={item.titulo === "Área Kids" ? "Ilustração infantil simbólica, sem representar as instalações do parque" : `${item.titulo} no Parque Mundo Novo em Urubici`}
                         className="absolute inset-0 h-full w-full object-cover transition duration-700 group-hover:scale-110"
                       />
                       <div className="absolute inset-0 bg-gradient-to-t from-black via-black/55 to-black/10" />
@@ -3920,6 +3917,10 @@ export default function IngressosPage() {
                     </div>
 
 
+
+                    {item.titulo === "Área Kids" && (
+                      <span className="mb-2 self-start rounded-full bg-black/70 px-3 py-1 text-xs font-semibold text-white">Imagem ilustrativa</span>
+                    )}
 
                     <h3 className="text-xl font-black text-white">
 
