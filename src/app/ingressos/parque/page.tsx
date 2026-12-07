@@ -1,5 +1,5 @@
 "use client";
-import { AVISO_MANUTENCAO_ELEVADOR, AVISO_ACEITE_ELEVADOR, TEXTO_CIENCIA_ELEVADOR, dadosCienciaElevador, validadeElevadorCivil } from "@/lib/preco-elevador";
+import { VENDAS_ELEVADOR_SUSPENSAS, AVISO_MANUTENCAO_ELEVADOR, AVISO_ACEITE_ELEVADOR, TEXTO_CIENCIA_ELEVADOR, dadosCienciaElevador, validadeElevadorCivil } from "@/lib/preco-elevador";
 
 import { useEffect, useMemo, useState } from "react";
 
@@ -39,6 +39,7 @@ export default function ParquePage() {
   useEffect(() => {
     let ativo = true;
     async function verificar() {
+      if (VENDAS_ELEVADOR_SUSPENSAS) { setVerificandoCombo(false); return; }
       if (new URLSearchParams(window.location.search).get("combo") !== "parque-elevador") {
         setVerificandoCombo(false);
         return;
@@ -240,6 +241,7 @@ export default function ParquePage() {
   }
 
   function alterarQuantidadeElevador(novaQuantidade: number) {
+    if (VENDAS_ELEVADOR_SUSPENSAS) return;
     if (comboPromocional) {
       alterarQuantidadeParque(Math.max(1, novaQuantidade));
     } else {
@@ -723,6 +725,7 @@ export default function ParquePage() {
   }
 
   async function continuarParaResumo() {
+    if (VENDAS_ELEVADOR_SUSPENSAS && temElevadorNaCompra) { alert(AVISO_MANUTENCAO_ELEVADOR); return; }
     if (verificandoCombo || erroCombo) return;
     if (temElevadorNaCompra && (!dataVisita || aceiteDataElevador !== dataVisita)) { alert(AVISO_ACEITE_ELEVADOR); return; }
     if (temElevadorNaCompra && dataVisita > validadeElevadorCivil(dataMinimaVisita, 6)) { alert("Escolha uma data dentro de seis meses para o Parque; o acesso ao Elevador terá validade própria de 12 meses."); return; }
@@ -2168,6 +2171,12 @@ export default function ParquePage() {
 
             </div>
 
+            {VENDAS_ELEVADOR_SUSPENSAS ? (
+              <div className="mt-6 rounded-2xl border border-amber-300 bg-amber-50 p-4 text-sm text-amber-950">
+                <p className="font-bold">Elevador Panorâmico em manutenção</p>
+                <p className="mt-2">O Elevador não pode ser adicionado à compra. A venda de ingressos do Parque continua normalmente.</p>
+              </div>
+            ) : (
             <div className="mt-6 rounded-3xl border-2 border-sky-200 bg-gradient-to-br from-sky-50 to-white p-5 shadow-sm">
 
               <div className="flex flex-col gap-4 sm:flex-row sm:items-start sm:justify-between">
@@ -2297,6 +2306,7 @@ export default function ParquePage() {
               )}
 
             </div>
+            )}
 
             {tipoDocumento ===
 
