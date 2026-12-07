@@ -1927,6 +1927,339 @@ export default function IngressosPage() {
 
           </header>
 
+          <section id="comprar-ingressos" aria-labelledby="titulo-opcoes-ingressos" className="scroll-mt-4 py-6 sm:py-8">
+            <div className="mb-5">
+              <p className="text-xs font-black uppercase tracking-widest text-emerald-300">Ingressos online</p>
+              <h2 id="titulo-opcoes-ingressos" className="mt-1 text-2xl font-black text-white sm:text-3xl">Escolha seu ingresso</h2>
+            </div>
+            <div role="note" className="mb-5 rounded-xl border border-amber-300/60 bg-amber-50 p-4 text-sm leading-relaxed text-amber-950">
+              <p className="font-bold">Aviso importante — Elevador Panorâmico</p>
+              <p className="mt-1">{AVISO_MANUTENCAO_ELEVADOR}</p>
+            </div>
+          <div className="grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-5">
+
+
+
+            {ingressos.map(
+
+
+
+              (item) => (
+
+
+
+                <div
+
+
+
+                  key={item.titulo}
+
+
+
+                  className={`group relative min-h-[440px] overflow-hidden rounded-3xl border shadow-2xl ${item.tipoSelo ===
+
+
+
+                    "verde"
+
+
+
+                    ? "border-emerald-300/60"
+
+
+
+                    : item.tipoSelo ===
+
+
+
+                      "dourado"
+
+
+
+                      ? "border-yellow-300/70"
+
+
+
+                      : "border-white/20"
+
+
+
+                    }`}
+
+
+
+                >
+
+
+
+                  <img
+
+
+
+                    src={item.imagem}
+
+
+
+                    alt={`${item.titulo} no Parque Mundo Novo em Urubici`}
+
+
+
+                    className="absolute inset-0 h-full w-full object-cover transition duration-700 group-hover:scale-110"
+
+
+
+                  />
+
+
+
+                  <div className="absolute inset-0 bg-gradient-to-t from-black via-black/65 to-black/10" />
+
+
+
+                  {item.selo && (
+
+
+
+                    <div
+
+
+
+                      className={`absolute left-4 top-4 z-10 rounded-full px-3 py-1 text-xs font-black uppercase tracking-[0.15em] shadow-lg ${item.tipoSelo ===
+
+
+
+                        "dourado"
+
+
+
+                        ? "bg-yellow-400 text-yellow-950"
+
+
+
+                        : "bg-emerald-400 text-emerald-950"
+
+
+
+                        }`}
+
+
+
+                    >
+
+
+
+                      {item.selo}
+
+
+
+                    </div>
+
+
+
+                  )}
+
+
+
+                  <div className="relative z-10 flex h-full min-h-[440px] flex-col justify-end px-6 pb-6 pt-16">
+
+
+
+                    <h2 className="text-2xl font-black leading-tight drop-shadow-lg">
+
+
+
+                      {item.titulo}
+
+
+
+                    </h2>
+
+
+
+                    <p className="mt-4 text-sm leading-relaxed text-white/90">
+
+
+
+                      {item.descricao}
+
+
+
+                    </p>
+
+
+
+                    <p className="mt-6 text-2xl font-black">
+
+
+
+                      {item.preco}
+
+
+
+                    </p>
+
+
+
+                    {/* ==================================
+ 
+                        BOTÕES NORMAIS / PARCEIROS
+ 
+                    ================================== */}
+
+
+
+                    {item.parceiro ? (
+
+
+
+                      <div className="mt-6 space-y-3">
+
+
+
+                        <button
+
+
+
+                          type="button"
+
+
+
+                          onClick={() =>
+
+
+
+                            router.push(
+
+
+
+                              "/parceiros/acesso"
+
+
+
+                            )
+
+
+
+                          }
+
+
+
+                          className="w-full rounded-xl bg-emerald-400 px-4 py-4 font-black text-emerald-950 shadow-lg transition hover:-translate-y-1 hover:bg-emerald-300"
+
+
+
+                        >
+
+
+
+                          🔐 Já sou parceiro
+
+
+
+                        </button>
+
+
+
+                        <button
+
+
+
+                          type="button"
+
+
+
+                          onClick={() =>
+
+
+
+                            router.push(
+
+
+
+                              "/parceiros/cadastro"
+
+
+
+                            )
+
+
+
+                          }
+
+
+
+                          className="w-full rounded-xl border border-white/30 bg-white/10 px-4 py-3 font-bold text-white shadow-lg backdrop-blur-sm transition hover:-translate-y-1 hover:bg-white/20"
+
+
+
+                        >
+
+
+
+                          📝 Quero me cadastrar
+
+
+
+                        </button>
+
+
+
+                      </div>
+
+
+
+                    ) : (
+
+
+
+                      <a
+
+
+
+                        href={item.rota}
+
+
+
+                        className="mt-6 inline-block rounded-xl px-5 py-4 text-center font-black shadow-lg transition hover:-translate-y-1 hover:bg-emerald-400"
+
+
+
+                      >
+
+
+
+                        {item.botao}
+
+
+
+                      </a>
+
+
+
+                    )}
+
+
+
+                  </div>
+
+
+
+                </div>
+
+
+
+              )
+
+
+
+            )}
+
+
+
+          </div>
+          </section>
+
+
 
 
 
@@ -4354,7 +4687,7 @@ export default function IngressosPage() {
 
 
 
-        id="comprar-ingressos"
+        id="informacoes-visita"
 
 
 
@@ -4390,7 +4723,7 @@ export default function IngressosPage() {
 
 
 
-              Compre ingressos para o Parque Mundo Novo
+              Informações importantes para sua visita
 
 
 
@@ -4490,327 +4823,6 @@ export default function IngressosPage() {
 
 
 
-          <div className="grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-5">
-
-
-
-            {ingressos.map(
-
-
-
-              (item) => (
-
-
-
-                <div
-
-
-
-                  key={item.titulo}
-
-
-
-                  className={`group relative min-h-[440px] overflow-hidden rounded-3xl border shadow-2xl ${item.tipoSelo ===
-
-
-
-                    "verde"
-
-
-
-                    ? "border-emerald-300/60"
-
-
-
-                    : item.tipoSelo ===
-
-
-
-                      "dourado"
-
-
-
-                      ? "border-yellow-300/70"
-
-
-
-                      : "border-white/20"
-
-
-
-                    }`}
-
-
-
-                >
-
-
-
-                  <img
-
-
-
-                    src={item.imagem}
-
-
-
-                    alt={`${item.titulo} no Parque Mundo Novo em Urubici`}
-
-
-
-                    className="absolute inset-0 h-full w-full object-cover transition duration-700 group-hover:scale-110"
-
-
-
-                  />
-
-
-
-                  <div className="absolute inset-0 bg-gradient-to-t from-black via-black/65 to-black/10" />
-
-
-
-                  {item.selo && (
-
-
-
-                    <div
-
-
-
-                      className={`absolute left-4 top-4 z-10 rounded-full px-3 py-1 text-xs font-black uppercase tracking-[0.15em] shadow-lg ${item.tipoSelo ===
-
-
-
-                        "dourado"
-
-
-
-                        ? "bg-yellow-400 text-yellow-950"
-
-
-
-                        : "bg-emerald-400 text-emerald-950"
-
-
-
-                        }`}
-
-
-
-                    >
-
-
-
-                      {item.selo}
-
-
-
-                    </div>
-
-
-
-                  )}
-
-
-
-                  <div className="relative z-10 flex h-full min-h-[440px] flex-col justify-end p-6">
-
-
-
-                    <h2 className="text-2xl font-black leading-tight drop-shadow-lg">
-
-
-
-                      {item.titulo}
-
-
-
-                    </h2>
-
-
-
-                    <p className="mt-4 text-sm leading-relaxed text-white/90">
-
-
-
-                      {item.descricao}
-
-
-
-                    </p>
-
-
-
-                    <p className="mt-6 text-2xl font-black">
-
-
-
-                      {item.preco}
-
-
-
-                    </p>
-
-
-
-                    {/* ==================================
- 
-                        BOTÕES NORMAIS / PARCEIROS
- 
-                    ================================== */}
-
-
-
-                    {item.parceiro ? (
-
-
-
-                      <div className="mt-6 space-y-3">
-
-
-
-                        <button
-
-
-
-                          type="button"
-
-
-
-                          onClick={() =>
-
-
-
-                            router.push(
-
-
-
-                              "/parceiros/acesso"
-
-
-
-                            )
-
-
-
-                          }
-
-
-
-                          className="w-full rounded-xl bg-emerald-400 px-4 py-4 font-black text-emerald-950 shadow-lg transition hover:-translate-y-1 hover:bg-emerald-300"
-
-
-
-                        >
-
-
-
-                          🔐 Já sou parceiro
-
-
-
-                        </button>
-
-
-
-                        <button
-
-
-
-                          type="button"
-
-
-
-                          onClick={() =>
-
-
-
-                            router.push(
-
-
-
-                              "/parceiros/cadastro"
-
-
-
-                            )
-
-
-
-                          }
-
-
-
-                          className="w-full rounded-xl border border-white/30 bg-white/10 px-4 py-3 font-bold text-white shadow-lg backdrop-blur-sm transition hover:-translate-y-1 hover:bg-white/20"
-
-
-
-                        >
-
-
-
-                          📝 Quero me cadastrar
-
-
-
-                        </button>
-
-
-
-                      </div>
-
-
-
-                    ) : (
-
-
-
-                      <a
-
-
-
-                        href={item.rota}
-
-
-
-                        className="mt-6 inline-block rounded-xl px-5 py-4 text-center font-black shadow-lg transition hover:-translate-y-1 hover:bg-emerald-400"
-
-
-
-                      >
-
-
-
-                        {item.botao}
-
-
-
-                      </a>
-
-
-
-                    )}
-
-
-
-                  </div>
-
-
-
-                </div>
-
-
-
-              )
-
-
-
-            )}
-
-
-
-          </div>
 
 
 
