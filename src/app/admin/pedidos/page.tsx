@@ -58,7 +58,7 @@ function whatsappManutencao(telefone: string) {
   const numero = telefone.replace(/\D/g, "");
   const internacional = numero.length === 10 || numero.length === 11 ? "55" + numero : numero;
   if (!/^55\d{10,11}$/.test(internacional)) return null;
-  const mensagem = "Olá! Aqui é da equipe do Parque Mundo Novo. Estamos entrando em contato sobre a manutenção programada do Elevador Panorâmico, prevista a partir de 19/12/2026. Gostaríamos de verificar sua visita e orientar sobre as opções disponíveis.";
+  const mensagem = "Olá! Aqui é da equipe do Parque Mundo Novo. Estamos entrando em contato sobre a manutenção do Elevador Panorâmico, iniciada em 07/12/2026. Gostaríamos de verificar sua visita e orientar sobre as opções disponíveis.";
   return "https://wa.me/" + internacional + "?text=" + encodeURIComponent(mensagem);
 }
 
@@ -373,7 +373,7 @@ export default function AdminPedidosPage() {
 
         {sessao && (
           <section className="mb-6 rounded-2xl border border-amber-300 bg-amber-50 p-4 text-amber-950 shadow-sm sm:p-6">
-            <h2 className="text-xl font-black">Manutenção do Elevador — acessos possíveis a partir de 12/12/2026</h2>
+            <h2 className="text-xl font-black">Manutenção do Elevador — acessos possíveis a partir de 07/12/2026</h2>
             <p className="mt-2 text-sm">Consulte todos os ingressos e reservas com saldo no elevador, inclusive compras anteriores ainda válidas, combos e casos antigos que exigem conferência. Nenhum pedido será alterado.</p>
             <button type="button" disabled={consultandoManutencao} onClick={consultarManutencao}
               className="mt-4 rounded-xl bg-amber-800 px-4 py-3 font-bold text-white disabled:opacity-50">
