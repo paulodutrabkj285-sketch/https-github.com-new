@@ -58,7 +58,7 @@ import {
 
 
 import { auth, db } from "./firebase";
-import { AVISO_ACEITE_ELEVADOR, cienciaElevadorValida, ingressoNovoElevadorExpirado, dataElevadorBloqueada, hojeNoParque, pedidoElevadorBloqueado, quantidadeElevadorNoPedido, type DadosElevadorManutencao } from "./preco-elevador";
+import { VENDAS_ELEVADOR_SUSPENSAS, AVISO_ACEITE_ELEVADOR, cienciaElevadorValida, ingressoNovoElevadorExpirado, dataElevadorBloqueada, hojeNoParque, pedidoElevadorBloqueado, quantidadeElevadorNoPedido, type DadosElevadorManutencao } from "./preco-elevador";
 
 
 
@@ -3611,7 +3611,7 @@ export async function registrarValidacaoPedido(
 export async function pagamentoElevadorBloqueado(pedido: DadosElevadorManutencao) {
   if (pedidoElevadorBloqueado(pedido)) return true;
   const data = pedido.dataVisita || pedido.dataEntrada;
-  if (!pedido.reservaAgenciaId || (!dataElevadorBloqueada(data) && !dataElevadorBloqueada(hojeNoParque()))) return false;
+  if (!pedido.reservaAgenciaId || (!VENDAS_ELEVADOR_SUSPENSAS && !dataElevadorBloqueada(data) && !dataElevadorBloqueada(hojeNoParque()))) return false;
   const reserva = await getDocFromServer(doc(db, "reservas_agencias", String(pedido.reservaAgenciaId)));
   if (!reserva.exists()) throw new Error("Não foi possível conferir os itens da reserva. Entre em contato com o Parque.");
   return quantidadeElevadorNoPedido(reserva.data()) !== 0;
