@@ -700,7 +700,7 @@ export default function ResumoPage() {
               </p>
             )}
 
-            {bloqueadoManutencao && <div role="alert" className="mb-4 rounded-xl border border-amber-300 bg-amber-50 p-4 text-amber-950"><p className="font-bold">Confirme a ciência da manutenção em uma nova compra.</p><p className="mt-2 text-sm">{AVISO_MANUTENCAO_ELEVADOR}</p><Link href="/ingressos" className="mt-3 inline-block font-bold underline">Voltar à compra de ingressos</Link></div>}
+            {bloqueadoManutencao && <div role="alert" className="mb-4 rounded-xl border border-amber-300 bg-amber-50 p-4 text-amber-950"><p className="font-bold">Vendas do Elevador temporariamente suspensas.</p><p className="mt-2 text-sm">{AVISO_MANUTENCAO_ELEVADOR}</p><Link href="/ingressos" className="mt-3 inline-block font-bold underline">Voltar à compra de ingressos</Link></div>}
             {pedidoCarregado && !bloqueadoManutencao && (
               <Link
                 href={`/checkout/pagamento?${queryPagamento}`}
