@@ -516,7 +516,7 @@ export default function PedidoDetalhePage() {
   const formaRegistrada = formaReembolsoValida(pedido.formaReembolso) ? formasReembolso[pedido.formaReembolso] : null;
   const temDataDevolucao = Boolean(pedido.reembolsadoEm && Number.isFinite(Date.parse(pedido.reembolsadoEm)));
   const podeRegistrarReembolso = pedidoPermiteRegistroReembolso(pedido) &&
-    (!reembolsado || !temValorReembolso || !formaRegistrada || (pedido.reembolsoDataPendente && !temDataDevolucao));
+    (!reembolsado || !temValorReembolso || !formaRegistrada || !temDataDevolucao);
   const podeConfirmarDevolucaoPendente = pedidoPermiteReembolsoComDadosPendentes(pedido);
   const podeCancelar = !["cancelado", "bloqueado"].includes(statusOperacional.toLowerCase());
 

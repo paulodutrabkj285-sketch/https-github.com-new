@@ -55,6 +55,7 @@ export default function DashboardPage() {
 
   const [relatorioDia, setRelatorioDia] = useState<ReturnType<typeof gerarVendasDoDia>>();
   const [relatorioMes, setRelatorioMes] = useState<ReturnType<typeof gerarVendasDoMes>>();
+  const [mesDosReembolsos, setMesDosReembolsos] = useState("");
   const [preparandoRelatorio, setPreparandoRelatorio] = useState<"dia" | "mês">();
   const [mostrarMaisDias, setMostrarMaisDias] = useState(false);
 
@@ -246,7 +247,14 @@ export default function DashboardPage() {
   }
 
   const dicasFinanceiras = gerarDicasFinanceiras(resumo, desdeLancamento, formatarMoeda);
-  const reembolsos = gerarReembolsos(pedidos);
+  const todosReembolsos = gerarReembolsos(pedidos);
+  const mesesDosReembolsos = [...new Set([
+    mesFinanceiro(new Date()),
+    ...todosReembolsos.registros.flatMap(r => r.data === null ? [] : [mesFinanceiro(r.data)]),
+  ])].sort().reverse();
+  const reembolsos = mesDosReembolsos
+    ? gerarReembolsos(pedidos, registro => mesFinanceiro(registro) === mesDosReembolsos)
+    : todosReembolsos;
 
   function exportarCSV() {
     const cabecalho = [
@@ -320,9 +328,10 @@ export default function DashboardPage() {
   }
 
   function exportarReembolsos() {
-    const cabecalho = ["Data da devolução ou do registro", "Pedido", "Código do ingresso", "Produto(s)", "Qtd. no pedido", "Motivo", "Valor original (R$)", "Valor devolvido confirmado (R$)", "Forma da devolução"];
+    const cabecalho = ["Data da devolução ou do registro", "Referência da data", "Pedido", "Código do ingresso", "Produto(s)", "Qtd. no pedido", "Motivo", "Valor original (R$)", "Valor devolvido confirmado (R$)", "Forma da devolução"];
     const linhas = reembolsos.registros.map(registro => [
       registro.data === null ? "Não registrada" : formatarDataVenda.format(registro.data),
+      registro.data === null ? "" : registro.dataConfirmada ? "Devolução" : "Somente registro",
       registro.id,
       registro.codigo,
       registro.itens.map(item => item.nome + " (" + item.quantidade + ")").join(" + "),
@@ -337,7 +346,7 @@ export default function DashboardPage() {
       const seguro = /^\s*[=+\-@]/.test(texto) || /^[\t\r\n]/.test(texto) ? "'" + texto : texto;
       return '"' + seguro.replaceAll('"', '""') + '"';
     };
-    baixarCSV([cabecalho, ...linhas].map(linha => linha.map(campoCSV).join(";")).join("\n"), "reembolsos-parque.csv");
+    baixarCSV([cabecalho, ...linhas].map(linha => linha.map(campoCSV).join(";")).join("\n"), mesDosReembolsos ? "reembolsos-parque-" + mesDosReembolsos + ".csv" : "reembolsos-parque.csv");
   }
 
   function exportarEntradas() {
@@ -394,7 +403,7 @@ export default function DashboardPage() {
       const agora = new Date();
       flushSync(() => {
         setRelatorioDia(periodo === "dia" ? gerarVendasDoDia(pedidosAtuais, agora) : undefined);
-        setRelatorioMes(periodo === "mês" ? gerarVendasDoMes(pedidosAtuais, agora) : undefined);
+        setRelatorioMes(periodo === "mês" ? gerarVendasDoMes(pedidosAtuais, agora, mesDosReembolsos) : undefined);
       });
       window.print();
     } catch (error) {
@@ -790,7 +799,23 @@ export default function DashboardPage() {
                 Não foi possível consultar os reembolsos. Reabra o painel ou gere o relatório novamente.
               </p>
             ) : (
-              <ResumoReembolsos resumo={reembolsos} exibirValores={mostrarValores} exportar={exportarReembolsos} />
+              <>
+                <div className="mt-6 flex flex-wrap items-end gap-3 print:hidden">
+                  <label className="block text-sm font-semibold text-[#166534]">Mês das devoluções
+                    <select className="mt-1 block rounded-lg border border-green-200 bg-white p-2 text-gray-900"
+                      value={mesDosReembolsos} onChange={e => setMesDosReembolsos(e.target.value)}>
+                      <option value="">Histórico completo</option>
+                      {mesesDosReembolsos.map(mes => <option key={mes} value={mes}>{nomeMesFinanceiro(mes)}</option>)}
+                    </select>
+                  </label>
+                  <button type="button" className="rounded-lg bg-purple-700 px-3 py-2 text-sm font-semibold text-white disabled:opacity-50"
+                    disabled={Boolean(preparandoRelatorio)} onClick={() => imprimirVendas("mês")}>
+                    Imprimir relatório do mês
+                  </button>
+                  {!mesDosReembolsos && <p className="text-sm text-gray-700">Sem seleção, a impressão usa o mês atual.</p>}
+                </div>
+                <ResumoReembolsos resumo={reembolsos} exibirValores={mostrarValores} exportar={exportarReembolsos} />
+              </>
             )}
 
             <section className="mt-8 rounded-2xl bg-white p-5 shadow-md">
@@ -1763,6 +1788,15 @@ function obterItensVenda(pedido: Pedido): ItemVenda[] {
 const fusoRelatorio = "America/Sao_Paulo";
 const formatarDataVenda = new Intl.DateTimeFormat("pt-BR", { dateStyle: "short", timeZone: fusoRelatorio });
 const formatarHoraVenda = new Intl.DateTimeFormat("pt-BR", { timeStyle: "medium", timeZone: fusoRelatorio });
+const formatadorMesChave = new Intl.DateTimeFormat("pt-BR", { month: "2-digit", year: "numeric", timeZone: fusoRelatorio });
+const formatadorMesNome = new Intl.DateTimeFormat("pt-BR", { month: "long", year: "numeric", timeZone: fusoRelatorio });
+function mesFinanceiro(data: Date | number) {
+  const partes = formatadorMesChave.formatToParts(data);
+  return partes.find(p => p.type === "year")?.value + "-" + partes.find(p => p.type === "month")?.value;
+}
+function nomeMesFinanceiro(mes: string) {
+  return formatadorMesNome.format(new Date(mes + "-15T12:00:00Z"));
+}
 const moedaRelatorio = new Intl.NumberFormat("pt-BR", { style: "currency", currency: "BRL" });
 const formatarValor = (centavos: number) => moedaRelatorio.format(centavos / 100);
 
@@ -1781,9 +1815,10 @@ function gerarReembolsos(pedidos: Pedido[], noPeriodo?: (data: number) => boolea
   const todos = pedidos.filter((pedido): pedido is DadosReembolso =>
     pedidoReembolsado(pedido) && !pedido.testeEfi && !pedido.cortesia && !pedido.ocultarNoAdmin
   ).map(pedido => {
-    const data = [pedido.reembolsadoEm, pedido.reembolsoDataPendente ? undefined : pedido.canceladoEm]
-      .map(valor => typeof valor === "string" ? Date.parse(valor) : NaN)
-      .find(Number.isFinite) ?? null;
+    const devolucaoEm = typeof pedido.reembolsadoEm === "string" ? Date.parse(pedido.reembolsadoEm) : NaN;
+    const registroEm = !pedido.reembolsoDataPendente && typeof pedido.canceladoEm === "string" ? Date.parse(pedido.canceladoEm) : NaN;
+    const dataConfirmada = Number.isFinite(devolucaoEm);
+    const data = dataConfirmada ? devolucaoEm : Number.isFinite(registroEm) ? registroEm : null;
     const itens = obterItensVenda(pedido).flatMap(item =>
       Number.isSafeInteger(item.quantidade) && item.quantidade > 0
         ? [{ nome: item.produto === "outro" ? pedido.produto : produtosVendasDoDia[item.produto], quantidade: item.quantidade }]
@@ -1797,6 +1832,7 @@ function gerarReembolsos(pedidos: Pedido[], noPeriodo?: (data: number) => boolea
       itens,
       quantidade: itens.reduce((soma, item) => soma + item.quantidade, 0),
       data,
+      dataConfirmada,
       motivo: typeof pedido.motivoCancelamento === "string" ? pedido.motivoCancelamento.trim() || "Não registrado" : "Não registrado",
       original: centavosRegistrados(pedido.valorPago) ?? centavosRegistrados(pedido.valorTotal),
       devolvido: centavosReembolso(pedido.valorReembolsado),
@@ -1807,6 +1843,7 @@ function gerarReembolsos(pedidos: Pedido[], noPeriodo?: (data: number) => boolea
     !noPeriodo || (registro.data !== null && noPeriodo(registro.data))
   ).sort((a, b) => (b.data ?? -Infinity) - (a.data ?? -Infinity) || a.id.localeCompare(b.id));
   const comValorConfirmado = registros.filter(registro => registro.devolvido !== null);
+  const comSaidaNoPeriodo = comValorConfirmado.filter(registro => !noPeriodo || registro.dataConfirmada);
   const aConciliar = noPeriodo ? [] : pedidos.filter(pedido =>
     !pedido.testeEfi && !pedido.cortesia && !pedido.ocultarNoAdmin && pedido.statusPagamento === "pago" &&
     /^(cancelado|bloqueado)$/.test(String(pedido.statusOperacional ?? ""))
@@ -1820,7 +1857,9 @@ function gerarReembolsos(pedidos: Pedido[], noPeriodo?: (data: number) => boolea
     ingressos: registros.reduce((soma, registro) => soma + registro.quantidade, 0),
     comValorConfirmado: comValorConfirmado.length,
     aConciliar,
-    totalDevolvido: comValorConfirmado.reduce((soma, registro) => soma + (registro.devolvido ?? 0), 0),
+    totalDevolvido: comSaidaNoPeriodo.reduce((soma, registro) => soma + (registro.devolvido ?? 0), 0),
+    comSaidaNoPeriodo: comSaidaNoPeriodo.length,
+    comValorSemDataEfetiva: noPeriodo ? todos.filter(registro => registro.devolvido !== null && !registro.dataConfirmada).length : 0,
     foraDoPeriodoPorFaltaDeData: noPeriodo ? todos.filter(registro => registro.data === null).length : 0,
   };
 }
@@ -1846,7 +1885,7 @@ function ResumoReembolsos({ resumo, exibirValores = false, imprimir = false, exp
       </div>
       <p className="mt-2 font-semibold">
         {resumo.registros.length} pedido(s) · {resumo.ingressos} ingresso(s) nesses pedidos
-        {resumo.comValorConfirmado > 0 && <> · Devolvido com valor registrado: {moeda(resumo.totalDevolvido)}</>}
+        {resumo.comSaidaNoPeriodo > 0 && <> · Saídas por reembolso: {moeda(resumo.totalDevolvido)}</>}
       </p>
       <p className="mt-1">
         Inclui apenas pedidos marcados como reembolsados. Cancelamentos e solicitações sem reembolso não entram.
@@ -1854,6 +1893,9 @@ function ResumoReembolsos({ resumo, exibirValores = false, imprimir = false, exp
       </p>
       {resumo.comValorConfirmado < resumo.registros.length && (
         <p>{resumo.registros.length - resumo.comValorConfirmado} pedido(s) sem valor devolvido registrado.</p>
+      )}
+      {resumo.comValorSemDataEfetiva > 0 && (
+        <p>{resumo.comValorSemDataEfetiva} pedido(s) com valor registrado, mas sem data da devolução, não entram na soma deste período.</p>
       )}
       {resumo.foraDoPeriodoPorFaltaDeData > 0 && (
         <p>{resumo.foraDoPeriodoPorFaltaDeData} pedido(s) sem data de registro aparecem apenas no histórico geral.</p>
@@ -1867,7 +1909,7 @@ function ResumoReembolsos({ resumo, exibirValores = false, imprimir = false, exp
             </tr></thead>
             <tbody>{resumo.registros.map(registro => (
               <tr key={registro.id}>
-                <td>{registro.data === null ? "Não registrada" : formatarDataVenda.format(registro.data)}</td>
+                <td>{registro.data === null ? "Não registrada" : formatarDataVenda.format(registro.data)}{registro.data !== null && !registro.dataConfirmada && <small className="block">Só registro</small>}</td>
                 <td className="[overflow-wrap:anywhere]">{registro.codigo || registro.id}</td>
                 <td>{registro.itens.map(item => item.nome + " (" + item.quantidade + ")").join(" + ") || "Não registrado"}</td>
                 <td>{registro.quantidade || "Não registrada"}</td>
@@ -1905,20 +1947,14 @@ function gerarVendasDoDia(pedidos: Pedido[], agora: Date) {
   };
 }
 
-function gerarVendasDoMes(pedidos: Pedido[], agora: Date) {
-  const formatarMes = new Intl.DateTimeFormat("pt-BR", {
-    month: "long",
-    year: "numeric",
-    timeZone: fusoRelatorio,
-  });
-  const mes = formatarMes.format(agora);
-  const vendasDoMes = gerarVendasConfirmadas(pedidos, confirmacao =>
-    confirmacao <= agora.getTime() && formatarMes.format(confirmacao) === mes
-  );
+function gerarVendasDoMes(pedidos: Pedido[], agora: Date, selecao = "") {
+  const mesAtual = mesFinanceiro(agora);
+  const mes = /^\d{4}-(0[1-9]|1[0-2])$/.test(selecao) && selecao <= mesAtual ? selecao : mesAtual;
+  const noMes = (data: number) => data <= agora.getTime() && mesFinanceiro(data) === mes;
   return {
-    mes,
-    ...vendasDoMes,
-    reembolsos: gerarReembolsos(pedidos, registro => registro <= agora.getTime() && formatarMes.format(registro) === mes),
+    mes: nomeMesFinanceiro(mes),
+    ...gerarVendasConfirmadas(pedidos, noMes),
+    reembolsos: gerarReembolsos(pedidos, noMes),
   };
 }
 
