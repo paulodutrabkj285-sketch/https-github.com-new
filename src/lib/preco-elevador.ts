@@ -41,15 +41,16 @@ export function comboParqueElevadorAtivo(pedido: {
 }
 
 
-// Manutenção programada: não há data de reabertura confirmada.
+// Manutenção iniciada em 07/12/2026: vendas suspensas até liberação operacional.
+export const VENDAS_ELEVADOR_SUSPENSAS = true;
 // Para reabrir, atualizar esta política somente após confirmação operacional.
-export const INICIO_BLOQUEIO_ELEVADOR = "2026-12-12";
-export const DATA_LIMITE_ELEVADOR = "2026-12-11";
-export const AVISO_MANUTENCAO_ELEVADOR = "O Elevador Panorâmico tem manutenção prevista a partir de 19/12/2026, sujeita à chegada dos materiais, sem data definida para reabertura. Durante a manutenção, a atração ficará indisponível. As promoções continuam! Garanta seu ingresso com desconto e tenha até 1 ano a partir da compra para utilizá-lo quando o elevador estiver em funcionamento.";
+export const INICIO_BLOQUEIO_ELEVADOR = "2026-12-07";
+export const DATA_LIMITE_ELEVADOR = "2026-12-06";
+export const AVISO_MANUTENCAO_ELEVADOR = "O Elevador Panorâmico está temporariamente fechado para manutenção desde 07/12/2026, sem previsão confirmada de reabertura. As vendas de ingressos do Elevador e do combo Parque + Elevador estão suspensas. O Parque Mundo Novo permanece aberto normalmente. Clientes com ingressos já adquiridos podem entrar em contato com nossa equipe para orientações sobre reagendamento ou reembolso.";
 export const VERSAO_MANUTENCAO_ELEVADOR = "2026-11-28-v1";
 export const TEXTO_CIENCIA_ELEVADOR = "Estou ciente de que o Elevador Panorâmico poderá estar indisponível na data escolhida. Posso utilizar o acesso ao elevador quando estiver em funcionamento, dentro de 12 meses da compra. A validade do ingresso do Parque não muda e meus direitos de reagendamento e reembolso são preservados.";
-export const AVISO_RESERVA_ELEVADOR = "Reservas de parceiros para o elevador a partir de 12/12/2026 permanecem suspensas até orientação do Parque.";
-export const AVISO_ACEITE_ELEVADOR = "Confira o aviso de manutenção e confirme a ciência para comprar o ingresso do Elevador.";
+export const AVISO_RESERVA_ELEVADOR = "O Elevador Panorâmico está em manutenção. Novas reservas e vendas do Elevador estão suspensas até a reabertura.";
+export const AVISO_ACEITE_ELEVADOR = AVISO_MANUTENCAO_ELEVADOR;
 export function dadosCienciaElevador(dataVisita: string, agora = new Date()) {
   return { aceiteManutencaoElevador: true, aceiteManutencaoElevadorEm: agora.toISOString(),
     aceiteManutencaoElevadorData: dataVisita, aceiteManutencaoElevadorVersao: VERSAO_MANUTENCAO_ELEVADOR,
@@ -123,6 +124,7 @@ export function quantidadeElevadorNoPedido(pedido: DadosElevadorManutencao): num
 
 export function pedidoElevadorBloqueado(pedido: DadosElevadorManutencao, agora = new Date()) {
   if (quantidadeElevadorNoPedido(pedido) === 0) return false;
+  if (VENDAS_ELEVADOR_SUSPENSAS) return true;
   const data = String(pedido.dataVisita || pedido.dataEntrada || "");
   if (!dataCivilConsulta(data) || !/^\d{4}-\d{2}-\d{2}$/.test(data)) return true;
   const risco = dataElevadorBloqueada(data) || dataElevadorBloqueada(hojeNoParque(agora));
