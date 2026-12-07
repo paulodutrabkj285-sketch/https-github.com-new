@@ -3,7 +3,7 @@ import { randomInt } from "node:crypto";
 import { doc, runTransaction } from "firebase/firestore";
 import { db } from "@/lib/firebase";
 import { prepararPedido } from "@/lib/preparar-pedido";
-import { AVISO_ACEITE_ELEVADOR, dadosCienciaElevador, validadeElevadorCivil, pedidoElevadorBloqueado, PROMOCAO_PARQUE_ELEVADOR } from "@/lib/preco-elevador";
+import { VENDAS_ELEVADOR_SUSPENSAS, AVISO_MANUTENCAO_ELEVADOR, AVISO_ACEITE_ELEVADOR, dadosCienciaElevador, validadeElevadorCivil, pedidoElevadorBloqueado, PROMOCAO_PARQUE_ELEVADOR } from "@/lib/preco-elevador";
 import {
   assinarPedidoCombo, COOKIE_COMBO, DURACAO_COMBO_SEGUNDOS,
   iniciarAutorizacaoCombo, lerAutorizacaoCombo, pedidoComboValidoNoServidor,
@@ -20,6 +20,10 @@ const opcoesCookie = {
 // Este é o destino do CTA. O parâmetro da página só seleciona a interface;
 // não concede desconto nem autoriza criar um pedido promocional.
 export async function GET(req: NextRequest) {
+  if (VENDAS_ELEVADOR_SUSPENSAS) {
+    if (req.nextUrl.searchParams.get("verificar") === "1") return NextResponse.json({ ok: false, erro: AVISO_MANUTENCAO_ELEVADOR }, { status: 409, headers: { "Cache-Control": "no-store" } });
+    return NextResponse.redirect(new URL("/ingressos/elevador", req.url));
+  }
   try {
     if (req.nextUrl.searchParams.get("verificar") === "1") {
       const autorizado = Boolean(lerAutorizacaoCombo(req.cookies.get(COOKIE_COMBO)?.value));
@@ -37,6 +41,7 @@ export async function GET(req: NextRequest) {
 }
 
 export async function POST(req: NextRequest) {
+  if (VENDAS_ELEVADOR_SUSPENSAS) return NextResponse.json({ ok: false, erro: AVISO_MANUTENCAO_ELEVADOR }, { status: 409, headers: { "Cache-Control": "no-store" } });
   try {
     if (req.headers.get("origin") !== req.nextUrl.origin) {
       return NextResponse.json({ ok: false, erro: "Origem inválida." }, { status: 403 });
