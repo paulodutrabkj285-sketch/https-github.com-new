@@ -11,10 +11,11 @@ import {
 } from "@/lib/agencias";
 
 import { db } from "@/lib/firebase";
+import { statusQrReserva } from "@/lib/status-qr-reserva";
 
 import {
     collection,
-    getDocs,
+    onSnapshot,
     orderBy,
     query,
 } from "firebase/firestore";
@@ -59,6 +60,8 @@ type ReservaAgencia = {
     formaPagamento?: string;
 
     statusOperacional?: string;
+    utilizadoEm?: unknown;
+    validadoEm?: unknown;
 
     tipoVeiculo?: string;
 
@@ -81,6 +84,8 @@ export default function ReservasAgenciasAdminPage() {
         reservas,
         setReservas,
     ] = useState<ReservaAgencia[]>([]);
+    const [carregandoReservas, setCarregandoReservas] = useState(true);
+    const [erroReservas, setErroReservas] = useState(false);
 
     const [
         carregando,
@@ -110,6 +115,25 @@ export default function ReservasAgenciasAdminPage() {
         carregarTudo();
     }, []);
 
+    useEffect(() => {
+        const reservasPorCriacao = query(
+            collection(db, "reservas_agencias"),
+            orderBy("createdAt", "desc")
+        );
+
+        return onSnapshot(reservasPorCriacao, (snapshot) => {
+            setReservas(snapshot.docs.map((item) => ({
+                ...item.data(),
+                id: item.id,
+            })) as ReservaAgencia[]);
+            setErroReservas(false);
+            setCarregandoReservas(false);
+        }, () => {
+            setErroReservas(true);
+            setCarregandoReservas(false);
+        });
+    }, []);
+
     async function carregarTudo() {
         try {
             setCarregando(true);
@@ -122,34 +146,6 @@ export default function ReservasAgenciasAdminPage() {
                 listaAgencias
             );
 
-            const q =
-                query(
-                    collection(
-                        db,
-                        "reservas_agencias"
-                    ),
-                    orderBy(
-                        "createdAt",
-                        "desc"
-                    )
-                );
-
-            const snap =
-                await getDocs(q);
-
-            const listaReservas =
-                snap.docs.map(
-                    (item) => ({
-                        id:
-                            item.id,
-
-                        ...item.data(),
-                    })
-                ) as ReservaAgencia[];
-
-            setReservas(
-                listaReservas
-            );
         } catch (error) {
             console.error(
                 "Erro ao carregar parceiros/reservas:",
@@ -1218,7 +1214,7 @@ export default function ReservasAgenciasAdminPage() {
                             </h2>
 
                             <p className="mt-1 text-sm text-slate-500">
-                                Controle dos grupos programados para visitar o Parque.
+                                O status do QR do grupo aparece após a confirmação na portaria e a sincronização.
                             </p>
                         </div>
 
@@ -1245,7 +1241,7 @@ export default function ReservasAgenciasAdminPage() {
                                     </th>
 
                                     <th className="p-3">
-                                        Grupo
+                                        Grupo / QR
                                     </th>
 
                                     <th className="p-3">
@@ -1295,8 +1291,7 @@ export default function ReservasAgenciasAdminPage() {
                             </thead>
 
                             <tbody>
-                                {reservas.length ===
-                                    0 ? (
+                                {carregandoReservas || erroReservas || reservas.length === 0 ? (
                                     <tr>
                                         <td
                                             colSpan={
@@ -1304,7 +1299,11 @@ export default function ReservasAgenciasAdminPage() {
                                             }
                                             className="p-6 text-center text-slate-500"
                                         >
-                                            Nenhuma reserva de agência registrada.
+                                            {erroReservas
+                                                ? "Não foi possível sincronizar as reservas. Atualize a página para tentar novamente."
+                                                : carregandoReservas
+                                                    ? "Carregando reservas..."
+                                                    : "Nenhuma reserva de agência registrada."}
                                         </td>
                                     </tr>
                                 ) : (
@@ -1350,11 +1349,9 @@ export default function ReservasAgenciasAdminPage() {
 
                                                 </td>
 
-                                                <td className="p-3 font-mono font-bold">
-                                                    {
-                                                        reserva.codigoGrupo ||
-                                                        "-"
-                                                    }
+                                                <td className="p-3">
+                                                    <p className="font-mono font-bold">{reserva.codigoGrupo || "-"}</p>
+                                                    <StatusQrAgencia reserva={reserva} />
                                                 </td>
 
                                                 <td className="p-3">
@@ -1603,5 +1600,23 @@ function StatusOperacional({
             {status ||
                 "-"}
         </span>
+    );
+}
+
+function StatusQrAgencia({ reserva }: { reserva: ReservaAgencia }) {
+    const qr = statusQrReserva(reserva);
+    const cor = qr.tipo === "validado"
+        ? "bg-emerald-100 text-emerald-900"
+        : qr.tipo === "nao-utilizado"
+            ? "bg-amber-100 text-amber-900"
+            : "bg-slate-100 text-slate-700";
+
+    return (
+        <div className="mt-1">
+            <span className={`inline-block whitespace-nowrap rounded-full px-2 py-1 text-xs font-semibold ${cor}`}>
+                {qr.rotulo}
+            </span>
+            {qr.dataHora && <p className="mt-1 whitespace-nowrap text-xs text-slate-600">{qr.dataHora}</p>}
+        </div>
     );
 }

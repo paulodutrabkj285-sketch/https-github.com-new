@@ -1,7 +1,6 @@
 "use client";
 
 import {
-    criarAgencia,
     validarCnpj,
 } from "@/lib/agencias";
 
@@ -226,57 +225,16 @@ export default function CadastroParceiroPage() {
                 true
             );
 
-            await criarAgencia({
-                nomeEmpresa:
-                    form.nomeEmpresa
-                        .trim(),
-
-                responsavel:
-                    form.responsavel
-                        .trim(),
-
-                documento:
-                    form.documento,
-
-                /*
-                 * Será preenchido/verificado
-                 * pelo Admin posteriormente.
-                 */
-                cadastur:
-                    "",
-
-                tipoParceiro:
-                    form.tipoParceiro as
-                    | "agencia"
-                    | "guia"
-                    | "transportadora"
-                    | "operadora",
-
-                telefone:
-                    form.telefone
-                        .trim(),
-
-                whatsapp:
-                    form.whatsapp
-                        .trim(),
-
-                email:
-                    form.email
-                        .trim(),
-
-                cidade:
-                    form.cidade
-                        .trim(),
-
-                estado:
-                    form.estado
-                        .trim()
-                        .toUpperCase(),
-
-                observacoes:
-                    form.observacoes
-                        .trim(),
+            const resposta = await fetch("/api/parceiros/cadastro", {
+                method: "POST",
+                headers: { "Content-Type": "application/json" },
+                body: JSON.stringify(form),
             });
+
+            if (!resposta.ok) {
+                const resultado = await resposta.json().catch(() => null);
+                throw new Error(resultado?.erro || "Não foi possível enviar o cadastro. Tente novamente.");
+            }
 
             setSucesso(
                 true

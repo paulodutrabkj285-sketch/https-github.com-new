@@ -782,6 +782,8 @@ export async function buscarAgenciaPorDocumento(
    CRIAR AGÊNCIA / PARCEIRO
 ========================================== */
 
+export class CadastroAgenciaInvalido extends Error {}
+
 export async function criarAgencia(
     dados: AgenciaInput
 ) {
@@ -795,7 +797,7 @@ export async function criarAgencia(
             documento
         )
     ) {
-        throw new Error(
+        throw new CadastroAgenciaInvalido(
             "Informe um documento/CNPJ válido."
         );
     }
@@ -814,7 +816,7 @@ export async function criarAgencia(
             existente.status ===
             "ativa"
         ) {
-            throw new Error(
+            throw new CadastroAgenciaInvalido(
                 "Este CNPJ/documento já possui cadastro aprovado no Parque Mundo Novo."
             );
         }
@@ -823,7 +825,7 @@ export async function criarAgencia(
             existente.status ===
             "pendente"
         ) {
-            throw new Error(
+            throw new CadastroAgenciaInvalido(
                 "Este CNPJ/documento já possui um cadastro aguardando aprovação."
             );
         }
@@ -832,7 +834,7 @@ export async function criarAgencia(
             existente.status ===
             "bloqueada"
         ) {
-            throw new Error(
+            throw new CadastroAgenciaInvalido(
                 "Este cadastro está bloqueado. Entre em contato com o Parque Mundo Novo."
             );
         }
@@ -841,12 +843,12 @@ export async function criarAgencia(
             existente.status ===
             "reprovada"
         ) {
-            throw new Error(
+            throw new CadastroAgenciaInvalido(
                 "Este CNPJ/documento já possui um cadastro anterior. Entre em contato com o Parque Mundo Novo para solicitar uma nova análise."
             );
         }
 
-        throw new Error(
+        throw new CadastroAgenciaInvalido(
             "Já existe um cadastro utilizando este CNPJ/documento."
         );
     }

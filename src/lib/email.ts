@@ -768,6 +768,26 @@ async function enviarIngressoPorWhatsApp({
 
 
 
+export async function enviarAvisoCadastroAgencia() {
+  const { user, transporter } = criarTransporter();
+  const resultado = await transporter.sendMail({
+    from: `"Parque Mundo Novo" <${user}>`,
+    to: emailIngressos,
+    subject: "Novo pedido de cadastro de agência | Parque Mundo Novo",
+    text: [
+      "Uma agência solicitou cadastro e aguarda análise.",
+      "Consulte a seção Cadastros aguardando aprovação no painel:",
+      "https://www.parquemundonovooficial.com.br/admin/reservas-agencias",
+    ].join("\n"),
+  });
+
+  if (!resultado.accepted?.some((endereco) => String(endereco).toLowerCase() === emailIngressos)) {
+    throw new Error("O servidor de e-mail não aceitou o aviso de cadastro.");
+  }
+}
+
+
+
 function criarTransporter() {
 
 
