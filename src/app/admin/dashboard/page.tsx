@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useState, type ReactNode } from "react";
+import { ChegadasAgenciasHojeDashboard } from "@/components/ChegadasAgenciasHoje";
 import { centavosReembolso, formaReembolsoValida, formasReembolso } from "@/lib/dados-reembolso";
 import { flushSync } from "react-dom";
 import { useRouter } from "next/navigation";
@@ -506,6 +507,8 @@ export default function DashboardPage() {
             </div>
           </details>
         </div>
+
+        <ChegadasAgenciasHojeDashboard />
 
         <div className="hidden print:block">
           <h1 className="text-3xl font-bold text-[#166534]">

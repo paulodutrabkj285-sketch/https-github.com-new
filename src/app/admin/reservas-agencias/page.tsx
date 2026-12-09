@@ -10,6 +10,7 @@ import {
     reprovarAgencia,
 } from "@/lib/agencias";
 
+import { ChegadasAgenciasHoje } from "@/components/ChegadasAgenciasHoje";
 import { db } from "@/lib/firebase";
 import { statusQrReserva } from "@/lib/status-qr-reserva";
 
@@ -620,6 +621,12 @@ export default function ReservasAgenciasAdminPage() {
                         pagamentos e visitas.
                     </p>
                 </div>
+
+                <ChegadasAgenciasHoje
+                    reservas={reservas}
+                    carregando={carregandoReservas}
+                    erro={erroReservas}
+                />
 
                 {/* MENSAGENS */}
 
