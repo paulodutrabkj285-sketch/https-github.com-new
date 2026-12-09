@@ -3,7 +3,7 @@ import { randomInt } from "node:crypto";
 import { doc, runTransaction } from "firebase/firestore";
 import { db } from "@/lib/firebase";
 import { prepararPedido } from "@/lib/preparar-pedido";
-import { VENDAS_ELEVADOR_SUSPENSAS, AVISO_MANUTENCAO_ELEVADOR, AVISO_ACEITE_ELEVADOR, dadosCienciaElevador, validadeElevadorCivil, pedidoElevadorBloqueado, PROMOCAO_PARQUE_ELEVADOR } from "@/lib/preco-elevador";
+import { vendasElevadorSuspensas, AVISO_MANUTENCAO_ELEVADOR, AVISO_DATA_ELEVADOR, AVISO_ACEITE_ELEVADOR, dadosCienciaElevador, validadeElevadorCivil, pedidoElevadorBloqueado, PROMOCAO_PARQUE_ELEVADOR } from "@/lib/preco-elevador";
 import {
   assinarPedidoCombo, COOKIE_COMBO, DURACAO_COMBO_SEGUNDOS,
   iniciarAutorizacaoCombo, lerAutorizacaoCombo, pedidoComboValidoNoServidor,
@@ -20,7 +20,7 @@ const opcoesCookie = {
 // Este é o destino do CTA. O parâmetro da página só seleciona a interface;
 // não concede desconto nem autoriza criar um pedido promocional.
 export async function GET(req: NextRequest) {
-  if (VENDAS_ELEVADOR_SUSPENSAS) {
+  if (vendasElevadorSuspensas()) {
     if (req.nextUrl.searchParams.get("verificar") === "1") return NextResponse.json({ ok: false, erro: AVISO_MANUTENCAO_ELEVADOR }, { status: 409, headers: { "Cache-Control": "no-store" } });
     return NextResponse.redirect(new URL("/ingressos/elevador", req.url));
   }
@@ -41,7 +41,7 @@ export async function GET(req: NextRequest) {
 }
 
 export async function POST(req: NextRequest) {
-  if (VENDAS_ELEVADOR_SUSPENSAS) return NextResponse.json({ ok: false, erro: AVISO_MANUTENCAO_ELEVADOR }, { status: 409, headers: { "Cache-Control": "no-store" } });
+  if (vendasElevadorSuspensas()) return NextResponse.json({ ok: false, erro: AVISO_MANUTENCAO_ELEVADOR }, { status: 409, headers: { "Cache-Control": "no-store" } });
   try {
     if (req.headers.get("origin") !== req.nextUrl.origin) {
       return NextResponse.json({ ok: false, erro: "Origem inválida." }, { status: 403 });
@@ -79,9 +79,10 @@ export async function POST(req: NextRequest) {
       return NextResponse.json({ ok: false, erro: "Confira os dados e selecione a mesma quantidade de Parque e Elevador." }, { status: 400 });
     }
 
+    if (pedidoElevadorBloqueado({ tipo: "elevador", dataVisita })) return NextResponse.json({ ok: false, erro: AVISO_DATA_ELEVADOR }, { status: 409 });
     if (body.aceiteManutencaoElevador !== true || body.aceiteManutencaoElevadorData !== dataVisita) return NextResponse.json({ ok: false, erro: AVISO_ACEITE_ELEVADOR }, { status: 409 });
     const ciencia = dadosCienciaElevador(dataVisita);
-    if (pedidoElevadorBloqueado({ tipo: "elevador", dataVisita, ...ciencia }) || dataVisita > validadeElevadorCivil(hoje, 6)) return NextResponse.json({ ok: false, erro: "Escolha uma data dentro da validade do combo." }, { status: 409 });
+    if (pedidoElevadorBloqueado({ tipo: "elevador", dataVisita, ...ciencia }) || dataVisita > validadeElevadorCivil(hoje, 6)) return NextResponse.json({ ok: false, erro: AVISO_DATA_ELEVADOR }, { status: 409 });
 
     const ref = doc(db, "pedidos", autorizacao.pedidoId);
     await runTransaction(db, async tx => {

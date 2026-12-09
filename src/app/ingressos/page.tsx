@@ -1,5 +1,5 @@
 "use client";
-import { AVISO_MANUTENCAO_ELEVADOR, VENDAS_ELEVADOR_SUSPENSAS } from "@/lib/preco-elevador";
+import { AVISO_MANUTENCAO_ELEVADOR, vendasElevadorSuspensas } from "@/lib/preco-elevador";
 import PromocaoElevador from "@/components/PromocaoElevador";
 
 
@@ -552,11 +552,11 @@ export default function IngressosPage() {
 
 
 
-      descricao: VENDAS_ELEVADOR_SUSPENSAS ? "Atração temporariamente fechada para manutenção, sem previsão de reabertura. O Parque permanece aberto." : "O primeiro Elevador Panorâmico da América Latina com 100 metros de altura. Vista privilegiada da Cascata do Avencal. Ingresso vendido separadamente. Crianças até 10 anos completos não pagam.",
+      descricao: vendasElevadorSuspensas() ? "Atração temporariamente fechada para manutenção, sem previsão de reabertura. O Parque permanece aberto." : "O primeiro Elevador Panorâmico da América Latina com 100 metros de altura. Vista privilegiada da Cascata do Avencal. Ingresso vendido separadamente. Crianças até 10 anos completos não pagam.",
 
 
 
-      preco: VENDAS_ELEVADOR_SUSPENSAS ? "Vendas suspensas" : "R$ 75,00",
+      preco: vendasElevadorSuspensas() ? "Vendas suspensas" : "R$ 75,00",
 
 
 
@@ -568,11 +568,11 @@ export default function IngressosPage() {
 
 
 
-      botao: VENDAS_ELEVADOR_SUSPENSAS ? "Informações da manutenção" : "Comprar ingresso",
+      botao: vendasElevadorSuspensas() ? "Informações da manutenção" : "Comprar ingresso",
 
 
 
-      selo: VENDAS_ELEVADOR_SUSPENSAS ? "Em manutenção" : "⭐ Experiência única",
+      selo: vendasElevadorSuspensas() ? "Em manutenção" : "⭐ Experiência única",
 
 
 
@@ -2261,21 +2261,21 @@ export default function IngressosPage() {
 
           <div className="grid items-center gap-10 py-10 sm:py-14 lg:grid-cols-2 lg:gap-12 lg:py-16">
             <div className="min-w-0">
-              <span className="inline-flex rounded-full border border-amber-300/40 bg-amber-300/10 px-4 py-2 text-xs font-black uppercase tracking-wider text-amber-200 sm:text-sm">{VENDAS_ELEVADOR_SUSPENSAS ? "Elevador em manutenção" : "Combo especial Parque + Elevador"}</span>
+              <span className="inline-flex rounded-full border border-amber-300/40 bg-amber-300/10 px-4 py-2 text-xs font-black uppercase tracking-wider text-amber-200 sm:text-sm">{vendasElevadorSuspensas() ? "Elevador em manutenção" : "Elevador aberto até domingo, 13/12"}</span>
               <h1 id="titulo-ingressos" className="mt-6 text-4xl font-black leading-tight tracking-tight sm:text-5xl xl:text-6xl">Duas experiências.<br /><span className="text-emerald-300">Um dia inesquecível.</span></h1>
-              <p className="mt-5 max-w-lg text-base leading-relaxed text-emerald-50/85 sm:text-lg">{VENDAS_ELEVADOR_SUSPENSAS ? "Explore o Parque Mundo Novo, suas trilhas, mirantes e cachoeiras em Urubici. O Elevador Panorâmico está temporariamente indisponível." : "Explore o Parque Mundo Novo e viva a vista do Elevador Panorâmico sobre a Cascata do Avencal, em Urubici."}</p>
+              <p className="mt-5 max-w-lg text-base leading-relaxed text-emerald-50/85 sm:text-lg">{vendasElevadorSuspensas() ? "Explore o Parque Mundo Novo, suas trilhas, mirantes e cachoeiras em Urubici. O Elevador Panorâmico está temporariamente indisponível." : "Explore o Parque Mundo Novo e viva a vista do Elevador Panorâmico sobre a Cascata do Avencal, em Urubici."}</p>
 <div role="status" className="mt-5 rounded-2xl border-2 border-amber-400 bg-amber-50 p-4 text-amber-950 shadow-sm sm:p-5">
             <p className="text-base font-black">⚠️ Aviso importante — Elevador Panorâmico</p>
             <p className="mt-2 text-sm leading-relaxed">{AVISO_MANUTENCAO_ELEVADOR}</p>
             <p className="mt-2 text-sm font-bold">O Parque Mundo Novo permanece aberto normalmente.</p>
           </div>
-              {!VENDAS_ELEVADOR_SUSPENSAS && (<div className="mt-7 border-l-2 border-amber-300 pl-5">
+              {!vendasElevadorSuspensas() && (<div className="mt-7 border-l-2 border-amber-300 pl-5">
                 <p className="text-sm font-semibold text-emerald-100">1 ingresso Parque + 1 ingresso Elevador</p>
                 <p className="mt-1 text-5xl font-black tracking-tight text-white sm:text-6xl"><span className="mr-2 text-2xl text-amber-200">R$</span>120,00</p>
                 <p className="mt-2 font-bold text-amber-200">R$ 60,00 cada acesso no combo</p>
               </div>)}
               <div className="mt-7 flex flex-col gap-3 xl:flex-row">
-                {!VENDAS_ELEVADOR_SUSPENSAS && (<a href="/api/ingressos/combo" className="inline-flex min-h-14 items-center justify-center rounded-2xl bg-amber-300 px-6 py-4 text-center font-black text-emerald-950 shadow-xl transition hover:-translate-y-1 hover:bg-amber-200 focus-visible:outline focus-visible:outline-4 focus-visible:outline-offset-4 focus-visible:outline-amber-200">Comprar combo agora <span aria-hidden="true" className="ml-3">→</span></a>)}
+                {!vendasElevadorSuspensas() && (<a href="/api/ingressos/combo" className="inline-flex min-h-14 items-center justify-center rounded-2xl bg-amber-300 px-6 py-4 text-center font-black text-emerald-950 shadow-xl transition hover:-translate-y-1 hover:bg-amber-200 focus-visible:outline focus-visible:outline-4 focus-visible:outline-offset-4 focus-visible:outline-amber-200">Comprar combo agora <span aria-hidden="true" className="ml-3">→</span></a>)}
                 <a href="/ingressos/parque" className="inline-flex min-h-14 items-center justify-center rounded-2xl border border-emerald-200/40 bg-white/5 px-6 py-4 text-center font-bold text-white transition hover:bg-white/10 focus-visible:outline focus-visible:outline-4 focus-visible:outline-offset-4 focus-visible:outline-emerald-300">Comprar somente Parque</a>
               </div>
               <p className="mt-5 text-sm font-semibold leading-relaxed text-emerald-200">Crianças até 10 anos completos não pagam no Parque e no Elevador Panorâmico.</p>
@@ -3160,7 +3160,7 @@ export default function IngressosPage() {
 
 
 
-                {VENDAS_ELEVADOR_SUSPENSAS ? "Elevador — informações da manutenção" : "🚠 Ingresso do Elevador Panorâmico"}
+                {vendasElevadorSuspensas() ? "Elevador — informações da manutenção" : "🚠 Ingresso do Elevador Panorâmico"}
 
 
 
@@ -3568,7 +3568,7 @@ export default function IngressosPage() {
 
 
 
-                      {VENDAS_ELEVADOR_SUSPENSAS ? "Elevador em manutenção" : "🎟️ Comprar ingresso"}
+                      {vendasElevadorSuspensas() ? "Elevador em manutenção" : "🎟️ Comprar ingresso"}
 
 
 
@@ -3584,7 +3584,7 @@ export default function IngressosPage() {
 
 
 
-                      {VENDAS_ELEVADOR_SUSPENSAS ? "Vendas suspensas" : "R$ 75,00"}
+                      {vendasElevadorSuspensas() ? "Vendas suspensas" : "R$ 75,00"}
 
 
 
@@ -3772,7 +3772,7 @@ export default function IngressosPage() {
 
 
 
-                  {VENDAS_ELEVADOR_SUSPENSAS ? "Elevador em manutenção" : "🎟️ Comprar ingresso do Elevador"}
+                  {vendasElevadorSuspensas() ? "Elevador em manutenção" : "🎟️ Comprar ingresso do Elevador"}
 
 
 
@@ -3784,7 +3784,7 @@ export default function IngressosPage() {
 
 
 
-                  {VENDAS_ELEVADOR_SUSPENSAS ? "Vendas suspensas" : "R$ 75,00"}
+                  {vendasElevadorSuspensas() ? "Vendas suspensas" : "R$ 75,00"}
 
 
 
@@ -3952,19 +3952,7 @@ export default function IngressosPage() {
 
 
 
-                A atração possui
-
-
-
-                ingresso próprio,
-
-
-
-                disponível para compra
-
-
-
-                no site oficial.
+                {vendasElevadorSuspensas() ? "O Elevador está em manutenção e não está à venda." : "Ingressos do Elevador disponíveis apenas para visitas até domingo, 13/12."}
 
 
 

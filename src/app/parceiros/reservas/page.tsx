@@ -1,5 +1,5 @@
 "use client";
-import { VENDAS_ELEVADOR_SUSPENSAS, INICIO_BLOQUEIO_ELEVADOR, AVISO_RESERVA_ELEVADOR, dataElevadorBloqueada } from "@/lib/preco-elevador";
+import { vendasElevadorSuspensas, DATA_LIMITE_ELEVADOR, AVISO_RESERVA_ELEVADOR, dataVisitaElevadorDisponivel } from "@/lib/preco-elevador";
 
 import {
   Agencia,
@@ -938,7 +938,7 @@ export default function ReservaParceiroPage() {
   ====================================== */
 
   function validarDadosReserva() {
-    if (temElevador && (VENDAS_ELEVADOR_SUSPENSAS || dataElevadorBloqueada(dataVisita) || dataHoje >= INICIO_BLOQUEIO_ELEVADOR)) return AVISO_RESERVA_ELEVADOR;
+    if (temElevador && !dataVisitaElevadorDisponivel(dataVisita)) return AVISO_RESERVA_ELEVADOR;
     if (!agencia) {
       return "Cadastro da agência não identificado.";
     }
@@ -2566,6 +2566,7 @@ ${observacoes ||
 
                   <input
                     type="date"
+                    max={temElevador ? DATA_LIMITE_ELEVADOR : undefined}
                     min={
                       dataHoje
                     }
@@ -2776,7 +2777,7 @@ ${observacoes ||
 
                     <button
                       type="button"
-                      disabled={VENDAS_ELEVADOR_SUSPENSAS || dataElevadorBloqueada(dataVisita) || dataHoje >= INICIO_BLOQUEIO_ELEVADOR}
+                      disabled={vendasElevadorSuspensas() || Boolean(dataVisita && !dataVisitaElevadorDisponivel(dataVisita))}
                       onClick={() => {
                         setTemElevador(
                           true

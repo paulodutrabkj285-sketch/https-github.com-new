@@ -41,16 +41,26 @@ export function comboParqueElevadorAtivo(pedido: {
 }
 
 
-// Manutenção iniciada em 07/12/2026: vendas suspensas até liberação operacional.
-export const VENDAS_ELEVADOR_SUSPENSAS = true;
-// Para reabrir, atualizar esta política somente após confirmação operacional.
-export const INICIO_BLOQUEIO_ELEVADOR = "2026-12-07";
-export const DATA_LIMITE_ELEVADOR = "2026-12-06";
-export const AVISO_MANUTENCAO_ELEVADOR = "O Elevador Panorâmico está temporariamente fechado para manutenção desde 07/12/2026, sem previsão confirmada de reabertura. As vendas de ingressos do Elevador e do combo Parque + Elevador estão suspensas. O Parque Mundo Novo permanece aberto normalmente. Clientes com ingressos já adquiridos podem entrar em contato com nossa equipe para orientações sobre reagendamento ou reembolso.";
+// Janela temporária em horário civil de Urubici. Não há reabertura automática após 13/12.
+const INICIO_MANUTENCAO_ANTERIOR = "2026-12-07";
+export const INICIO_REABERTURA_ELEVADOR = "2026-12-09";
+export const DATA_LIMITE_ELEVADOR = "2026-12-13";
+export const INICIO_BLOQUEIO_ELEVADOR = "2026-12-14";
+export const AVISO_MANUTENCAO_ELEVADOR = "O Elevador Panorâmico tem funcionamento temporário de 9 a 13/12/2026. A partir de 14/12, entra em manutenção e as vendas do Elevador e do combo Parque + Elevador ficam suspensas até nova liberação. O Parque Mundo Novo permanece aberto normalmente.";
+export const AVISO_DATA_ELEVADOR = "O Elevador Panorâmico só pode ser comprado para uma visita de hoje até 13/12/2026. A partir de 14/12, o Elevador estará em manutenção. O Parque segue aberto.";
+export function vendasElevadorSuspensas(agora = new Date()) {
+  const hoje = hojeNoParque(agora);
+  return hoje < INICIO_REABERTURA_ELEVADOR || hoje >= INICIO_BLOQUEIO_ELEVADOR;
+}
+export function dataVisitaElevadorDisponivel(data: unknown, agora = new Date()) {
+  if (typeof data !== "string" || !/^\d{4}-\d{2}-\d{2}$/.test(data) || !dataCivilConsulta(data)) return false;
+  const hoje = hojeNoParque(agora);
+  return !vendasElevadorSuspensas(agora) && data >= hoje && data <= DATA_LIMITE_ELEVADOR;
+}
 export const VERSAO_MANUTENCAO_ELEVADOR = "2026-11-28-v1";
 export const TEXTO_CIENCIA_ELEVADOR = "Estou ciente de que o Elevador Panorâmico poderá estar indisponível na data escolhida. Posso utilizar o acesso ao elevador quando estiver em funcionamento, dentro de 12 meses da compra. A validade do ingresso do Parque não muda e meus direitos de reagendamento e reembolso são preservados.";
-export const AVISO_RESERVA_ELEVADOR = "O Elevador Panorâmico está em manutenção. Novas reservas e vendas do Elevador estão suspensas até a reabertura.";
-export const AVISO_ACEITE_ELEVADOR = AVISO_MANUTENCAO_ELEVADOR;
+export const AVISO_RESERVA_ELEVADOR = AVISO_DATA_ELEVADOR;
+export const AVISO_ACEITE_ELEVADOR = "Leia e aceite o aviso de funcionamento do Elevador Panorâmico antes de continuar.";
 export function dadosCienciaElevador(dataVisita: string, agora = new Date()) {
   return { aceiteManutencaoElevador: true, aceiteManutencaoElevadorEm: agora.toISOString(),
     aceiteManutencaoElevadorData: dataVisita, aceiteManutencaoElevadorVersao: VERSAO_MANUTENCAO_ELEVADOR,
@@ -124,13 +134,11 @@ export function quantidadeElevadorNoPedido(pedido: DadosElevadorManutencao): num
 
 export function pedidoElevadorBloqueado(pedido: DadosElevadorManutencao, agora = new Date()) {
   if (quantidadeElevadorNoPedido(pedido) === 0) return false;
-  if (VENDAS_ELEVADOR_SUSPENSAS) return true;
-  const data = String(pedido.dataVisita || pedido.dataEntrada || "");
-  if (!dataCivilConsulta(data) || !/^\d{4}-\d{2}-\d{2}$/.test(data)) return true;
-  const risco = dataElevadorBloqueada(data) || dataElevadorBloqueada(hojeNoParque(agora));
-  if (pedido.origem === "parceiro" || pedido.reservaAgenciaId || pedido.agenciaId || pedido.cortesia === true) return risco;
-  if (pedido.validadeElevadorMeses === 12 || pedido.aceiteManutencaoElevador === true) return !cienciaElevadorValida(pedido);
-  return risco;
+  const data = pedido.dataVisita || pedido.dataEntrada;
+  if (!dataVisitaElevadorDisponivel(data, agora)) return true;
+  if (pedido.origem === "parceiro" || pedido.reservaAgenciaId || pedido.agenciaId || pedido.cortesia === true) return false;
+  return (pedido.validadeElevadorMeses === 12 || pedido.aceiteManutencaoElevador === true)
+    && !cienciaElevadorValida(pedido);
 }
 
 
@@ -181,7 +189,7 @@ export function classificarAcessoManutencao(pedido: DadosConsultaElevador, reser
   // O validador exclusivo do elevador não verifica datas. Preservar também
   // os registros com prazo vencido ou incerto em uma categoria de revisão.
   const motivo = bloqueado ? "revisar_bloqueio" :
-    !visita || !validade || validade < INICIO_BLOQUEIO_ELEVADOR ? "revisar_validade" :
-    visita >= INICIO_BLOQUEIO_ELEVADOR ? "agendado" : "validade_aberta";
+    !visita || !validade || validade < INICIO_MANUTENCAO_ANTERIOR ? "revisar_validade" :
+    visita >= INICIO_MANUTENCAO_ANTERIOR ? "agendado" : "validade_aberta";
   return { quantidade, saldo, visita, validade, motivo } as const;
 }

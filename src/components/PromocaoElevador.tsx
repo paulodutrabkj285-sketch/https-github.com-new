@@ -1,6 +1,6 @@
-import { VENDAS_ELEVADOR_SUSPENSAS } from "@/lib/preco-elevador";
+import { vendasElevadorSuspensas } from "@/lib/preco-elevador";
 export default function PromocaoElevador() {
-  if (VENDAS_ELEVADOR_SUSPENSAS) return null;
+  if (vendasElevadorSuspensas()) return null;
   return (
     <div role="note" className="my-6 rounded-2xl border-2 border-amber-300 bg-amber-50 p-5 text-left text-emerald-950 shadow-xl">
       <p className="text-xs font-black uppercase tracking-widest text-amber-800">Exclusiva do site</p>

@@ -1,59 +1,63 @@
 import type { Metadata } from "next";
-import { VENDAS_ELEVADOR_SUSPENSAS } from "@/lib/preco-elevador";
+import { vendasElevadorSuspensas } from "@/lib/preco-elevador";
 
-const descricaoIngressos = VENDAS_ELEVADOR_SUSPENSAS
-    ? "Parque Mundo Novo aberto em Urubici, das 8h às 17h30. Visite a Cascata do Avencal, os mirantes e o camping. Elevador Panorâmico em manutenção."
-    : "Compre ingressos oficiais do Parque Mundo Novo em Urubici, SC. Ingressos para o parque, Elevador Panorâmico e camping com compra online.";
+export const dynamic = "force-dynamic";
 
-export const metadata: Metadata = {
-    title: {
-        absolute: "Ingressos Parque Mundo Novo Urubici | Site Oficial",
-    },
+export function generateMetadata(): Metadata {
+    const descricaoIngressos = vendasElevadorSuspensas()
+        ? "Parque Mundo Novo aberto em Urubici, das 8h às 17h30. Visite a Cascata do Avencal, os mirantes e o camping. Elevador Panorâmico em manutenção."
+        : "Compre ingressos oficiais do Parque Mundo Novo em Urubici, SC. Parque e camping seguem abertos. Compre o Elevador para visitas até 13/12; manutenção a partir de 14/12.";
 
-    description: descricaoIngressos,
+    return {
+        title: {
+            absolute: "Ingressos Parque Mundo Novo Urubici | Site Oficial",
+        },
 
-    applicationName: "Parque Mundo Novo",
-
-    alternates: {
-        canonical: "/ingressos",
-    },
-
-    openGraph: {
-        title: "Ingressos Parque Mundo Novo Urubici | Site Oficial",
         description: descricaoIngressos,
-        url: "/ingressos",
-        siteName: "Parque Mundo Novo",
-        locale: "pt_BR",
-        type: "website",
-        images: [
-            {
-                url: "/fotos/fundo-geral.jpg",
-                width: 1200,
-                height: 630,
-                alt: "Parque Mundo Novo em Urubici, Santa Catarina - ingressos oficiais",
-            },
-        ],
-    },
 
-    twitter: {
-        card: "summary_large_image",
-        title: "Ingressos Parque Mundo Novo Urubici | Site Oficial",
-        description: descricaoIngressos,
-        images: ["/fotos/fundo-geral.jpg"],
-    },
+        applicationName: "Parque Mundo Novo",
 
-    robots: {
-        index: true,
-        follow: true,
-        googleBot: {
+        alternates: {
+            canonical: "/ingressos",
+        },
+
+        openGraph: {
+            title: "Ingressos Parque Mundo Novo Urubici | Site Oficial",
+            description: descricaoIngressos,
+            url: "/ingressos",
+            siteName: "Parque Mundo Novo",
+            locale: "pt_BR",
+            type: "website",
+            images: [
+                {
+                    url: "/fotos/fundo-geral.jpg",
+                    width: 1200,
+                    height: 630,
+                    alt: "Parque Mundo Novo em Urubici, Santa Catarina - ingressos oficiais",
+                },
+            ],
+        },
+
+        twitter: {
+            card: "summary_large_image",
+            title: "Ingressos Parque Mundo Novo Urubici | Site Oficial",
+            description: descricaoIngressos,
+            images: ["/fotos/fundo-geral.jpg"],
+        },
+
+        robots: {
             index: true,
             follow: true,
-            "max-video-preview": -1,
-            "max-image-preview": "large",
-            "max-snippet": -1,
+            googleBot: {
+                index: true,
+                follow: true,
+                "max-video-preview": -1,
+                "max-image-preview": "large",
+                "max-snippet": -1,
+            },
         },
-    },
-};
+    };
+}
 
 export default function IngressosLayout({
     children,

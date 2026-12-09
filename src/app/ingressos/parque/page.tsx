@@ -1,5 +1,5 @@
 "use client";
-import { VENDAS_ELEVADOR_SUSPENSAS, AVISO_MANUTENCAO_ELEVADOR, AVISO_ACEITE_ELEVADOR, TEXTO_CIENCIA_ELEVADOR, dadosCienciaElevador, validadeElevadorCivil } from "@/lib/preco-elevador";
+import { vendasElevadorSuspensas, AVISO_MANUTENCAO_ELEVADOR, AVISO_ACEITE_ELEVADOR, TEXTO_CIENCIA_ELEVADOR, dadosCienciaElevador, dataVisitaElevadorDisponivel, DATA_LIMITE_ELEVADOR, AVISO_DATA_ELEVADOR } from "@/lib/preco-elevador";
 
 import { useEffect, useMemo, useState } from "react";
 
@@ -39,7 +39,7 @@ export default function ParquePage() {
   useEffect(() => {
     let ativo = true;
     async function verificar() {
-      if (VENDAS_ELEVADOR_SUSPENSAS) { setVerificandoCombo(false); return; }
+      if (vendasElevadorSuspensas()) { setVerificandoCombo(false); return; }
       if (new URLSearchParams(window.location.search).get("combo") !== "parque-elevador") {
         setVerificandoCombo(false);
         return;
@@ -241,7 +241,7 @@ export default function ParquePage() {
   }
 
   function alterarQuantidadeElevador(novaQuantidade: number) {
-    if (VENDAS_ELEVADOR_SUSPENSAS) return;
+    if (vendasElevadorSuspensas() || (novaQuantidade > 0 && dataVisita && !dataVisitaElevadorDisponivel(dataVisita))) return;
     if (comboPromocional) {
       alterarQuantidadeParque(Math.max(1, novaQuantidade));
     } else {
@@ -725,10 +725,10 @@ export default function ParquePage() {
   }
 
   async function continuarParaResumo() {
-    if (VENDAS_ELEVADOR_SUSPENSAS && temElevadorNaCompra) { alert(AVISO_MANUTENCAO_ELEVADOR); return; }
+    if (vendasElevadorSuspensas() && temElevadorNaCompra) { alert(AVISO_MANUTENCAO_ELEVADOR); return; }
     if (verificandoCombo || erroCombo) return;
     if (temElevadorNaCompra && (!dataVisita || aceiteDataElevador !== dataVisita)) { alert(AVISO_ACEITE_ELEVADOR); return; }
-    if (temElevadorNaCompra && dataVisita > validadeElevadorCivil(dataMinimaVisita, 6)) { alert("Escolha uma data dentro de seis meses para o Parque; o acesso ao Elevador terá validade própria de 12 meses."); return; }
+    if (temElevadorNaCompra && !dataVisitaElevadorDisponivel(dataVisita)) { alert(AVISO_DATA_ELEVADOR); return; }
 
 
     const nomeFinal =
@@ -2091,7 +2091,7 @@ export default function ParquePage() {
                     dataMinimaVisita
 
                   }
-                  max={temElevadorNaCompra ? validadeElevadorCivil(dataMinimaVisita, 6) : undefined}
+                  max={temElevadorNaCompra ? DATA_LIMITE_ELEVADOR : undefined}
 
                   onChange={(e) => { setAceiteDataElevador(""); setDataVisita(e.target.value); }}
 
@@ -2171,7 +2171,7 @@ export default function ParquePage() {
 
             </div>
 
-            {VENDAS_ELEVADOR_SUSPENSAS ? (
+            {vendasElevadorSuspensas() ? (
               <div className="mt-6 rounded-2xl border border-amber-300 bg-amber-50 p-4 text-sm text-amber-950">
                 <p className="font-bold">Elevador Panorâmico em manutenção</p>
                 <p className="mt-2">O Elevador não pode ser adicionado à compra. A venda de ingressos do Parque continua normalmente.</p>
@@ -2230,6 +2230,9 @@ export default function ParquePage() {
 
               </div>
 
+              {dataVisita && !dataVisitaElevadorDisponivel(dataVisita) && (
+                <p className="mt-4 rounded-lg bg-amber-50 p-3 text-sm text-amber-950">{AVISO_DATA_ELEVADOR}</p>
+              )}
               <div className="mt-5 flex flex-col gap-3 rounded-2xl border border-sky-200 bg-white p-4 sm:flex-row sm:items-center sm:justify-between">
 
                 <div>
@@ -2592,7 +2595,7 @@ export default function ParquePage() {
 
               disabled={
 
-                salvando || verificandoCombo || Boolean(erroCombo) || (temElevadorNaCompra && (!dataVisita || aceiteDataElevador !== dataVisita)) ||
+                salvando || verificandoCombo || Boolean(erroCombo) || (temElevadorNaCompra && (!dataVisitaElevadorDisponivel(dataVisita) || aceiteDataElevador !== dataVisita)) ||
 
                 !aceiteNaturalExtremo
 

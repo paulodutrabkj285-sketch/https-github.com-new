@@ -1,5 +1,5 @@
 "use client";
-import { VENDAS_ELEVADOR_SUSPENSAS, AVISO_MANUTENCAO_ELEVADOR, AVISO_ACEITE_ELEVADOR, TEXTO_CIENCIA_ELEVADOR, dadosCienciaElevador, validadeElevadorCivil } from "@/lib/preco-elevador";
+import { vendasElevadorSuspensas, AVISO_MANUTENCAO_ELEVADOR, AVISO_ACEITE_ELEVADOR, TEXTO_CIENCIA_ELEVADOR, dadosCienciaElevador, dataVisitaElevadorDisponivel, DATA_LIMITE_ELEVADOR, AVISO_DATA_ELEVADOR } from "@/lib/preco-elevador";
 import PromocaoElevador from "@/components/PromocaoElevador";
 
 import {
@@ -233,9 +233,9 @@ export default function ElevadorPage() {
   }
 
   async function continuarParaResumo() {
-    if (VENDAS_ELEVADOR_SUSPENSAS) { alert(AVISO_MANUTENCAO_ELEVADOR); return; }
+    if (vendasElevadorSuspensas()) { alert(AVISO_MANUTENCAO_ELEVADOR); return; }
+    if (!dataVisitaElevadorDisponivel(dataVisita)) { alert(AVISO_DATA_ELEVADOR); return; }
     if (!dataVisita || aceiteDataElevador !== dataVisita) { alert(AVISO_ACEITE_ELEVADOR); return; }
-    if (dataVisita > validadeElevadorCivil(dataMinimaVisita)) { alert("Escolha uma data dentro de 12 meses da compra."); return; }
     const nomeFinal =
       nome.trim();
 
@@ -542,7 +542,7 @@ export default function ElevadorPage() {
     }
   }
 
-  if (VENDAS_ELEVADOR_SUSPENSAS) return (
+  if (vendasElevadorSuspensas()) return (
     <main className="min-h-screen bg-emerald-950 px-4 py-12 text-white">
       <section className="mx-auto max-w-2xl rounded-3xl border border-amber-300/40 bg-white p-6 text-slate-900 shadow-2xl sm:p-10">
         <img src="/logo-final.png" alt="Parque Mundo Novo" className="mb-6 h-20 w-20 object-contain" />
@@ -944,7 +944,7 @@ export default function ElevadorPage() {
                   type="date"
                   value={dataVisita}
                   min={dataMinimaVisita}
-                  max={validadeElevadorCivil(dataMinimaVisita)}
+                  max={DATA_LIMITE_ELEVADOR}
                   onChange={(e) => { setAceiteDataElevador(""); setDataVisita(e.target.value); }}
                   className={inputClass}
                 />
@@ -1113,7 +1113,7 @@ export default function ElevadorPage() {
               onClick={
                 continuarParaResumo
               }
-              disabled={salvando || !dataVisita || aceiteDataElevador !== dataVisita}
+              disabled={salvando || !dataVisitaElevadorDisponivel(dataVisita) || aceiteDataElevador !== dataVisita}
               className="w-full rounded-2xl bg-green-600 px-5 py-4 text-lg font-bold text-white shadow-lg transition hover:bg-green-500 disabled:cursor-not-allowed disabled:opacity-70"
             >
 

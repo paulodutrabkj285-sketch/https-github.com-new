@@ -58,7 +58,7 @@ import {
 
 
 import { auth, db } from "./firebase";
-import { VENDAS_ELEVADOR_SUSPENSAS, AVISO_ACEITE_ELEVADOR, cienciaElevadorValida, ingressoNovoElevadorExpirado, dataElevadorBloqueada, hojeNoParque, pedidoElevadorBloqueado, quantidadeElevadorNoPedido, type DadosElevadorManutencao } from "./preco-elevador";
+import { AVISO_ACEITE_ELEVADOR, AVISO_DATA_ELEVADOR, dataVisitaElevadorDisponivel, cienciaElevadorValida, ingressoNovoElevadorExpirado, pedidoElevadorBloqueado, quantidadeElevadorNoPedido, type DadosElevadorManutencao } from "./preco-elevador";
 
 
 
@@ -1443,7 +1443,7 @@ function limparCpf(
 
 export async function criarPedido(dados: PedidoInput) {
   if (quantidadeElevadorNoPedido(dados) !== 0 && (!dados.origem || dados.origem === "site") && !dados.cortesia && !dados.reservaAgenciaId && !cienciaElevadorValida(dados)) throw new Error(AVISO_ACEITE_ELEVADOR);
-  if (pedidoElevadorBloqueado(dados)) throw new Error(AVISO_ACEITE_ELEVADOR);
+  if (pedidoElevadorBloqueado(dados)) throw new Error(AVISO_DATA_ELEVADOR);
   const ref = await addDoc(collection(db, "pedidos"), prepararPedido(dados));
   return ref.id;
 }
@@ -3610,9 +3610,14 @@ export async function registrarValidacaoPedido(
 // Verifica também reservas antigas que guardam os dados do elevador em outra coleção.
 export async function pagamentoElevadorBloqueado(pedido: DadosElevadorManutencao) {
   if (pedidoElevadorBloqueado(pedido)) return true;
-  const data = pedido.dataVisita || pedido.dataEntrada;
-  if (!pedido.reservaAgenciaId || (!VENDAS_ELEVADOR_SUSPENSAS && !dataElevadorBloqueada(data) && !dataElevadorBloqueada(hojeNoParque()))) return false;
+  if (!pedido.reservaAgenciaId || quantidadeElevadorNoPedido(pedido) !== 0 ||
+    dataVisitaElevadorDisponivel(pedido.dataVisita || pedido.dataEntrada)) return false;
   const reserva = await getDocFromServer(doc(db, "reservas_agencias", String(pedido.reservaAgenciaId)));
   if (!reserva.exists()) throw new Error("Não foi possível conferir os itens da reserva. Entre em contato com o Parque.");
-  return quantidadeElevadorNoPedido(reserva.data()) !== 0;
+  const dados = reserva.data();
+  if (quantidadeElevadorNoPedido(dados) === 0) return false;
+  return pedidoElevadorBloqueado({
+    ...dados, origem: "parceiro", reservaAgenciaId: pedido.reservaAgenciaId,
+    dataVisita: dados.dataVisita || dados.dataEntrada || pedido.dataVisita || pedido.dataEntrada,
+  });
 }

@@ -24,13 +24,13 @@ function carregar(file, mocks = {}, globals = {}) {
   return module.exports;
 }
 
-class DataAntesManutencao extends Date {
-  constructor(...args) { super(...(args.length ? args : ['2026-11-27T15:00:00Z'])); }
-  static now() { return Date.parse('2026-11-27T15:00:00Z'); }
+class DataDuranteReabertura extends Date {
+  constructor(...args) { super(...(args.length ? args : ['2026-12-09T15:00:00Z'])); }
+  static now() { return Date.parse('2026-12-09T15:00:00Z'); }
 }
-const preco = carregar('src/lib/preco-elevador.ts', {}, { Date: DataAntesManutencao });
+const preco = carregar('src/lib/preco-elevador.ts', {}, { Date: DataDuranteReabertura });
 const servidor = carregar('src/lib/combo-parque-elevador-server.ts', { './preco-elevador': preco });
-const preparar = carregar('src/lib/preparar-pedido.ts', { './preco-elevador': preco }, { Date: DataAntesManutencao });
+const preparar = carregar('src/lib/preparar-pedido.ts', { './preco-elevador': preco }, { Date: DataDuranteReabertura });
 const next = { NextResponse: {
   json: (body, options) => ({ body, status: options?.status || 200 }),
   redirect: url => ({ url: url.toString(), headers: new Map(), cookies: {
@@ -46,7 +46,8 @@ const dados = {
   aceiteManutencaoElevador: true, aceiteManutencaoElevadorData: '2026-12-11',
 };
 
-function cenario() {
+function cenario(Data = DataDuranteReabertura) {
+  const precoDoCenario = Data === DataDuranteReabertura ? preco : carregar('src/lib/preco-elevador.ts', {}, { Date: Data });
   const pedidos = new Map();
   const atualizacoes = [];
   const firestore = {
@@ -60,9 +61,9 @@ function cenario() {
   };
   const route = carregar('src/app/api/ingressos/combo/route.ts', {
     'next/server': next, 'firebase/firestore': firestore, '@/lib/firebase': { db: {} },
-    '@/lib/preparar-pedido': preparar, '@/lib/preco-elevador': preco,
+    '@/lib/preparar-pedido': preparar, '@/lib/preco-elevador': precoDoCenario,
     '@/lib/combo-parque-elevador-server': servidor,
-  }, { Date: DataAntesManutencao });
+  }, { Date });
   const request = (body = dados, token, path = '/api/ingressos/combo', origin = 'https://parque.test') => ({
     url: 'https://parque.test' + path, nextUrl: new URL('https://parque.test' + path),
     headers: { get: name => name === 'origin' ? origin : null },
@@ -300,30 +301,53 @@ test('Purchase usa valorPago do pedido confirmado; pendente não dispara evento'
 });
 
 
-test('manutenção: exige ciência para avulso e combo; Parque permanece disponível', async () => {
-  const agora = new Date('2026-11-27T15:00:00Z');
-  assert.equal(preco.pedidoElevadorBloqueado({ tipo: 'elevador', quantidade: 1, dataVisita: '2026-12-11' }, agora), false);
-  assert.equal(preco.pedidoElevadorBloqueado({ tipo: 'elevador', quantidade: 1, dataVisita: '2026-12-12' }, agora), true);
-  assert.equal(preco.pedidoElevadorBloqueado({ tipo: 'carrinho', quantidadeElevador: 2, dataVisita: '2027-01-01' }, agora), true);
-  assert.equal(preco.pedidoElevadorBloqueado({ tipo: 'ingresso', quantidade: 2, dataVisita: '2026-12-19' }, agora), false);
-  assert.equal(preco.pedidoElevadorBloqueado({ tipo: 'elevador', quantidade: 1, dataVisita: '2026-12-11' }, new Date('2026-12-12T03:00:00Z')), true);
+test('janela de venda em Urubici: de 9 a 13/12 inclusive; a partir de 14/12 só Parque e camping', async () => {
+  class DataPosFechamento extends Date {
+    constructor(...args) { super(...(args.length ? args : ['2026-12-14T03:00:00Z'])); }
+  }
+  const fechado = cenario(DataPosFechamento);
+  assert.equal((await fechado.route.GET(fechado.request(dados, undefined, '/api/ingressos/combo?verificar=1'))).status, 409);
+  assert.equal((await fechado.route.POST(fechado.request(dados, servidor.iniciarAutorizacaoCombo()))).status, 409);
+  assert.equal(fechado.pedidos.size, 0);
+  const durante = new Date('2026-12-13T23:59:59-03:00');
+  const fechou = new Date('2026-12-14T00:00:00-03:00');
+  const elevador = { tipo: 'elevador', quantidade: 1, dataVisita: '2026-12-13' };
+  assert.equal(preco.vendasElevadorSuspensas(new Date('2026-12-08T23:59:59-03:00')), true);
+  assert.equal(preco.vendasElevadorSuspensas(new Date('2026-12-09T00:00:00-03:00')), false);
+  assert.equal(preco.vendasElevadorSuspensas(durante), false);
+  assert.equal(preco.vendasElevadorSuspensas(fechou), true);
+  assert.equal(preco.pedidoElevadorBloqueado(elevador, durante), false);
+  assert.equal(preco.pedidoElevadorBloqueado(elevador, fechou), true);
+  assert.equal(preco.pedidoElevadorBloqueado({ ...elevador, dataVisita: '2026-12-12' }, durante), true);
+  for (const dataVisita of ['', '2026-12-14', '2026-12-31', '2026-12-99', '2027-01-01']) {
+    assert.equal(preco.pedidoElevadorBloqueado({ ...elevador, dataVisita }, durante), true);
+    assert.equal(preco.pedidoElevadorBloqueado({ ...elevador, origem: 'parceiro', dataVisita }, durante), true);
+  }
+  for (const tipo of ['ingresso', 'camping']) {
+    assert.equal(preco.pedidoElevadorBloqueado({ tipo, quantidade: 2, dataVisita: '2026-12-19' }, fechou), false);
+  }
   const c = cenario();
   const token = servidor.iniciarAutorizacaoCombo();
-  const resposta = await c.route.POST(c.request({ ...dados, dataVisita: '2026-12-12' }, token));
-  assert.equal(resposta.status, 409);
+  for (const dataVisita of ['2026-12-14', '2026-12-23']) {
+    const resposta = await c.route.POST(c.request({ ...dados, dataVisita, aceiteManutencaoElevadorData: dataVisita }, token));
+    assert.equal(resposta.status, 409);
+    assert.match(resposta.body.erro, /13\/12/);
+  }
   assert.equal(c.pedidos.size, 0);
-  const aceito = await c.route.POST(c.request({ ...dados, dataVisita: '2026-12-23', aceiteManutencaoElevadorData: '2026-12-23' }, token));
+  const domingo = '2026-12-13';
+  const aceito = await c.route.POST(c.request({ ...dados, dataVisita: domingo, aceiteManutencaoElevadorData: domingo }, token));
   assert.equal(aceito.status, 200);
   const pedido = c.pedidos.get(aceito.body.pedidoId);
   assert.equal(pedido.aceiteManutencaoElevador, true);
   assert.equal(pedido.validadeElevadorMeses, 12);
-  assert.equal(pedido.validadeElevadorAte, '2027-11-27');
-  assert.equal(preco.pedidoElevadorBloqueado(pedido, agora), false);
-  assert.equal(preco.pedidoElevadorBloqueado({...pedido,dataVisita:'2026-12-24'}, agora), true);
+  assert.equal(pedido.validadeElevadorAte, '2027-12-09');
+  assert.equal(preco.pedidoElevadorBloqueado(pedido, durante), false);
+  assert.equal(preco.pedidoElevadorBloqueado(pedido, fechou), true);
+  assert.equal(preco.pedidoElevadorBloqueado({ ...pedido, ...preco.dadosCienciaElevador('2026-12-14'), dataVisita: '2026-12-14' }, durante), true);
+  assert.equal(preco.pedidoElevadorBloqueado({ ...pedido, aceiteManutencaoElevadorData: '2026-12-11' }, durante), true);
   assert.equal(servidor.pedidoComboValidoNoServidor(aceito.body.pedidoId, {...pedido, validadeElevadorMeses: 6}), false);
-  assert.equal(preco.pedidoElevadorBloqueado({...pedido, origem:'parceiro'}, agora), true);
-  assert.equal(preco.ingressoNovoElevadorExpirado(pedido, new Date('2027-11-27T23:59:00-03:00')), false);
-  assert.equal(preco.ingressoNovoElevadorExpirado(pedido, new Date('2027-11-28T00:00:00-03:00')), true);
+  assert.equal(preco.ingressoNovoElevadorExpirado(pedido, new Date('2027-12-09T23:59:00-03:00')), false);
+  assert.equal(preco.ingressoNovoElevadorExpirado(pedido, new Date('2027-12-10T00:00:00-03:00')), true);
   assert.equal(preco.validadeElevadorCivil('2028-02-29'), '2029-02-28');
 });
 

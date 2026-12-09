@@ -1,10 +1,8 @@
 import Link from "next/link";
 import type { Metadata } from "next";
-import { VENDAS_ELEVADOR_SUSPENSAS } from "@/lib/preco-elevador";
+import { AVISO_MANUTENCAO_ELEVADOR } from "@/lib/preco-elevador";
 
-const descricaoVisita = VENDAS_ELEVADOR_SUSPENSAS
-    ? "O Parque Mundo Novo está aberto em Urubici, das 8h às 17h30. Visite a Cascata do Avencal e os mirantes. Só o Elevador Panorâmico está em manutenção."
-    : "Veja a Cascata do Avencal pelos mirantes do Parque Mundo Novo, em Urubici (SC). Confira localização, horários, atrações e ingressos oficiais.";
+const descricaoVisita = "Parque Mundo Novo aberto em Urubici, das 8h às 17h30. Visite a Cascata do Avencal. Elevador funciona até 13/12 e volta à manutenção em 14/12.";
 
 export const metadata: Metadata = {
     title: "O que fazer em Urubici: Cascata do Avencal",
@@ -36,9 +34,7 @@ const atracoes = [
     },
     {
         titulo: "Elevador Panorâmico",
-        texto: VENDAS_ELEVADOR_SUSPENSAS
-            ? "Atração temporariamente fechada para manutenção. A visita ao parque e aos mirantes continua normalmente."
-            : "Uma experiência única com vista privilegiada. Atração vendida separadamente.",
+        texto: AVISO_MANUTENCAO_ELEVADOR,
         icone: "🚡",
     },
     {
@@ -84,10 +80,10 @@ const perguntas = [
         resposta:
             "Sim. O funcionamento é todos os dias, das 08h às 17h30.",
     },
-    ...(VENDAS_ELEVADOR_SUSPENSAS ? [{
+    {
         pergunta: "O Parque Mundo Novo está aberto durante a manutenção do elevador?",
-        resposta: "Sim. O parque abre todos os dias, das 8h às 17h30. O Elevador Panorâmico está temporariamente fechado, mas você pode visitar a Cascata do Avencal pelos mirantes, fazer as trilhas e usar o camping.",
-    }] : []),
+        resposta: "Sim. O parque abre todos os dias, das 8h às 17h30. O Elevador funciona até domingo, 13/12, e volta à manutenção em 14/12. Os mirantes da Cascata do Avencal, as trilhas e o camping continuam disponíveis.",
+    },
     {
         pergunta: "O Elevador Panorâmico está incluso no ingresso?",
         resposta:
@@ -155,14 +151,12 @@ export default function OQueFazerEmUrubiciPage() {
                         aproveite as trilhas e cachoeiras da Serra Catarinense.
                     </p>
 
-                    {VENDAS_ELEVADOR_SUSPENSAS && (
                         <aside className="mt-6 max-w-2xl rounded-2xl border border-emerald-300/50 bg-[#0b1f14] p-4 text-white">
                             <p className="font-bold">Parque Mundo Novo aberto todos os dias, das 8h às 17h30</p>
                             <p className="mt-1 text-sm leading-relaxed text-white/85">
-                                O Elevador Panorâmico está em manutenção. Os mirantes da Cascata do Avencal, as trilhas e o camping continuam disponíveis.
+                                {AVISO_MANUTENCAO_ELEVADOR}
                             </p>
                         </aside>
-                    )}
 
                     <div className="mt-8 flex flex-col gap-4 sm:flex-row">
                         <Link
