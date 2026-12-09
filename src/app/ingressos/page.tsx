@@ -1932,6 +1932,11 @@ export default function IngressosPage() {
               <p className="font-bold">Aviso importante — Elevador Panorâmico</p>
               <p className="mt-1">{AVISO_MANUTENCAO_ELEVADOR}</p>
             </div>
+            <aside id="gratuidade-tea" aria-labelledby="titulo-gratuidade-tea" className="mb-5 scroll-mt-4 rounded-xl border border-emerald-300/60 bg-emerald-50 p-4 text-sm leading-relaxed text-emerald-950">
+              <h3 id="titulo-gratuidade-tea" className="font-bold">Gratuidade para pessoas com TEA</h3>
+              <p className="mt-1">Pessoas com Transtorno do Espectro Autista (TEA) têm entrada gratuita no Parque Mundo Novo e no Elevador Panorâmico quando o elevador estiver em funcionamento.</p>
+              <p className="mt-1">Para usar o benefício, apresente na portaria um documento que comprove o TEA.</p>
+            </aside>
           <div className="grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-5">
 
 
