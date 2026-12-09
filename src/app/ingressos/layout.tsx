@@ -1,12 +1,16 @@
 import type { Metadata } from "next";
+import { VENDAS_ELEVADOR_SUSPENSAS } from "@/lib/preco-elevador";
+
+const descricaoIngressos = VENDAS_ELEVADOR_SUSPENSAS
+    ? "Parque Mundo Novo aberto em Urubici, das 8h às 17h30. Visite a Cascata do Avencal, os mirantes e o camping. Elevador Panorâmico em manutenção."
+    : "Compre ingressos oficiais do Parque Mundo Novo em Urubici, SC. Ingressos para o parque, Elevador Panorâmico e camping com compra online.";
 
 export const metadata: Metadata = {
     title: {
         absolute: "Ingressos Parque Mundo Novo Urubici | Site Oficial",
     },
 
-    description:
-        "Compre ingressos oficiais do Parque Mundo Novo em Urubici, SC. Ingressos para o parque, Elevador Panorâmico e camping com compra online.",
+    description: descricaoIngressos,
 
     applicationName: "Parque Mundo Novo",
 
@@ -16,8 +20,7 @@ export const metadata: Metadata = {
 
     openGraph: {
         title: "Ingressos Parque Mundo Novo Urubici | Site Oficial",
-        description:
-            "Compre ingressos oficiais do Parque Mundo Novo em Urubici, SC. Parque, Elevador Panorâmico e camping com compra online.",
+        description: descricaoIngressos,
         url: "/ingressos",
         siteName: "Parque Mundo Novo",
         locale: "pt_BR",
@@ -35,8 +38,7 @@ export const metadata: Metadata = {
     twitter: {
         card: "summary_large_image",
         title: "Ingressos Parque Mundo Novo Urubici | Site Oficial",
-        description:
-            "Compre ingressos oficiais do Parque Mundo Novo em Urubici, SC. Parque, Elevador Panorâmico e camping.",
+        description: descricaoIngressos,
         images: ["/fotos/fundo-geral.jpg"],
     },
 
