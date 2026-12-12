@@ -1175,11 +1175,27 @@ export default function PagamentoPage() {
                 Escolha sua forma de pagamento
               </h1>
 
-              <p className="mt-4 max-w-3xl text-lg text-white/90">
-                Pague via Pix Sicredi
-                ou cartão de crédito à
-                vista.
-              </p>
+              <div className="mt-4 inline-flex max-w-full items-start gap-3 rounded-2xl border border-emerald-200 bg-emerald-50 px-4 py-3 text-left text-emerald-950">
+                <svg
+                  aria-hidden="true"
+                  className="mt-0.5 h-5 w-5 shrink-0 text-emerald-700"
+                  viewBox="0 0 24 24"
+                  fill="none"
+                  stroke="currentColor"
+                  strokeWidth={2}
+                  strokeLinecap="round"
+                  strokeLinejoin="round"
+                >
+                  <rect x="5" y="10" width="14" height="11" rx="2" />
+                  <path d="M8 10V7a4 4 0 1 1 8 0v3m-4 4v3" />
+                </svg>
+                <div>
+                  <p className="text-sm font-bold">Compra segura</p>
+                  <p className="mt-0.5 text-sm leading-snug text-emerald-900">
+                    Pague via Pix ou cartão de crédito à vista. A cobrança é processada pelos parceiros de pagamento do parque, como o Sicredi.
+                  </p>
+                </div>
+              </div>
 
               {tipoDocumento ===
                 "estrangeiro" && (
