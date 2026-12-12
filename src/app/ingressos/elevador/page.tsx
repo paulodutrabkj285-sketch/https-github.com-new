@@ -1,4 +1,5 @@
 "use client";
+import { SeletorIdiomaIngresso, useIdiomaIngresso } from "@/components/SeletorIdiomaIngresso";
 import { vendasElevadorSuspensas, AVISO_MANUTENCAO_ELEVADOR, AVISO_ACEITE_ELEVADOR, TEXTO_CIENCIA_ELEVADOR, dadosCienciaElevador, dataVisitaElevadorDisponivel, DATA_LIMITE_ELEVADOR, AVISO_DATA_ELEVADOR } from "@/lib/preco-elevador";
 import PromocaoElevador from "@/components/PromocaoElevador";
 
@@ -22,6 +23,7 @@ type TipoDocumentoEstrangeiro =
   | "outro";
 
 export default function ElevadorPage() {
+  const { lang, t } = useIdiomaIngresso();
   const router = useRouter();
 
   const [aceiteDataElevador, setAceiteDataElevador] = useState("");
@@ -264,7 +266,7 @@ export default function ElevadorPage() {
       !dataVisita
     ) {
       alert(
-        "Preencha todos os campos antes de continuar."
+        t("Preencha todos os campos antes de continuar.")
       );
 
       return;
@@ -275,7 +277,7 @@ export default function ElevadorPage() {
       dataMinimaVisita
     ) {
       alert(
-        "A data da visita não pode ser anterior a hoje.\n\nEscolha a data de hoje ou uma data futura."
+        t("A data da visita não pode ser anterior a hoje.\n\nEscolha a data de hoje ou uma data futura.")
       );
 
       setDataVisita("");
@@ -291,7 +293,7 @@ export default function ElevadorPage() {
     ) {
       if (!cpfLimpo) {
         alert(
-          "Informe o CPF do comprador."
+          t("Informe o CPF do comprador.")
         );
 
         return;
@@ -301,7 +303,7 @@ export default function ElevadorPage() {
         cpfLimpo.length !== 11
       ) {
         alert(
-          "CPF inválido. Digite os 11 números do CPF."
+          t("CPF inválido. Digite os 11 números do CPF.")
         );
 
         return;
@@ -317,7 +319,7 @@ export default function ElevadorPage() {
     ) {
       if (!paisFinal) {
         alert(
-          "Informe o país de origem."
+          t("Informe o país de origem.")
         );
 
         return;
@@ -325,7 +327,7 @@ export default function ElevadorPage() {
 
       if (!documentoFinal) {
         alert(
-          "Informe o número do documento de identificação."
+          t("Informe o número do documento de identificação.")
         );
 
         return;
@@ -335,7 +337,7 @@ export default function ElevadorPage() {
         documentoFinal.length < 3
       ) {
         alert(
-          "Documento inválido. Confira o número informado."
+          t("Documento inválido. Confira o número informado.")
         );
 
         return;
@@ -351,7 +353,7 @@ export default function ElevadorPage() {
       )
     ) {
       alert(
-        "E-mail inválido.\n\nConfira o endereço informado antes de continuar."
+        t("E-mail inválido.\n\nConfira o endereço informado antes de continuar.")
       );
 
       return;
@@ -535,7 +537,7 @@ export default function ElevadorPage() {
       );
 
       alert(
-        "Não foi possível salvar o pedido."
+        t("Não foi possível salvar o pedido.")
       );
     } finally {
       setSalvando(false);
@@ -543,22 +545,23 @@ export default function ElevadorPage() {
   }
 
   if (vendasElevadorSuspensas()) return (
-    <main className="min-h-screen bg-emerald-950 px-4 py-12 text-white">
+    <main lang={lang} className="min-h-screen bg-emerald-950 px-4 py-12 text-white">
       <section className="mx-auto max-w-2xl rounded-3xl border border-amber-300/40 bg-white p-6 text-slate-900 shadow-2xl sm:p-10">
         <img src="/logo-final.png" alt="Parque Mundo Novo" className="mb-6 h-20 w-20 object-contain" />
-        <p className="text-sm font-black uppercase tracking-widest text-amber-800">Vendas temporariamente suspensas</p>
-        <h1 className="mt-3 text-3xl font-black text-emerald-900">Elevador Panorâmico em manutenção</h1>
-        <p className="mt-4 leading-relaxed">{AVISO_MANUTENCAO_ELEVADOR}</p>
+        <p className="text-sm font-black uppercase tracking-widest text-amber-800">{t("Vendas temporariamente suspensas")}</p>
+        <div className="mb-3"><SeletorIdiomaIngresso /></div>
+              <h1 className="mt-3 text-3xl font-black text-emerald-900">{t("Elevador Panorâmico em manutenção")}</h1>
+        <p className="mt-4 leading-relaxed">{t(AVISO_MANUTENCAO_ELEVADOR)}</p>
         <div className="mt-6 flex flex-wrap gap-3">
-          <a href="/ingressos/parque" className="rounded-xl bg-emerald-800 px-5 py-3 font-bold text-white">Comprar ingresso do Parque</a>
-          <a href="/ingressos" className="rounded-xl border border-emerald-800 px-5 py-3 font-bold text-emerald-900">Voltar ao site</a>
+          <a href="/ingressos/parque" className="rounded-xl bg-emerald-800 px-5 py-3 font-bold text-white">{t("Comprar ingresso do Parque")}</a>
+          <a href="/ingressos" className="rounded-xl border border-emerald-800 px-5 py-3 font-bold text-emerald-900">{t("Voltar ao site")}</a>
         </div>
       </section>
     </main>
   );
 
   return (
-    <main
+    <main lang={lang}
       className="relative min-h-screen overflow-hidden bg-cover bg-center bg-no-repeat px-4 py-8 text-white"
       style={{
         backgroundImage:
@@ -577,7 +580,7 @@ export default function ElevadorPage() {
 
               <img
                 src="/logo-final.png"
-                alt="Logo Parque Mundo Novo"
+                alt={t("Logo Parque Mundo Novo")}
                 className="w-full max-w-[140px] rounded-xl"
               />
 
@@ -585,35 +588,18 @@ export default function ElevadorPage() {
 
             <div>
 
-              <h1 className="text-4xl font-bold drop-shadow-lg sm:text-5xl">
-                Elevador Panorâmico
-              </h1>
+              <div className="mb-3"><SeletorIdiomaIngresso /></div>
+              <h1 className="text-4xl font-bold drop-shadow-lg sm:text-5xl">{t("Elevador Panorâmico")}</h1>
 
-              <p className="mt-4 max-w-3xl text-lg leading-relaxed text-white/90 sm:text-xl">
-                Viva uma experiência incrível
-                com vista panorâmica do Parque
-                Mundo Novo.
-              </p>
+              <p className="mt-4 max-w-3xl text-lg leading-relaxed text-white/90 sm:text-xl">{t("Viva uma experiência incrível com vista panorâmica do Parque Mundo Novo.")}</p>
 
-              <p className="mt-3 text-sm text-white/80">
-                O QR Code do ingresso será
-                liberado após confirmação do
-                pagamento.
-              </p>
+              <p className="mt-3 text-sm text-white/80">{t("O QR Code do ingresso será liberado após confirmação do pagamento.")}</p>
 
               <div className="mt-5 grid gap-3 sm:grid-cols-2">
 
-                <div className="rounded-2xl border border-emerald-300/30 bg-white/10 p-4 text-sm font-semibold text-emerald-50">
-                  🔒 Compra segura via Pix ou
-                  cartão, com confirmação
-                  automática.
-                </div>
+                <div className="rounded-2xl border border-emerald-300/30 bg-white/10 p-4 text-sm font-semibold text-emerald-50">{t("🔒 Compra segura via Pix ou cartão, com confirmação automática.")}</div>
 
-                <div className="rounded-2xl border border-emerald-300/30 bg-white/10 p-4 text-sm font-semibold text-emerald-50">
-                  🌎 Visitantes de qualquer país
-                  podem comprar sem CPF
-                  brasileiro.
-                </div>
+                <div className="rounded-2xl border border-emerald-300/30 bg-white/10 p-4 text-sm font-semibold text-emerald-50">{t("🌎 Visitantes de qualquer país podem comprar sem CPF brasileiro.")}</div>
 
               </div>
 
@@ -624,9 +610,9 @@ export default function ElevadorPage() {
         </section>
 
 <div role="status" className="mt-5 rounded-2xl border-2 border-amber-400 bg-amber-50 p-4 text-amber-950 shadow-sm sm:p-5">
-            <p className="text-base font-black">⚠️ Aviso importante — Elevador Panorâmico</p>
-            <p className="mt-2 text-sm leading-relaxed">{AVISO_MANUTENCAO_ELEVADOR}</p>
-            <p className="mt-2 text-sm font-bold">O Parque Mundo Novo permanece aberto normalmente.</p>
+            <p className="text-base font-black">{t("⚠️ Aviso importante — Elevador Panorâmico")}</p>
+            <p className="mt-2 text-sm leading-relaxed">{t(AVISO_MANUTENCAO_ELEVADOR)}</p>
+            <p className="mt-2 text-sm font-bold">{t("O Parque Mundo Novo permanece aberto normalmente.")}</p>
           </div>
         <PromocaoElevador />
 
@@ -634,39 +620,22 @@ export default function ElevadorPage() {
 
           <div className="rounded-3xl border border-white/20 bg-white/95 p-6 text-gray-900 shadow-2xl backdrop-blur-md">
 
-            <h2 className="mb-6 text-3xl font-bold text-[#166534]">
-              Dados da compra
-            </h2>
+            <h2 className="mb-6 text-3xl font-bold text-[#166534]">{t("Dados da compra")}</h2>
 
             <div className="mb-6 rounded-2xl border border-orange-300 bg-orange-50 p-4 text-sm leading-relaxed text-orange-950">
 
-              <p className="mb-2 font-black">
-                ⚠️ Atenção
-              </p>
+              <p className="mb-2 font-black">{t("⚠️ Atenção")}</p>
 
               <ul className="list-disc space-y-2 pl-5">
 
-                <li>
-                  Este ingresso é válido
-                  exclusivamente para o{" "}
-                  <strong>
-                    Elevador Panorâmico
-                  </strong>
+                <li>{t("Este ingresso é válido exclusivamente para o")}{" "}
+                  <strong>{t("Elevador Panorâmico")}</strong>
                   .
                 </li>
 
-                <li>
-                  O Elevador Panorâmico não
-                  substitui o ingresso de entrada
-                  do Parque Mundo Novo.
-                </li>
+                <li>{t("O Elevador Panorâmico não substitui o ingresso de entrada do Parque Mundo Novo.")}</li>
 
-                <li>
-                  Para utilizar o elevador é
-                  necessário possuir também um
-                  ingresso válido de acesso ao
-                  parque.
-                </li>
+                <li>{t("Para utilizar o elevador é necessário possuir também um ingresso válido de acesso ao parque.")}</li>
 
               </ul>
 
@@ -674,7 +643,7 @@ export default function ElevadorPage() {
 
             <div className="grid grid-cols-1 gap-5 sm:grid-cols-2">
 
-              <Campo label="Nome completo">
+              <Campo label={t("Nome completo")}>
 
                 <input
                   type="text"
@@ -684,14 +653,14 @@ export default function ElevadorPage() {
                       e.target.value
                     )
                   }
-                  placeholder="Digite seu nome"
+                  placeholder={t("Digite seu nome")}
                   autoComplete="name"
                   className={inputClass}
                 />
 
               </Campo>
 
-              <Campo label="Nacionalidade / documento">
+              <Campo label={t("Nacionalidade / documento")}>
 
                 <select
                   value={
@@ -723,14 +692,9 @@ export default function ElevadorPage() {
                   }
                 >
 
-                  <option value="cpf">
-                    Brasileiro — CPF
-                  </option>
+                  <option value="cpf">{t("Brasileiro — CPF")}</option>
 
-                  <option value="estrangeiro">
-                    Estrangeiro — Documento de
-                    identificação
-                  </option>
+                  <option value="estrangeiro">{t("Estrangeiro — Documento de identificação")}</option>
 
                 </select>
 
@@ -759,7 +723,7 @@ export default function ElevadorPage() {
                     }
                     inputMode="numeric"
                     autoComplete="off"
-                    placeholder="Digite os 11 números do CPF"
+                    placeholder={t("Digite os 11 números do CPF")}
                     className={
                       inputClass
                     }
@@ -771,7 +735,7 @@ export default function ElevadorPage() {
 
                 <>
 
-                  <Campo label="País de origem">
+                  <Campo label={t("País de origem")}>
 
                     <input
                       type="text"
@@ -786,21 +750,18 @@ export default function ElevadorPage() {
                           )
                         )
                       }
-                      placeholder="Ex.: Argentina, Uruguai, Estados Unidos"
+                      placeholder={t("Ex.: Argentina, Uruguai, Estados Unidos")}
                       autoComplete="country-name"
                       className={
                         inputClass
                       }
                     />
 
-                    <p className="mt-2 text-xs text-gray-500">
-                      Informe o país do documento
-                      utilizado na compra.
-                    </p>
+                    <p className="mt-2 text-xs text-gray-500">{t("Informe o país do documento utilizado na compra.")}</p>
 
                   </Campo>
 
-                  <Campo label="Tipo de documento">
+                  <Campo label={t("Tipo de documento")}>
 
                     <select
                       value={
@@ -817,24 +778,17 @@ export default function ElevadorPage() {
                       }
                     >
 
-                      <option value="identidade_nacional">
-                        Documento nacional de
-                        identidade
-                      </option>
+                      <option value="identidade_nacional">{t("Documento nacional de identidade")}</option>
 
-                      <option value="passaporte">
-                        Passaporte
-                      </option>
+                      <option value="passaporte">{t("Passaporte")}</option>
 
-                      <option value="outro">
-                        Outro documento oficial
-                      </option>
+                      <option value="outro">{t("Outro documento oficial")}</option>
 
                     </select>
 
                   </Campo>
 
-                  <Campo label="Número do documento">
+                  <Campo label={t("Número do documento")}>
 
                     <input
                       type="text"
@@ -852,18 +806,13 @@ export default function ElevadorPage() {
                       autoCorrect="off"
                       spellCheck={false}
                       autoComplete="off"
-                      placeholder="Digite o número do documento"
+                      placeholder={t("Digite o número do documento")}
                       className={
                         inputClass
                       }
                     />
 
-                    <p className="mt-2 text-xs text-gray-500">
-                      Informe exatamente como
-                      aparece no documento.
-                      Letras, números e hífens são
-                      aceitos.
-                    </p>
+                    <p className="mt-2 text-xs text-gray-500">{t("Informe exatamente como aparece no documento. Letras, números e hífens são aceitos.")}</p>
 
                   </Campo>
 
@@ -871,7 +820,7 @@ export default function ElevadorPage() {
 
               )}
 
-              <Campo label="Telefone / WhatsApp">
+              <Campo label={t("Telefone / WhatsApp")}>
 
                 <input
                   type="tel"
@@ -884,8 +833,8 @@ export default function ElevadorPage() {
                   placeholder={
                     tipoDocumento ===
                       "estrangeiro"
-                      ? "Ex.: +54 9 11 1234-5678"
-                      : "Digite seu telefone"
+                      ? t("Ex.: +54 9 11 1234-5678")
+                      : t("Digite seu telefone")
                   }
                   autoComplete="tel"
                   className={inputClass}
@@ -894,17 +843,13 @@ export default function ElevadorPage() {
                 {tipoDocumento ===
                   "estrangeiro" && (
 
-                    <p className="mt-2 text-xs text-gray-500">
-                      Pode informar telefone
-                      internacional com código do
-                      país.
-                    </p>
+                    <p className="mt-2 text-xs text-gray-500">{t("Pode informar telefone internacional com código do país.")}</p>
 
                   )}
 
               </Campo>
 
-              <Campo label="E-mail">
+              <Campo label={t("E-mail")}>
 
                 <input
                   type="email"
@@ -926,19 +871,15 @@ export default function ElevadorPage() {
                   spellCheck={false}
                   inputMode="email"
                   autoComplete="email"
-                  placeholder="Digite seu e-mail"
+                  placeholder={t("Digite seu e-mail")}
                   className={inputClass}
                 />
 
-                <p className="mt-2 text-xs text-gray-500">
-                  Confira o e-mail. O ingresso
-                  também será enviado para este
-                  endereço.
-                </p>
+                <p className="mt-2 text-xs text-gray-500">{t("Confira o e-mail. O ingresso também será enviado para este endereço.")}</p>
 
               </Campo>
 
-              <Campo label="Data da visita">
+              <Campo label={t("Data da visita")}>
 
                 <input
                   type="date"
@@ -949,13 +890,11 @@ export default function ElevadorPage() {
                   className={inputClass}
                 />
 
-                <p className="mt-2 text-xs text-gray-500">
-                  Escolha a data desejada. Durante a manutenção, o ingresso poderá ser utilizado em outra data, dentro dos 12 meses de validade.
-                </p>
+                <p className="mt-2 text-xs text-gray-500">{t("Escolha a data desejada. Durante a manutenção, o ingresso poderá ser utilizado em outra data, dentro dos 12 meses de validade.")}</p>
 
               </Campo>
 
-              <Campo label="Quantidade de ingressos">
+              <Campo label={t("Quantidade de ingressos")}>
 
                 <div className="flex items-center justify-between rounded-2xl border border-gray-300 bg-white px-3 py-3 shadow-sm">
 
@@ -1007,23 +946,11 @@ export default function ElevadorPage() {
 
                 <div className="mt-6 rounded-2xl border border-cyan-300 bg-cyan-50 p-4 text-sm leading-relaxed text-cyan-950">
 
-                  <p className="font-black">
-                    🌎 Visitante estrangeiro
-                  </p>
+                  <p className="font-black">{t("🌎 Visitante estrangeiro")}</p>
 
-                  <p className="mt-2">
-                    Não é necessário possuir CPF
-                    brasileiro. Informe o documento
-                    oficial que você utilizará para
-                    se identificar durante a visita.
-                  </p>
+                  <p className="mt-2">{t("Não é necessário possuir CPF brasileiro. Informe o documento oficial que você utilizará para se identificar durante a visita.")}</p>
 
-                  <p className="mt-2">
-                    São aceitos no cadastro
-                    documentos nacionais de
-                    identidade, passaporte ou outro
-                    documento oficial.
-                  </p>
+                  <p className="mt-2">{t("São aceitos no cadastro documentos nacionais de identidade, passaporte ou outro documento oficial.")}</p>
 
                 </div>
 
@@ -1033,48 +960,34 @@ export default function ElevadorPage() {
 
           <aside className="rounded-3xl border border-white/20 bg-white/95 p-6 text-gray-900 shadow-2xl backdrop-blur-md lg:sticky lg:top-5">
 
-            <h2 className="mb-6 text-3xl font-bold text-[#166534]">
-              Resumo
-            </h2>
+            <h2 className="mb-6 text-3xl font-bold text-[#166534]">{t("Resumo")}</h2>
 
             <div className="space-y-3 text-base">
 
               <p>
-                <strong>
-                  Produto:
-                </strong>{" "}
-                Elevador Panorâmico
-              </p>
+                <strong>{t("Produto:")}</strong>{" "}{t("Elevador Panorâmico")}</p>
 
               <p>
-                <strong>
-                  Valor unitário:
-                </strong>{" "}
+                <strong>{t("Valor unitário:")}</strong>{" "}
                 {valorUnitarioFormatado}
               </p>
 
               <p>
-                <strong>
-                  Quantidade:
-                </strong>{" "}
+                <strong>{t("Quantidade:")}</strong>{" "}
                 {quantidade}
               </p>
 
               <p>
-                <strong>
-                  Data da visita:
-                </strong>{" "}
+                <strong>{t("Data da visita:")}</strong>{" "}
                 {dataVisita ||
                   "Não informada"}
               </p>
 
               <p>
-                <strong>
-                  Identificação:
-                </strong>{" "}
+                <strong>{t("Identificação:")}</strong>{" "}
                 {tipoDocumento ===
                   "cpf"
-                  ? "CPF brasileiro"
+                  ? t("CPF brasileiro")
                   : nomeTipoDocumentoEstrangeiro()}
               </p>
 
@@ -1083,9 +996,7 @@ export default function ElevadorPage() {
                 paisDocumento && (
 
                   <p>
-                    <strong>
-                      País:
-                    </strong>{" "}
+                    <strong>{t("País:")}</strong>{" "}
                     {paisDocumento}
                   </p>
 
@@ -1094,8 +1005,7 @@ export default function ElevadorPage() {
             </div>
 
             {desconto > 0 && (
-              <p className="mt-4 font-bold text-emerald-700">
-                Desconto Combo: −{desconto.toLocaleString("pt-BR", { style: "currency", currency: "BRL" })}
+              <p className="mt-4 font-bold text-emerald-700">{t("Desconto Combo: −")}{desconto.toLocaleString("pt-BR", { style: "currency", currency: "BRL" })}
               </p>
             )}
             <hr className="my-6 border-gray-300" />
@@ -1118,24 +1028,14 @@ export default function ElevadorPage() {
             >
 
               {salvando
-                ? "Salvando pedido..."
-                : "Continuar para pagamento"}
+                ? t("Salvando pedido...")
+                : t("Continuar para pagamento")}
 
             </button>
 
-            <p className="mt-4 text-sm leading-relaxed text-gray-500">
-              O ingresso será liberado somente
-              após confirmação automática do
-              pagamento.
-            </p>
+            <p className="mt-4 text-sm leading-relaxed text-gray-500">{t("O ingresso será liberado somente após confirmação automática do pagamento.")}</p>
 
-            <p className="mt-3 text-xs leading-relaxed text-gray-500">
-              Ao prosseguir com a compra, você
-              declara estar ciente das regras de
-              utilização, da política de
-              cancelamento e das informações
-              específicas do ingresso selecionado.
-            </p>
+            <p className="mt-3 text-xs leading-relaxed text-gray-500">{t("Ao prosseguir com a compra, você declara estar ciente das regras de utilização, da política de cancelamento e das informações específicas do ingresso selecionado.")}</p>
 
           </aside>
 

@@ -1,4 +1,5 @@
 "use client";
+import { SeletorIdiomaIngresso, useIdiomaIngresso } from "@/components/SeletorIdiomaIngresso";
 import { vendasElevadorSuspensas, AVISO_MANUTENCAO_ELEVADOR, AVISO_ACEITE_ELEVADOR, TEXTO_CIENCIA_ELEVADOR, dadosCienciaElevador, dataVisitaElevadorDisponivel, DATA_LIMITE_ELEVADOR, AVISO_DATA_ELEVADOR } from "@/lib/preco-elevador";
 
 import { useEffect, useMemo, useState } from "react";
@@ -28,6 +29,7 @@ const VERSAO_ACEITE_NATURAL_EXTREMO =
   "2026-09-28";
 
 export default function ParquePage() {
+  const { lang, t } = useIdiomaIngresso();
 
   const router = useRouter();
 
@@ -779,7 +781,7 @@ export default function ParquePage() {
 
       alert(
 
-        "Preencha todos os campos antes de continuar."
+        t("Preencha todos os campos antes de continuar.")
 
       );
 
@@ -797,7 +799,7 @@ export default function ParquePage() {
 
       alert(
 
-        "A data da visita não pode ser anterior a hoje.\n\nEscolha a data de hoje ou uma data futura."
+        t("A data da visita não pode ser anterior a hoje.\n\nEscolha a data de hoje ou uma data futura.")
 
       );
 
@@ -827,7 +829,7 @@ export default function ParquePage() {
 
         alert(
 
-          "Informe o CPF do comprador."
+          t("Informe o CPF do comprador.")
 
         );
 
@@ -845,7 +847,7 @@ export default function ParquePage() {
 
         alert(
 
-          "CPF inválido. Digite os 11 números do CPF."
+          t("CPF inválido. Digite os 11 números do CPF.")
 
         );
 
@@ -863,7 +865,7 @@ export default function ParquePage() {
 
         alert(
 
-          "Informe o país do documento."
+          t("Informe o país do documento.")
 
         );
 
@@ -879,7 +881,7 @@ export default function ParquePage() {
 
         alert(
 
-          "Informe o número do documento estrangeiro."
+          t("Informe o número do documento estrangeiro.")
 
         );
 
@@ -897,7 +899,7 @@ export default function ParquePage() {
 
         alert(
 
-          "Documento estrangeiro inválido. Confira o número informado."
+          t("Documento estrangeiro inválido. Confira o número informado.")
 
         );
 
@@ -919,7 +921,7 @@ export default function ParquePage() {
 
       alert(
 
-        "E-mail inválido.\n\nConfira o endereço informado antes de continuar."
+        t("E-mail inválido.\n\nConfira o endereço informado antes de continuar.")
 
       );
 
@@ -987,7 +989,7 @@ export default function ParquePage() {
 
       alert(
 
-        "Antes de continuar, marque a confirmação de que leu e está ciente do aviso sobre Tirolesa, Salto do Pêndulo e Skybike."
+        t("Antes de continuar, marque a confirmação de que leu e está ciente do aviso sobre Tirolesa, Salto do Pêndulo e Skybike.")
 
       );
 
@@ -1364,7 +1366,7 @@ export default function ParquePage() {
 
       alert(
 
-        "Não foi possível salvar o pedido."
+        t("Não foi possível salvar o pedido.")
 
       );
 
@@ -1382,7 +1384,7 @@ export default function ParquePage() {
 
   return (
 
-    <main
+    <main lang={lang}
 
       className="relative min-h-screen overflow-hidden bg-cover bg-center bg-no-repeat px-4 py-8 text-white"
 
@@ -1410,7 +1412,7 @@ export default function ParquePage() {
 
                 src="/logo-final.png"
 
-                alt="Logo Parque Mundo Novo"
+                alt={t("Logo Parque Mundo Novo")}
 
                 className="w-full max-w-[140px] rounded-xl"
 
@@ -1420,71 +1422,18 @@ export default function ParquePage() {
 
             <div>
 
-              <h1 className="text-4xl font-bold drop-shadow-lg sm:text-5xl">
+              <div className="mb-3"><SeletorIdiomaIngresso /></div>
+              <h1 className="text-4xl font-bold drop-shadow-lg sm:text-5xl">{t("Ingresso Parque")}</h1>
 
-                Ingresso Parque
+              <p className="mt-4 max-w-3xl text-lg leading-relaxed text-white/90 sm:text-xl">{t("Preencha os dados abaixo para comprar seu ingresso online com praticidade e segurança.")}</p>
 
-              </h1>
-
-              <p className="mt-4 max-w-3xl text-lg leading-relaxed text-white/90 sm:text-xl">
-
-                Preencha os dados
-
-                abaixo para comprar
-
-                seu ingresso online
-
-                com praticidade e
-
-                segurança.
-
-              </p>
-
-              <p className="mt-3 text-sm text-white/80">
-
-                O QR Code do ingresso
-
-                será liberado após
-
-                confirmação do
-
-                pagamento.
-
-              </p>
+              <p className="mt-3 text-sm text-white/80">{t("O QR Code do ingresso será liberado após confirmação do pagamento.")}</p>
 
               <div className="mt-5 grid gap-3 sm:grid-cols-2">
 
-                <div className="rounded-2xl border border-emerald-300/30 bg-white/10 p-4 text-sm font-semibold text-emerald-50">
+                <div className="rounded-2xl border border-emerald-300/30 bg-white/10 p-4 text-sm font-semibold text-emerald-50">{t("🔒 Compra segura via Pix ou cartão, com confirmação automática.")}</div>
 
-                  🔒 Compra segura via
-
-                  Pix ou cartão, com
-
-                  confirmação
-
-                  automática.
-
-                </div>
-
-                <div className="rounded-2xl border border-emerald-300/30 bg-white/10 p-4 text-sm font-semibold text-emerald-50">
-
-                  🌎 Visitantes
-
-                  estrangeiros podem
-
-                  comprar sem CPF
-
-                  usando documento
-
-                  nacional de
-
-                  identidade,
-
-                  passaporte ou outro
-
-                  documento oficial.
-
-                </div>
+                <div className="rounded-2xl border border-emerald-300/30 bg-white/10 p-4 text-sm font-semibold text-emerald-50">{t("🌎 Visitantes estrangeiros podem comprar sem CPF usando documento nacional de identidade, passaporte ou outro documento oficial.")}</div>
 
               </div>
 
@@ -1495,14 +1444,14 @@ export default function ParquePage() {
         </section>
 
 <div role="status" className="mt-5 rounded-2xl border-2 border-amber-400 bg-amber-50 p-4 text-amber-950 shadow-sm sm:p-5">
-            <p className="text-base font-black">⚠️ Aviso importante — Elevador Panorâmico</p>
-            <p className="mt-2 text-sm leading-relaxed">{AVISO_MANUTENCAO_ELEVADOR}</p>
-            <p className="mt-2 text-sm font-bold">O Parque Mundo Novo permanece aberto normalmente.</p>
+            <p className="text-base font-black">{t("⚠️ Aviso importante — Elevador Panorâmico")}</p>
+            <p className="mt-2 text-sm leading-relaxed">{t(AVISO_MANUTENCAO_ELEVADOR)}</p>
+            <p className="mt-2 text-sm font-bold">{t("O Parque Mundo Novo permanece aberto normalmente.")}</p>
           </div>
         {erroCombo && (
           <div role="alert" className="mt-6 rounded-2xl bg-amber-50 p-5 font-semibold text-amber-950">
             <p>{erroCombo}</p>
-            <a href="/ingressos" className="mt-2 inline-block underline">Voltar à página de ingressos</a>
+            <a href="/ingressos" className="mt-2 inline-block underline">{t("Voltar à página de ingressos")}</a>
           </div>
         )}
 
@@ -1510,101 +1459,27 @@ export default function ParquePage() {
 
           <div className="rounded-3xl border border-white/20 bg-white/95 p-6 text-gray-900 shadow-2xl backdrop-blur-md">
 
-            <h2 className="mb-6 text-3xl font-bold text-[#166534]">
-
-              Dados do comprador
-
-            </h2>
+            <h2 className="mb-6 text-3xl font-bold text-[#166534]">{t("Dados do comprador")}</h2>
 
             <div className="mb-6 rounded-2xl border border-blue-300 bg-blue-50 p-4 text-sm leading-relaxed text-blue-950">
 
-              <p className="mb-2 font-black">
-
-                📌 Informações
-
-                importantes
-
-              </p>
+              <p className="mb-2 font-black">{t("📌 Informações importantes")}</p>
 
               <ul className="list-disc space-y-2 pl-5">
 
-                <li>
-
-                  Este ingresso é
-
-                  válido para acesso ao
-
-                  Parque Mundo Novo.
-
-                </li>
+                <li>{t("Este ingresso é válido para acesso ao Parque Mundo Novo.")}</li>
 
                 <li>
 
                   O{" "}
 
-                  <strong>
+                  <strong>{t("Elevador Panorâmico")}</strong>{" "}{t("é uma atração opcional, com ingresso próprio, e pode ser adicionado a esta mesma compra.")}</li>
 
-                    Elevador Panorâmico
+                <li>{t("O ingresso é pessoal e poderá ser solicitado juntamente com um documento oficial com foto.")}</li>
 
-                  </strong>{" "}
+                <li>{t("Visitantes estrangeiros não precisam informar CPF. Informe o país, o tipo de documento e o número de um documento oficial.")}</li>
 
-                  é uma atração
-
-                  opcional, com ingresso
-
-                  próprio, e pode ser
-
-                  adicionado a esta mesma
-
-                  compra.
-
-                </li>
-
-                <li>
-
-                  O ingresso é pessoal
-
-                  e poderá ser
-
-                  solicitado
-
-                  juntamente com um
-
-                  documento oficial com
-
-                  foto.
-
-                </li>
-
-                <li>
-
-                  Visitantes
-
-                  estrangeiros não
-
-                  precisam informar
-
-                  CPF. Informe o país,
-
-                  o tipo de documento e
-
-                  o número de um
-
-                  documento oficial.
-
-                </li>
-
-                <li>
-
-                  Após a validação na
-
-                  portaria, este
-
-                  ingresso não poderá
-
-                  ser reutilizado.
-
-                </li>
+                <li>{t("Após a validação na portaria, este ingresso não poderá ser reutilizado.")}</li>
 
               </ul>
 
@@ -1612,51 +1487,17 @@ export default function ParquePage() {
 
             <div className="mb-6 rounded-2xl border-4 border-red-500 bg-red-50 p-5 text-sm leading-relaxed text-red-950 shadow-lg shadow-red-500/20 motion-safe:animate-pulse">
 
-              <p className="text-base font-black">
+              <p className="text-base font-black">{t("⚠️ Vai fazer Tirolesa, Salto do Pêndulo ou Skybike?")}</p>
 
-                ⚠️ Vai fazer Tirolesa,
+              <p className="mt-2 font-semibold">{t("Algumas experiências operadas pela Natural Extremo podem incluir o acesso ao Parque Mundo Novo.")}</p>
 
-                Salto do Pêndulo ou
-
-                Skybike?
-
-              </p>
-
-              <p className="mt-2 font-semibold">
-
-                Algumas experiências
-
-                operadas pela Natural
-
-                Extremo podem incluir o
-
-                acesso ao Parque Mundo
-
-                Novo.
-
-              </p>
-
-              <p className="mt-2 font-bold">
-
-                Antes de comprar o
-
-                ingresso do parque
-
-                separadamente, confirme
-
-                com a Natural Extremo as
-
-                condições da atividade
-
-                escolhida.
-
-              </p>
+              <p className="mt-2 font-bold">{t("Antes de comprar o ingresso do parque separadamente, confirme com a Natural Extremo as condições da atividade escolhida.")}</p>
 
             </div>
 
             <div className="grid grid-cols-1 gap-5 sm:grid-cols-2">
 
-              <Campo label="Nome completo">
+              <Campo label={t("Nome completo")}>
 
                 <input
 
@@ -1674,7 +1515,7 @@ export default function ParquePage() {
 
                   }
 
-                  placeholder="Digite seu nome"
+                  placeholder={t("Digite seu nome")}
 
                   autoComplete="name"
 
@@ -1684,7 +1525,7 @@ export default function ParquePage() {
 
               </Campo>
 
-              <Campo label="Nacionalidade / documento">
+              <Campo label={t("Nacionalidade / documento")}>
 
                 <select
 
@@ -1734,21 +1575,9 @@ export default function ParquePage() {
 
                 >
 
-                  <option value="cpf">
+                  <option value="cpf">{t("Brasileiro — CPF")}</option>
 
-                    Brasileiro — CPF
-
-                  </option>
-
-                  <option value="estrangeiro">
-
-                    Estrangeiro —
-
-                    Documento de
-
-                    identificação
-
-                  </option>
+                  <option value="estrangeiro">{t("Estrangeiro — Documento de identificação")}</option>
 
                 </select>
 
@@ -1796,7 +1625,7 @@ export default function ParquePage() {
 
                     autoComplete="off"
 
-                    placeholder="Digite os 11 números do CPF"
+                    placeholder={t("Digite os 11 números do CPF")}
 
                     className={inputClass}
 
@@ -1808,7 +1637,7 @@ export default function ParquePage() {
 
                 <>
 
-                  <Campo label="País do documento">
+                  <Campo label={t("País do documento")}>
 
                     <input
 
@@ -1834,7 +1663,7 @@ export default function ParquePage() {
 
                       autoComplete="country-name"
 
-                      placeholder="Ex.: Argentina, Uruguai, Chile, Estados Unidos"
+                      placeholder={t("Ex.: Argentina, Uruguai, Chile, Estados Unidos")}
 
                       className={inputClass}
 
@@ -1842,7 +1671,7 @@ export default function ParquePage() {
 
                   </Campo>
 
-                  <Campo label="Tipo de documento">
+                  <Campo label={t("Tipo de documento")}>
 
                     <select
 
@@ -1872,35 +1701,17 @@ export default function ParquePage() {
 
                     >
 
-                      <option value="identidade_nacional">
+                      <option value="identidade_nacional">{t("Documento nacional de identidade")}</option>
 
-                        Documento
+                      <option value="passaporte">{t("Passaporte")}</option>
 
-                        nacional de
-
-                        identidade
-
-                      </option>
-
-                      <option value="passaporte">
-
-                        Passaporte
-
-                      </option>
-
-                      <option value="outro">
-
-                        Outro documento
-
-                        oficial
-
-                      </option>
+                      <option value="outro">{t("Outro documento oficial")}</option>
 
                     </select>
 
                   </Campo>
 
-                  <Campo label="Número do documento">
+                  <Campo label={t("Número do documento")}>
 
                     <input
 
@@ -1946,23 +1757,13 @@ export default function ParquePage() {
 
                       autoComplete="off"
 
-                      placeholder="Ex.: AB1234567"
+                      placeholder={t("Ex.: AB1234567")}
 
                       className={inputClass}
 
                     />
 
-                    <p className="mt-2 text-xs text-gray-500">
-
-                      Informe o número
-
-                      exatamente como
-
-                      aparece no
-
-                      documento oficial.
-
-                    </p>
+                    <p className="mt-2 text-xs text-gray-500">{t("Informe o número exatamente como aparece no documento oficial.")}</p>
 
                   </Campo>
 
@@ -1970,7 +1771,7 @@ export default function ParquePage() {
 
               )}
 
-              <Campo label="Telefone / WhatsApp">
+              <Campo label={t("Telefone / WhatsApp")}>
 
                 <input
 
@@ -1994,9 +1795,9 @@ export default function ParquePage() {
 
                       "estrangeiro"
 
-                      ? "Ex.: +54 9 11 1234-5678"
+                      ? t("Ex.: +54 9 11 1234-5678")
 
-                      : "Digite seu telefone"
+                      : t("Digite seu telefone")
 
                   }
 
@@ -2008,7 +1809,7 @@ export default function ParquePage() {
 
               </Campo>
 
-              <Campo label="E-mail">
+              <Campo label={t("E-mail")}>
 
                 <input
 
@@ -2054,27 +1855,17 @@ export default function ParquePage() {
 
                   autoComplete="email"
 
-                  placeholder="Digite seu e-mail"
+                  placeholder={t("Digite seu e-mail")}
 
                   className={inputClass}
 
                 />
 
-                <p className="mt-2 text-xs text-gray-500">
-
-                  Confira o e-mail. O
-
-                  ingresso também será
-
-                  enviado para este
-
-                  endereço.
-
-                </p>
+                <p className="mt-2 text-xs text-gray-500">{t("Confira o e-mail. O ingresso também será enviado para este endereço.")}</p>
 
               </Campo>
 
-              <Campo label="Data da visita">
+              <Campo label={t("Data da visita")}>
 
                 <input
 
@@ -2103,19 +1894,11 @@ export default function ParquePage() {
 
                 />
 
-                <p className="mt-2 text-xs text-gray-500">
-
-                  Selecione a data de
-
-                  hoje ou uma data
-
-                  futura.
-
-                </p>
+                <p className="mt-2 text-xs text-gray-500">{t("Selecione a data de hoje ou uma data futura.")}</p>
 
               </Campo>
 
-              <Campo label="Quantidade de ingressos">
+              <Campo label={t("Quantidade de ingressos")}>
 
                 <div className="flex items-center justify-between rounded-2xl border border-gray-300 bg-white px-3 py-3 shadow-sm">
 
@@ -2173,8 +1956,8 @@ export default function ParquePage() {
 
             {vendasElevadorSuspensas() ? (
               <div className="mt-6 rounded-2xl border border-amber-300 bg-amber-50 p-4 text-sm text-amber-950">
-                <p className="font-bold">Elevador Panorâmico em manutenção</p>
-                <p className="mt-2">O Elevador não pode ser adicionado à compra. A venda de ingressos do Parque continua normalmente.</p>
+                <p className="font-bold">{t("Elevador Panorâmico em manutenção")}</p>
+                <p className="mt-2">{t("O Elevador não pode ser adicionado à compra. A venda de ingressos do Parque continua normalmente.")}</p>
               </div>
             ) : (
             <div className="mt-6 rounded-3xl border-2 border-sky-200 bg-gradient-to-br from-sky-50 to-white p-5 shadow-sm">
@@ -2183,34 +1966,18 @@ export default function ParquePage() {
 
                 <div>
 
-                  <span className="inline-flex rounded-full bg-sky-100 px-3 py-1 text-xs font-black uppercase tracking-wide text-sky-800">
+                  <span className="inline-flex rounded-full bg-sky-100 px-3 py-1 text-xs font-black uppercase tracking-wide text-sky-800">{t("Complete sua experiência")}</span>
 
-                    Complete sua experiência
+                  <h3 className="mt-3 text-2xl font-black text-sky-950">{t("🛗 Elevador Panorâmico")}</h3>
+                  {temElevadorNaCompra && <p className="mt-3 rounded-xl bg-amber-50 p-3 text-sm text-amber-950">{t("O acesso ao Elevador terá validade de 12 meses; o Parque mantém seis meses. Confira o aviso antes de pagar.")}</p>}
 
-                  </span>
-
-                  <h3 className="mt-3 text-2xl font-black text-sky-950">
-
-                    🛗 Elevador Panorâmico
-
-                  </h3>
-                  {temElevadorNaCompra && <p className="mt-3 rounded-xl bg-amber-50 p-3 text-sm text-amber-950">O acesso ao Elevador terá validade de 12 meses; o Parque mantém seis meses. Confira o aviso antes de pagar.</p>}
-
-                  <p className="mt-2 max-w-2xl text-sm leading-relaxed text-gray-600">
-
-                    Adicione agora o ingresso do Elevador Panorâmico e pague tudo junto em uma única transação. {comboPromocional && "No combo especial, selecione a mesma quantidade de ingressos do Parque e do Elevador: R$ 120 por combo."} O ingresso do elevador terá QR Code próprio e será validado somente no elevador.
-
-                  </p>
+                  <p className="mt-2 max-w-2xl text-sm leading-relaxed text-gray-600">{t("Adicione agora o ingresso do Elevador Panorâmico e pague tudo junto em uma única transação.") + " "}{comboPromocional && t("No combo especial, selecione a mesma quantidade de ingressos do Parque e do Elevador: R$ 120 por combo.")}{" " + t("O ingresso do elevador terá QR Code próprio e será validado somente no elevador.")}</p>
 
                 </div>
 
                 <div className="shrink-0 rounded-2xl bg-sky-900 px-4 py-3 text-center text-white">
 
-                  <p className="text-xs font-semibold uppercase tracking-wide text-sky-100">
-
-                    Por pessoa
-
-                  </p>
+                  <p className="text-xs font-semibold uppercase tracking-wide text-sky-100">{t("Por pessoa")}</p>
 
                   <p className="text-2xl font-black">
 
@@ -2221,8 +1988,8 @@ export default function ParquePage() {
                   <p className="mt-1 text-[11px] font-semibold text-sky-100">
 
                     {(comboPromocional && quantidadeElevador === quantidade) || quantidadeElevador >= 2
-                      ? "Promoção aplicada"
-                      : "A partir de 2: R$ 60 cada"}
+                      ? t("Promoção aplicada")
+                      : t("A partir de 2: R$ 60 cada")}
 
                   </p>
 
@@ -2231,21 +1998,17 @@ export default function ParquePage() {
               </div>
 
               {dataVisita && !dataVisitaElevadorDisponivel(dataVisita) && (
-                <p className="mt-4 rounded-lg bg-amber-50 p-3 text-sm text-amber-950">{AVISO_DATA_ELEVADOR}</p>
+                <p className="mt-4 rounded-lg bg-amber-50 p-3 text-sm text-amber-950">{t(AVISO_DATA_ELEVADOR)}</p>
               )}
               <div className="mt-5 flex flex-col gap-3 rounded-2xl border border-sky-200 bg-white p-4 sm:flex-row sm:items-center sm:justify-between">
 
                 <div>
 
-                  <p className="font-bold text-gray-900">
-
-                    Quantidade de ingressos do elevador
-
-                  </p>
+                  <p className="font-bold text-gray-900">{t("Quantidade de ingressos do elevador")}</p>
 
                   <p className="mt-1 text-xs text-gray-500">
 
-                    {comboPromocional ? "A quantidade acompanha os ingressos do Parque. Cada combo custa R$ 120." : "Deixe em 0 se não quiser adicionar o elevador nesta compra."}
+                    {comboPromocional ? t("A quantidade acompanha os ingressos do Parque. Cada combo custa R$ 120.") : t("Deixe em 0 se não quiser adicionar o elevador nesta compra.")}
 
                   </p>
 
@@ -2302,7 +2065,7 @@ export default function ParquePage() {
 
                 <div className="mt-4 rounded-2xl border border-emerald-200 bg-emerald-50 p-4 text-sm font-semibold text-emerald-950">
 
-                  ✅ {quantidadeElevador} ingresso(s) do Elevador Panorâmico adicionado(s) ao carrinho — {(comboPromocional && quantidadeElevador === quantidade) || quantidadeElevador >= 2 ? "promoção de R$ 60 por pessoa aplicada — " : ""}subtotal {valorElevadorFormatado}.
+                  ✅ {quantidadeElevador}{" " + t("ingresso(s) do Elevador Panorâmico adicionado(s) ao carrinho —") + " "}{(comboPromocional && quantidadeElevador === quantidade) || quantidadeElevador >= 2 ? t("promoção de R$ 60 por pessoa aplicada —") : ""}subtotal {valorElevadorFormatado}.
 
                 </div>
 
@@ -2317,27 +2080,7 @@ export default function ParquePage() {
 
                 <div className="mt-5 rounded-2xl border border-amber-300 bg-amber-50 p-4 text-sm leading-relaxed text-amber-950">
 
-                  <strong>
-
-                    Visitante estrangeiro:
-
-                  </strong>{" "}
-
-                  você poderá seguir
-
-                  normalmente para o
-
-                  pagamento. O
-
-                  documento informado
-
-                  ficará vinculado ao
-
-                  pedido no lugar do
-
-                  CPF.
-
-                </div>
+                  <strong>{t("Visitante estrangeiro:")}</strong>{" "}{t("você poderá seguir normalmente para o pagamento. O documento informado ficará vinculado ao pedido no lugar do CPF.")}</div>
 
               )}
 
@@ -2345,11 +2088,7 @@ export default function ParquePage() {
 
           <aside className="rounded-3xl border border-white/20 bg-white/95 p-6 text-gray-900 shadow-2xl backdrop-blur-md lg:sticky lg:top-5">
 
-            <h2 className="mb-6 text-3xl font-bold text-[#166534]">
-
-              Resumo
-
-            </h2>
+            <h2 className="mb-6 text-3xl font-bold text-[#166534]">{t("Resumo")}</h2>
 
             <div className="space-y-4 text-base">
 
@@ -2359,11 +2098,7 @@ export default function ParquePage() {
 
                   <div>
 
-                    <p className="font-black text-emerald-950">
-
-                      🎟️ Ingresso Parque
-
-                    </p>
+                    <p className="font-black text-emerald-950">{t("🎟️ Ingresso Parque")}</p>
 
                     <p className="mt-1 text-sm text-gray-600">
 
@@ -2391,11 +2126,7 @@ export default function ParquePage() {
 
                     <div>
 
-                      <p className="font-black text-sky-950">
-
-                        🛗 Elevador Panorâmico
-
-                      </p>
+                      <p className="font-black text-sky-950">{t("🛗 Elevador Panorâmico")}</p>
 
                       <p className="mt-1 text-sm text-gray-600">
 
@@ -2419,7 +2150,7 @@ export default function ParquePage() {
 
               <p>
 
-                <strong>Data da visita:</strong>{" "}
+                <strong>{t("Data da visita:")}</strong>{" "}
 
                 {dataVisita || "Não informada"}
 
@@ -2427,7 +2158,7 @@ export default function ParquePage() {
 
               <p>
 
-                <strong>Documento:</strong>{" "}
+                <strong>{t("Documento:")}</strong>{" "}
 
                 {tipoDocumento ===
 
@@ -2439,25 +2170,21 @@ export default function ParquePage() {
 
                     "passaporte"
 
-                    ? "Passaporte"
+                    ? t("Passaporte")
 
                     : tipoDocumentoEstrangeiro ===
 
                       "identidade_nacional"
 
-                      ? "Documento nacional de identidade"
+                      ? t("Documento nacional de identidade")
 
-                      : "Outro documento oficial"}
+                      : t("Outro documento oficial")}
 
               </p>
 
               {quantidadeElevador > 0 && (
 
-                <div className="rounded-2xl border border-gray-200 bg-gray-50 p-3 text-xs leading-relaxed text-gray-600">
-
-                  Parque e Elevador serão pagos juntos, mas cada atração terá seu próprio ingresso e QR Code para validação separada.
-
-                </div>
+                <div className="rounded-2xl border border-gray-200 bg-gray-50 p-3 text-xs leading-relaxed text-gray-600">{t("Parque e Elevador serão pagos juntos, mas cada atração terá seu próprio ingresso e QR Code para validação separada.")}</div>
 
               )}
 
@@ -2467,11 +2194,7 @@ export default function ParquePage() {
 
             <div className="mb-6">
 
-              <p className="text-sm font-bold uppercase tracking-wide text-gray-500">
-
-                Total do carrinho
-
-              </p>
+              <p className="text-sm font-bold uppercase tracking-wide text-gray-500">{t("Total do carrinho")}</p>
 
               <p className="mt-1 text-4xl font-bold text-[#166534]">
 
@@ -2481,11 +2204,7 @@ export default function ParquePage() {
 
               {quantidadeElevador > 0 && (
 
-                <p className="mt-2 text-sm font-semibold text-emerald-700">
-
-                  Um único pagamento para os dois ingressos.
-
-                </p>
+                <p className="mt-2 text-sm font-semibold text-emerald-700">{t("Um único pagamento para os dois ingressos.")}</p>
 
               )}
 
@@ -2493,37 +2212,9 @@ export default function ParquePage() {
 
             <div className="mb-5 rounded-2xl border-4 border-red-500 bg-red-50 p-4 text-red-950 shadow-lg shadow-red-500/20 motion-safe:animate-pulse">
 
-              <p className="font-black">
+              <p className="font-black">{t("⚠️ Atenção antes de continuar")}</p>
 
-                ⚠️ Atenção antes de
-
-                continuar
-
-              </p>
-
-              <p className="mt-2 text-sm font-semibold leading-relaxed">
-
-                Algumas experiências
-
-                da Natural Extremo,
-
-                como Tirolesa, Salto do
-
-                Pêndulo e Skybike,
-
-                podem incluir o acesso
-
-                ao Parque Mundo Novo.
-
-                Confirme as condições
-
-                da atividade antes de
-
-                comprar o ingresso do
-
-                parque separadamente.
-
-              </p>
+              <p className="mt-2 text-sm font-semibold leading-relaxed">{t("Algumas experiências da Natural Extremo, como Tirolesa, Salto do Pêndulo e Skybike, podem incluir o acesso ao Parque Mundo Novo. Confirme as condições da atividade antes de comprar o ingresso do parque separadamente.")}</p>
 
               <label className="mt-4 flex cursor-pointer items-start gap-3 rounded-xl border-2 border-red-400 bg-white p-3">
 
@@ -2551,17 +2242,7 @@ export default function ParquePage() {
 
                 />
 
-                <span className="text-sm font-bold leading-relaxed text-gray-800">
-
-                  Li e estou ciente
-
-                  deste aviso antes de
-
-                  continuar com a
-
-                  compra.
-
-                </span>
+                <span className="text-sm font-bold leading-relaxed text-gray-800">{t("Li e estou ciente deste aviso antes de continuar com a compra.")}</span>
 
               </label>
 
@@ -2569,14 +2250,11 @@ export default function ParquePage() {
 
             <div className="mb-4 rounded-xl border border-emerald-200 bg-emerald-50 px-3 py-2.5 text-sm leading-snug text-emerald-950">
               <p>
-                <strong>Agências e guias:</strong> para comprar ingressos com condições especiais ou desconto, utilize a Área de Parceiros.
-              </p>
+                <strong>{t("Agências e guias:")}</strong>{" " + t("para comprar ingressos com condições especiais ou desconto, utilize a Área de Parceiros.")}</p>
               <Link
                 href="/parceiros/acesso"
                 className="mt-1.5 inline-block rounded-sm font-semibold text-emerald-800 underline underline-offset-2 hover:text-emerald-950 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-emerald-700"
-              >
-                Acessar Área de Parceiros
-              </Link>
+              >{t("Acessar Área de Parceiros")}</Link>
             </div>
 
             {temElevadorNaCompra && (<label className="mb-4 flex items-start gap-3 rounded-xl border-2 border-amber-400 bg-amber-50 p-4 text-sm font-semibold text-amber-950">
@@ -2607,47 +2285,19 @@ export default function ParquePage() {
 
               {salvando
 
-                ? "Salvando pedido..."
+                ? t("Salvando pedido...")
 
                 : !aceiteNaturalExtremo
 
-                  ? "Marque o aceite para continuar"
+                  ? t("Marque o aceite para continuar")
 
-                  : "Continuar para pagamento"}
+                  : t("Continuar para pagamento")}
 
             </button>
 
-            <p className="mt-4 text-sm leading-relaxed text-gray-500">
+            <p className="mt-4 text-sm leading-relaxed text-gray-500">{t("O ingresso será liberado somente após confirmação automática do pagamento.")}</p>
 
-              O ingresso será
-
-              liberado somente após
-
-              confirmação automática
-
-              do pagamento.
-
-            </p>
-
-            <p className="mt-3 text-xs leading-relaxed text-gray-500">
-
-              Ao prosseguir com a
-
-              compra, você declara
-
-              estar ciente das regras
-
-              de utilização, da
-
-              política de
-
-              cancelamento e das
-
-              informações específicas
-
-              do ingresso selecionado.
-
-            </p>
+            <p className="mt-3 text-xs leading-relaxed text-gray-500">{t("Ao prosseguir com a compra, você declara estar ciente das regras de utilização, da política de cancelamento e das informações específicas do ingresso selecionado.")}</p>
 
           </aside>
 

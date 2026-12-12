@@ -63,7 +63,7 @@ function cenario(Data = DataDuranteReabertura) {
     'next/server': next, 'firebase/firestore': firestore, '@/lib/firebase': { db: {} },
     '@/lib/preparar-pedido': preparar, '@/lib/preco-elevador': precoDoCenario,
     '@/lib/combo-parque-elevador-server': servidor,
-  }, { Date });
+  }, { Date: Data });
   const request = (body = dados, token, path = '/api/ingressos/combo', origin = 'https://parque.test') => ({
     url: 'https://parque.test' + path, nextUrl: new URL('https://parque.test' + path),
     headers: { get: name => name === 'origin' ? origin : null },
@@ -284,6 +284,10 @@ test('Purchase usa valorPago do pedido confirmado; pendente não dispara evento'
     const eventos = [];
     const sessoes = new Map();
     const mod = carregar('src/app/checkout/sucesso/page.tsx', {
+      '@/components/SeletorIdiomaIngresso': {
+        SeletorIdiomaIngresso: () => null,
+        useIdiomaIngresso: () => ({ lang: 'pt-BR', t: texto => texto }),
+      },
       '@/lib/pedidos': { buscarPedidoPorId: async () => ({ id: 'COMBO-TESTE', valorTotal: 135,
         valorPago: 120, statusPagamento: pago ? 'pago' : 'pendente' }) },
       qrcode: { toDataURL: async () => 'data:teste' }, 'next/link': {},

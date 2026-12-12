@@ -1,4 +1,5 @@
 "use client";
+import { SeletorIdiomaIngresso, useIdiomaIngresso } from "@/components/SeletorIdiomaIngresso";
 
 import {
   useMemo,
@@ -36,6 +37,7 @@ type TipoDocumentoEstrangeiro =
   | "outro";
 
 export default function CampingPage() {
+  const { lang, t } = useIdiomaIngresso();
   const router = useRouter();
 
   const [nome, setNome] =
@@ -411,7 +413,7 @@ export default function CampingPage() {
       !dataEntrada
     ) {
       alert(
-        "Preencha todos os campos antes de continuar."
+        t("Preencha todos os campos antes de continuar.")
       );
 
       return;
@@ -426,7 +428,7 @@ export default function CampingPage() {
       dataMinimaEntrada
     ) {
       alert(
-        "A data de entrada não pode ser anterior a hoje.\n\nEscolha a data de hoje ou uma data futura."
+        t("A data de entrada não pode ser anterior a hoje.\n\nEscolha a data de hoje ou uma data futura.")
       );
 
       setDataEntrada("");
@@ -444,7 +446,7 @@ export default function CampingPage() {
     ) {
       if (!cpfLimpo) {
         alert(
-          "Informe o CPF do comprador."
+          t("Informe o CPF do comprador.")
         );
 
         return;
@@ -455,7 +457,7 @@ export default function CampingPage() {
         11
       ) {
         alert(
-          "CPF inválido. Digite os 11 números do CPF."
+          t("CPF inválido. Digite os 11 números do CPF.")
         );
 
         return;
@@ -472,7 +474,7 @@ export default function CampingPage() {
     ) {
       if (!paisFinal) {
         alert(
-          "Informe o país de origem."
+          t("Informe o país de origem.")
         );
 
         return;
@@ -480,7 +482,7 @@ export default function CampingPage() {
 
       if (!documentoFinal) {
         alert(
-          "Informe o número do documento de identificação."
+          t("Informe o número do documento de identificação.")
         );
 
         return;
@@ -491,7 +493,7 @@ export default function CampingPage() {
         3
       ) {
         alert(
-          "Documento inválido. Confira o número informado."
+          t("Documento inválido. Confira o número informado.")
         );
 
         return;
@@ -508,7 +510,7 @@ export default function CampingPage() {
       )
     ) {
       alert(
-        "E-mail inválido.\n\nConfira o endereço informado antes de continuar."
+        t("E-mail inválido.\n\nConfira o endereço informado antes de continuar.")
       );
 
       return;
@@ -545,7 +547,7 @@ export default function CampingPage() {
 
     if (!aceiteHorarioCamping) {
       alert(
-        "Antes de continuar, confirme que está ciente do horário de chegada do camping."
+        t("Antes de continuar, confirme que está ciente do horário de chegada do camping.")
       );
       return;
     }
@@ -737,7 +739,7 @@ export default function CampingPage() {
       );
 
       alert(
-        "Não foi possível salvar o pedido."
+        t("Não foi possível salvar o pedido.")
       );
     } finally {
       setSalvando(false);
@@ -745,7 +747,7 @@ export default function CampingPage() {
   }
 
   return (
-    <main
+    <main lang={lang}
       className="relative min-h-screen overflow-hidden bg-cover bg-center bg-no-repeat px-4 py-8 text-white"
       style={{
         backgroundImage:
@@ -768,7 +770,7 @@ export default function CampingPage() {
 
               <img
                 src="/logo-final.png"
-                alt="Logo Parque Mundo Novo"
+                alt={t("Logo Parque Mundo Novo")}
                 className="w-full max-w-[140px] rounded-xl"
               />
 
@@ -776,27 +778,20 @@ export default function CampingPage() {
 
             <div>
 
+              <div className="mb-3"><SeletorIdiomaIngresso /></div>
               <h1 className="text-4xl font-bold drop-shadow-lg sm:text-5xl">
                 Camping
               </h1>
 
-              <p className="mt-4 max-w-3xl text-lg leading-relaxed text-white/90 sm:text-xl">
-                Reserve sua experiência de camping no Parque Mundo Novo.
-              </p>
+              <p className="mt-4 max-w-3xl text-lg leading-relaxed text-white/90 sm:text-xl">{t("Reserve sua experiência de camping no Parque Mundo Novo.")}</p>
 
-              <p className="mt-3 text-sm text-white/80">
-                O QR Code da reserva será liberado após confirmação do pagamento.
-              </p>
+              <p className="mt-3 text-sm text-white/80">{t("O QR Code da reserva será liberado após confirmação do pagamento.")}</p>
 
               <div className="mt-5 grid gap-3 sm:grid-cols-2">
 
-                <div className="rounded-2xl border border-emerald-300/30 bg-white/10 p-4 text-sm font-semibold text-emerald-50">
-                  🔒 Compra segura via Pix ou cartão, com confirmação automática.
-                </div>
+                <div className="rounded-2xl border border-emerald-300/30 bg-white/10 p-4 text-sm font-semibold text-emerald-50">{t("🔒 Compra segura via Pix ou cartão, com confirmação automática.")}</div>
 
-                <div className="rounded-2xl border border-emerald-300/30 bg-white/10 p-4 text-sm font-semibold text-emerald-50">
-                  🌎 Visitantes estrangeiros podem reservar sem CPF brasileiro.
-                </div>
+                <div className="rounded-2xl border border-emerald-300/30 bg-white/10 p-4 text-sm font-semibold text-emerald-50">{t("🌎 Visitantes estrangeiros podem reservar sem CPF brasileiro.")}</div>
 
               </div>
 
@@ -822,33 +817,21 @@ export default function CampingPage() {
 
               <div>
 
-                <p className="text-sm font-black uppercase tracking-wider text-amber-700">
-                  Aviso de lotação
-                </p>
+                <p className="text-sm font-black uppercase tracking-wider text-amber-700">{t("Aviso de lotação")}</p>
 
-                <h2 className="mt-1 text-2xl font-black text-red-700 sm:text-3xl">
-                  Camping temporariamente lotado
-                </h2>
+                <h2 className="mt-1 text-2xl font-black text-red-700 sm:text-3xl">{t("Camping temporariamente lotado")}</h2>
 
-                <p className="mt-3 text-base leading-relaxed text-gray-700">
-                  Devido à lotação do camping, as{" "}
-                  <strong>
-                    novas reservas online estão temporariamente suspensas
-                  </strong>
+                <p className="mt-3 text-base leading-relaxed text-gray-700">{t("Devido à lotação do camping, as")}{" "}
+                  <strong>{t("novas reservas online estão temporariamente suspensas")}</strong>
                   .
                 </p>
 
-                <p className="mt-2 text-base leading-relaxed text-gray-700">
-                  A disponibilidade será reavaliada{" "}
-                  <strong>
-                    a partir de segunda-feira
-                  </strong>
+                <p className="mt-2 text-base leading-relaxed text-gray-700">{t("A disponibilidade será reavaliada")}{" "}
+                  <strong>{t("a partir de segunda-feira")}</strong>
                   .
                 </p>
 
-                <p className="mt-3 rounded-xl bg-green-100 p-3 text-sm font-semibold text-green-900">
-                  ✅ Reservas já confirmadas continuam válidas normalmente.
-                </p>
+                <p className="mt-3 rounded-xl bg-green-100 p-3 text-sm font-semibold text-green-900">{t("✅ Reservas já confirmadas continuam válidas normalmente.")}</p>
 
               </div>
 
@@ -866,25 +849,17 @@ export default function CampingPage() {
 
           <div className="rounded-3xl border border-white/20 bg-white/95 p-6 text-gray-900 shadow-2xl backdrop-blur-md">
 
-            <h2 className="mb-6 text-3xl font-bold text-[#166534]">
-              Dados da reserva
-            </h2>
+            <h2 className="mb-6 text-3xl font-bold text-[#166534]">{t("Dados da reserva")}</h2>
 
             {VENDAS_CAMPING_SUSPENSAS && (
 
               <div className="mb-6 rounded-2xl border border-red-300 bg-red-50 p-4 text-sm leading-relaxed text-red-900">
 
-                <p className="font-black">
-                  🚫 Novas reservas suspensas
-                </p>
+                <p className="font-black">{t("🚫 Novas reservas suspensas")}</p>
 
-                <p className="mt-2">
-                  O formulário permanece disponível apenas para consulta de valores e informações.
-                </p>
+                <p className="mt-2">{t("O formulário permanece disponível apenas para consulta de valores e informações.")}</p>
 
-                <p className="mt-1">
-                  Não será possível gerar uma nova reserva ou pagamento enquanto o Camping estiver lotado.
-                </p>
+                <p className="mt-1">{t("Não será possível gerar uma nova reserva ou pagamento enquanto o Camping estiver lotado.")}</p>
 
               </div>
 
@@ -892,35 +867,21 @@ export default function CampingPage() {
 
             <div className="mb-6 rounded-2xl border border-blue-300 bg-blue-50 p-4 text-sm leading-relaxed text-blue-950">
 
-              <p className="mb-2 font-black">
-                🏕️ Informações importantes
-              </p>
+              <p className="mb-2 font-black">{t("🏕️ Informações importantes")}</p>
 
               <ul className="list-disc space-y-2 pl-5">
 
-                <li>
-                  O camping pertence ao Parque Mundo Novo e utiliza voucher próprio.
-                </li>
+                <li>{t("O camping pertence ao Parque Mundo Novo e utiliza voucher próprio.")}</li>
 
-                <li>
-                  A diária inclui acesso ao parque durante o período contratado.
-                </li>
+                <li>{t("A diária inclui acesso ao parque durante o período contratado.")}</li>
 
-                <li>
-                  O voucher deverá ser apresentado no check-in juntamente com um documento oficial de identificação.
-                </li>
+                <li>{t("O voucher deverá ser apresentado no check-in juntamente com um documento oficial de identificação.")}</li>
 
-                <li>
-                  Visitantes estrangeiros podem apresentar documento nacional de identidade, passaporte ou outro documento oficial.
-                </li>
+                <li>{t("Visitantes estrangeiros podem apresentar documento nacional de identidade, passaporte ou outro documento oficial.")}</li>
 
-                <li>
-                  Permanências superiores às diárias contratadas deverão ser regularizadas diretamente na recepção do parque.
-                </li>
+                <li>{t("Permanências superiores às diárias contratadas deverão ser regularizadas diretamente na recepção do parque.")}</li>
 
-                <li>
-                  Motorhomes são aceitos conforme disponibilidade e orientação da equipe do parque.
-                </li>
+                <li>{t("Motorhomes são aceitos conforme disponibilidade e orientação da equipe do parque.")}</li>
 
               </ul>
 
@@ -928,18 +889,13 @@ export default function CampingPage() {
 
 
             <div className="mb-6 rounded-2xl border-2 border-amber-400 bg-amber-50 p-5 text-amber-950 shadow-sm">
-              <p className="text-lg font-black">
-                ⚠️ Horário de chegada ao Camping
+              <p className="text-lg font-black">{t("⚠️ Horário de chegada ao Camping")}</p>
+
+              <p className="mt-2 text-sm leading-relaxed">{t("Para realizar o check-in e receber as orientações da equipe sobre onde instalar a barraca ou posicionar o motorhome,")}{" "}
+                <strong>{t("é necessário chegar ao Parque Mundo Novo até as 17h00.")}</strong>
               </p>
 
-              <p className="mt-2 text-sm leading-relaxed">
-                Para realizar o check-in e receber as orientações da equipe sobre onde instalar a barraca ou posicionar o motorhome,{" "}
-                <strong>é necessário chegar ao Parque Mundo Novo até as 17h00.</strong>
-              </p>
-
-              <p className="mt-2 text-sm leading-relaxed">
-                O parque encerra as atividades às <strong>17h30</strong> e, após esse horário, não haverá equipe disponível para orientar a instalação no camping.
-              </p>
+              <p className="mt-2 text-sm leading-relaxed">{t("O parque encerra as atividades às") + " "}<strong>17h30</strong>{" " + t("e, após esse horário, não haverá equipe disponível para orientar a instalação no camping.")}</p>
 
               <label className="mt-4 flex cursor-pointer items-start gap-3 rounded-xl border border-amber-300 bg-white p-4">
                 <input
@@ -951,15 +907,13 @@ export default function CampingPage() {
                   className="mt-1 h-5 w-5 shrink-0 accent-green-700"
                 />
 
-                <span className="text-sm font-semibold leading-relaxed text-gray-800">
-                  Li e estou ciente de que devo chegar ao parque até as 17h00 para realizar o check-in e receber as orientações do camping.
-                </span>
+                <span className="text-sm font-semibold leading-relaxed text-gray-800">{t("Li e estou ciente de que devo chegar ao parque até as 17h00 para realizar o check-in e receber as orientações do camping.")}</span>
               </label>
             </div>
 
             <div className="grid grid-cols-1 gap-5 sm:grid-cols-2">
 
-              <Campo label="Nome completo">
+              <Campo label={t("Nome completo")}>
 
                 <input
                   type="text"
@@ -969,14 +923,14 @@ export default function CampingPage() {
                       e.target.value
                     )
                   }
-                  placeholder="Digite seu nome"
+                  placeholder={t("Digite seu nome")}
                   autoComplete="name"
                   className={inputClass}
                 />
 
               </Campo>
 
-              <Campo label="Nacionalidade / documento">
+              <Campo label={t("Nacionalidade / documento")}>
 
                 <select
                   value={
@@ -1010,13 +964,9 @@ export default function CampingPage() {
                   }
                 >
 
-                  <option value="cpf">
-                    Brasileiro — CPF
-                  </option>
+                  <option value="cpf">{t("Brasileiro — CPF")}</option>
 
-                  <option value="estrangeiro">
-                    Estrangeiro — Documento de identificação
-                  </option>
+                  <option value="estrangeiro">{t("Estrangeiro — Documento de identificação")}</option>
 
                 </select>
 
@@ -1045,7 +995,7 @@ export default function CampingPage() {
                     }
                     inputMode="numeric"
                     autoComplete="off"
-                    placeholder="Digite os 11 números do CPF"
+                    placeholder={t("Digite os 11 números do CPF")}
                     className={
                       inputClass
                     }
@@ -1057,7 +1007,7 @@ export default function CampingPage() {
 
                 <>
 
-                  <Campo label="País de origem">
+                  <Campo label={t("País de origem")}>
 
                     <input
                       type="text"
@@ -1072,20 +1022,18 @@ export default function CampingPage() {
                           )
                         )
                       }
-                      placeholder="Ex.: Argentina, Uruguai, Estados Unidos"
+                      placeholder={t("Ex.: Argentina, Uruguai, Estados Unidos")}
                       autoComplete="country-name"
                       className={
                         inputClass
                       }
                     />
 
-                    <p className="mt-2 text-xs text-gray-500">
-                      Informe o país do documento utilizado na reserva.
-                    </p>
+                    <p className="mt-2 text-xs text-gray-500">{t("Informe o país do documento utilizado na reserva.")}</p>
 
                   </Campo>
 
-                  <Campo label="Tipo de documento">
+                  <Campo label={t("Tipo de documento")}>
 
                     <select
                       value={
@@ -1102,23 +1050,17 @@ export default function CampingPage() {
                       }
                     >
 
-                      <option value="identidade_nacional">
-                        Documento nacional de identidade
-                      </option>
+                      <option value="identidade_nacional">{t("Documento nacional de identidade")}</option>
 
-                      <option value="passaporte">
-                        Passaporte
-                      </option>
+                      <option value="passaporte">{t("Passaporte")}</option>
 
-                      <option value="outro">
-                        Outro documento oficial
-                      </option>
+                      <option value="outro">{t("Outro documento oficial")}</option>
 
                     </select>
 
                   </Campo>
 
-                  <Campo label="Número do documento">
+                  <Campo label={t("Número do documento")}>
 
                     <input
                       type="text"
@@ -1136,15 +1078,13 @@ export default function CampingPage() {
                       autoCorrect="off"
                       spellCheck={false}
                       autoComplete="off"
-                      placeholder="Digite o número do documento"
+                      placeholder={t("Digite o número do documento")}
                       className={
                         inputClass
                       }
                     />
 
-                    <p className="mt-2 text-xs text-gray-500">
-                      Digite exatamente como aparece no documento. Letras, números e hífens são aceitos.
-                    </p>
+                    <p className="mt-2 text-xs text-gray-500">{t("Digite exatamente como aparece no documento. Letras, números e hífens são aceitos.")}</p>
 
                   </Campo>
 
@@ -1152,7 +1092,7 @@ export default function CampingPage() {
 
               )}
 
-              <Campo label="Telefone / WhatsApp">
+              <Campo label={t("Telefone / WhatsApp")}>
 
                 <input
                   type="tel"
@@ -1165,8 +1105,8 @@ export default function CampingPage() {
                   placeholder={
                     tipoDocumento ===
                       "estrangeiro"
-                      ? "Ex.: +54 9 11 1234-5678"
-                      : "Digite seu telefone"
+                      ? t("Ex.: +54 9 11 1234-5678")
+                      : t("Digite seu telefone")
                   }
                   autoComplete="tel"
                   className={
@@ -1177,15 +1117,13 @@ export default function CampingPage() {
                 {tipoDocumento ===
                   "estrangeiro" && (
 
-                    <p className="mt-2 text-xs text-gray-500">
-                      Pode informar telefone internacional com código do país.
-                    </p>
+                    <p className="mt-2 text-xs text-gray-500">{t("Pode informar telefone internacional com código do país.")}</p>
 
                   )}
 
               </Campo>
 
-              <Campo label="E-mail">
+              <Campo label={t("E-mail")}>
 
                 <input
                   type="email"
@@ -1207,19 +1145,17 @@ export default function CampingPage() {
                   spellCheck={false}
                   inputMode="email"
                   autoComplete="email"
-                  placeholder="Digite seu e-mail"
+                  placeholder={t("Digite seu e-mail")}
                   className={
                     inputClass
                   }
                 />
 
-                <p className="mt-2 text-xs text-gray-500">
-                  Confira o e-mail. O voucher também será enviado para este endereço.
-                </p>
+                <p className="mt-2 text-xs text-gray-500">{t("Confira o e-mail. O voucher também será enviado para este endereço.")}</p>
 
               </Campo>
 
-              <Campo label="Data de entrada">
+              <Campo label={t("Data de entrada")}>
 
                 <input
                   type="date"
@@ -1235,13 +1171,11 @@ export default function CampingPage() {
                   }
                 />
 
-                <p className="mt-2 text-xs text-gray-500">
-                  Selecione a data de hoje ou uma data futura.
-                </p>
+                <p className="mt-2 text-xs text-gray-500">{t("Selecione a data de hoje ou uma data futura.")}</p>
 
               </Campo>
 
-              <Campo label="Tipo de camping">
+              <Campo label={t("Tipo de camping")}>
 
                 <select
                   value={
@@ -1257,19 +1191,19 @@ export default function CampingPage() {
                   }
                 >
 
-                  <option>
-                    Barraca
+                  <option value="Barraca">
+                    {t("Barraca")}
                   </option>
 
-                  <option>
-                    Motorhome
+                  <option value="Motorhome">
+                    {t("Motorhome")}
                   </option>
 
                 </select>
 
               </Campo>
 
-              <Campo label="Quantidade de pessoas">
+              <Campo label={t("Quantidade de pessoas")}>
 
                 <div className="flex items-center justify-between rounded-2xl border border-gray-300 bg-white px-3 py-3 shadow-sm">
 
@@ -1314,7 +1248,7 @@ export default function CampingPage() {
 
               </Campo>
 
-              <Campo label="Quantidade de diárias">
+              <Campo label={t("Quantidade de diárias")}>
 
                 <div className="flex items-center justify-between rounded-2xl border border-gray-300 bg-white px-3 py-3 shadow-sm">
 
@@ -1366,17 +1300,11 @@ export default function CampingPage() {
 
                 <div className="mt-6 rounded-2xl border border-cyan-300 bg-cyan-50 p-4 text-sm leading-relaxed text-cyan-950">
 
-                  <p className="font-black">
-                    🌎 Visitante estrangeiro
-                  </p>
+                  <p className="font-black">{t("🌎 Visitante estrangeiro")}</p>
 
-                  <p className="mt-2">
-                    Não é necessário possuir CPF brasileiro para realizar a reserva do camping.
-                  </p>
+                  <p className="mt-2">{t("Não é necessário possuir CPF brasileiro para realizar a reserva do camping.")}</p>
 
-                  <p className="mt-2">
-                    Informe seu país e um documento oficial de identificação. O documento deverá ser apresentado no check-in.
-                  </p>
+                  <p className="mt-2">{t("Informe seu país e um documento oficial de identificação. O documento deverá ser apresentado no check-in.")}</p>
 
                 </div>
 
@@ -1390,62 +1318,46 @@ export default function CampingPage() {
 
           <aside className="rounded-3xl border border-white/20 bg-white/95 p-6 text-gray-900 shadow-2xl backdrop-blur-md lg:sticky lg:top-5">
 
-            <h2 className="mb-6 text-3xl font-bold text-[#166534]">
-              Resumo
-            </h2>
+            <h2 className="mb-6 text-3xl font-bold text-[#166534]">{t("Resumo")}</h2>
 
             <div className="space-y-3 text-base">
 
               <p>
-                <strong>
-                  Produto:
-                </strong>{" "}
+                <strong>{t("Produto:")}</strong>{" "}
                 Camping
               </p>
 
               <p>
-                <strong>
-                  Tipo:
-                </strong>{" "}
+                <strong>{t("Tipo:")}</strong>{" "}
                 {tipoCamping}
               </p>
 
               <p>
-                <strong>
-                  Entrada:
-                </strong>{" "}
+                <strong>{t("Entrada:")}</strong>{" "}
                 {dataEntrada ||
                   "Não informada"}
               </p>
 
               <p>
-                <strong>
-                  Pessoas:
-                </strong>{" "}
+                <strong>{t("Pessoas:")}</strong>{" "}
                 {quantidadePessoas}
               </p>
 
               <p>
-                <strong>
-                  Diárias:
-                </strong>{" "}
+                <strong>{t("Diárias:")}</strong>{" "}
                 {diarias}
               </p>
 
               <p>
-                <strong>
-                  Valor por pessoa:
-                </strong>{" "}
+                <strong>{t("Valor por pessoa:")}</strong>{" "}
                 {valorPorPessoaFormatado}
               </p>
 
               <p>
-                <strong>
-                  Identificação:
-                </strong>{" "}
+                <strong>{t("Identificação:")}</strong>{" "}
                 {tipoDocumento ===
                   "cpf"
-                  ? "CPF brasileiro"
+                  ? t("CPF brasileiro")
                   : nomeTipoDocumentoEstrangeiro()}
               </p>
 
@@ -1454,17 +1366,13 @@ export default function CampingPage() {
                 paisDocumento && (
 
                   <p>
-                    <strong>
-                      País:
-                    </strong>{" "}
+                    <strong>{t("País:")}</strong>{" "}
                     {paisDocumento}
                   </p>
 
                 )}
 
-              <p className="text-sm text-gray-500">
-                1ª diária R$ 100,00 + demais R$ 80,00 por pessoa.
-              </p>
+              <p className="text-sm text-gray-500">{t("1ª diária R$ 100,00 + demais R$ 80,00 por pessoa.")}</p>
 
             </div>
 
@@ -1482,13 +1390,9 @@ export default function CampingPage() {
                   type="button"
                   disabled
                   className="w-full cursor-not-allowed rounded-2xl bg-gray-400 px-5 py-4 text-lg font-bold text-white shadow-lg opacity-90"
-                >
-                  🏕️ Camping temporariamente lotado
-                </button>
+                >{t("🏕️ Camping temporariamente lotado")}</button>
 
-                <p className="mt-4 rounded-xl border border-amber-300 bg-amber-50 p-3 text-sm font-semibold leading-relaxed text-amber-900">
-                  Novas reservas online estão suspensas devido à lotação. A disponibilidade será reavaliada a partir de segunda-feira.
-                </p>
+                <p className="mt-4 rounded-xl border border-amber-300 bg-amber-50 p-3 text-sm font-semibold leading-relaxed text-amber-900">{t("Novas reservas online estão suspensas devido à lotação. A disponibilidade será reavaliada a partir de segunda-feira.")}</p>
 
               </div>
 
@@ -1507,20 +1411,16 @@ export default function CampingPage() {
               >
 
                 {salvando
-                  ? "Salvando pedido..."
-                  : "Continuar para pagamento"}
+                  ? t("Salvando pedido...")
+                  : t("Continuar para pagamento")}
 
               </button>
 
             )}
 
-            <p className="mt-4 text-sm leading-relaxed text-gray-500">
-              A reserva será liberada somente após confirmação automática do pagamento.
-            </p>
+            <p className="mt-4 text-sm leading-relaxed text-gray-500">{t("A reserva será liberada somente após confirmação automática do pagamento.")}</p>
 
-            <p className="mt-3 text-xs leading-relaxed text-gray-500">
-              Ao prosseguir com a compra, você declara estar ciente das regras de utilização, da política de cancelamento e das informações específicas da reserva de camping.
-            </p>
+            <p className="mt-3 text-xs leading-relaxed text-gray-500">{t("Ao prosseguir com a compra, você declara estar ciente das regras de utilização, da política de cancelamento e das informações específicas da reserva de camping.")}</p>
 
           </aside>
 

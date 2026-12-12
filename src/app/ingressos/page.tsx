@@ -1,4 +1,5 @@
 "use client";
+import { SeletorIdiomaIngresso, useIdiomaIngresso } from "@/components/SeletorIdiomaIngresso";
 import { AVISO_MANUTENCAO_ELEVADOR, vendasElevadorSuspensas } from "@/lib/preco-elevador";
 import PromocaoElevador from "@/components/PromocaoElevador";
 
@@ -13,6 +14,7 @@ import { useRouter } from "next/navigation";
 
 
 export default function IngressosPage() {
+  const { lang, t } = useIdiomaIngresso();
 
 
 
@@ -1769,7 +1771,7 @@ export default function IngressosPage() {
 
 
 
-    <main className="relative min-h-screen overflow-hidden bg-gradient-to-b from-[#06150f] via-[#0b2418] to-[#f3f7ef] text-white">
+    <main lang={lang} className="relative min-h-screen overflow-hidden bg-gradient-to-b from-[#06150f] via-[#0b2418] to-[#f3f7ef] text-white">
 
 
 
@@ -1806,15 +1808,15 @@ export default function IngressosPage() {
 
 
       {promocaoCriancasAtiva && (
-        <section aria-label="Promoção Dia das Crianças de 9 a 12 de outubro de 2026" className="relative bg-emerald-950">
+        <section aria-label={t("Promoção Dia das Crianças de 9 a 12 de outubro de 2026")} className="relative bg-emerald-950">
           <a
             href="/ingressos/parque"
-            aria-label="Dia das Crianças: crianças até 13 anos não pagam entrada no parque de 9 a 12 de outubro; no Elevador Panorâmico, a gratuidade exige adulto pagante. Comprar ingresso dos adultos."
+            aria-label={t("Dia das Crianças: crianças até 13 anos não pagam entrada no parque de 9 a 12 de outubro; no Elevador Panorâmico, a gratuidade exige adulto pagante. Comprar ingresso dos adultos.")}
             className="block focus-visible:outline focus-visible:outline-4 focus-visible:outline-yellow-400"
           >
             <img
               src="/promocoes/dia-das-criancas-2026.png"
-              alt="Dia das Crianças no Parque Mundo Novo: de 9 a 12 de outubro de 2026, crianças até 13 anos completos não pagam entrada no parque. No Elevador Panorâmico, crianças até 13 anos também não pagam quando acompanhadas de adulto pagante. Garanta seus ingressos."
+              alt={t("Dia das Crianças no Parque Mundo Novo: de 9 a 12 de outubro de 2026, crianças até 13 anos completos não pagam entrada no parque. No Elevador Panorâmico, crianças até 13 anos também não pagam quando acompanhadas de adulto pagante. Garanta seus ingressos.")}
               className="block h-auto w-full"
             />
           </a>
@@ -1825,7 +1827,7 @@ export default function IngressosPage() {
 
       <section aria-labelledby="titulo-ingressos" className="relative overflow-hidden bg-gradient-to-br from-[#06150f] via-[#0b3022] to-[#0b2619] px-4 py-6 sm:px-6 lg:py-8">
         <div className="relative mx-auto max-w-7xl">
-          <header className="flex items-center justify-between">
+          <header className="flex flex-wrap items-center justify-between gap-3">
 
 
 
@@ -1841,7 +1843,7 @@ export default function IngressosPage() {
 
 
 
-                alt="Parque Mundo Novo em Urubici - site oficial de ingressos"
+                alt={t("Parque Mundo Novo em Urubici - site oficial de ingressos")}
 
 
 
@@ -1857,15 +1859,7 @@ export default function IngressosPage() {
 
 
 
-                <p className="text-xs font-black uppercase tracking-[0.3em] text-emerald-200">
-
-
-
-                  Site Oficial
-
-
-
-                </p>
+                <p className="text-xs font-black uppercase tracking-[0.3em] text-emerald-200">{t("Site Oficial")}</p>
 
 
 
@@ -1909,33 +1903,28 @@ export default function IngressosPage() {
 
 
 
-            >
+            >{t("Como chegar")}</a>
 
 
 
-              Como chegar
-
-
-
-            </a>
-
-
-
+            <div className="order-last w-full sm:order-none sm:w-auto">
+              <SeletorIdiomaIngresso />
+            </div>
           </header>
 
           <section id="comprar-ingressos" aria-labelledby="titulo-opcoes-ingressos" className="scroll-mt-4 py-6 sm:py-8">
             <div className="mb-5">
-              <p className="text-xs font-black uppercase tracking-widest text-emerald-300">Ingressos online</p>
-              <h2 id="titulo-opcoes-ingressos" className="mt-1 text-2xl font-black text-white sm:text-3xl">Escolha seu ingresso</h2>
+              <p className="text-xs font-black uppercase tracking-widest text-emerald-300">{t("Ingressos online")}</p>
+              <h2 id="titulo-opcoes-ingressos" className="mt-1 text-2xl font-black text-white sm:text-3xl">{t("Escolha seu ingresso")}</h2>
             </div>
             <div role="note" className="mb-5 rounded-xl border border-amber-300/60 bg-amber-50 p-4 text-sm leading-relaxed text-amber-950">
-              <p className="font-bold">Aviso importante — Elevador Panorâmico</p>
-              <p className="mt-1">{AVISO_MANUTENCAO_ELEVADOR}</p>
+              <p className="font-bold">{t("Aviso importante — Elevador Panorâmico")}</p>
+              <p className="mt-1">{t(AVISO_MANUTENCAO_ELEVADOR)}</p>
             </div>
             <aside id="gratuidade-tea" aria-labelledby="titulo-gratuidade-tea" className="mb-5 scroll-mt-4 rounded-xl border border-emerald-300/60 bg-emerald-50 p-4 text-sm leading-relaxed text-emerald-950">
-              <h3 id="titulo-gratuidade-tea" className="font-bold">Gratuidade para pessoas com TEA</h3>
-              <p className="mt-1">Pessoas com Transtorno do Espectro Autista (TEA) têm entrada gratuita no Parque Mundo Novo e no Elevador Panorâmico quando o elevador estiver em funcionamento.</p>
-              <p className="mt-1">Para usar o benefício, apresente na portaria um documento que comprove o TEA.</p>
+              <h3 id="titulo-gratuidade-tea" className="font-bold">{t("Gratuidade para pessoas com TEA")}</h3>
+              <p className="mt-1">{t("Pessoas com Transtorno do Espectro Autista (TEA) têm entrada gratuita no Parque Mundo Novo e no Elevador Panorâmico quando o elevador estiver em funcionamento.")}</p>
+              <p className="mt-1">{t("Para usar o benefício, apresente na portaria um documento que comprove o TEA.")}</p>
             </aside>
           <div className="grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-5">
 
@@ -1953,7 +1942,7 @@ export default function IngressosPage() {
 
 
 
-                  key={item.titulo}
+                  key={t(item.titulo)}
 
 
 
@@ -2049,7 +2038,7 @@ export default function IngressosPage() {
 
 
 
-                      {item.selo}
+                      {t(item.selo)}
 
 
 
@@ -2069,7 +2058,7 @@ export default function IngressosPage() {
 
 
 
-                      {item.titulo}
+                      {t(item.titulo)}
 
 
 
@@ -2081,7 +2070,7 @@ export default function IngressosPage() {
 
 
 
-                      {item.descricao}
+                      {t(item.descricao)}
 
 
 
@@ -2093,7 +2082,7 @@ export default function IngressosPage() {
 
 
 
-                      {item.preco}
+                      {t(item.preco)}
 
 
 
@@ -2149,15 +2138,7 @@ export default function IngressosPage() {
 
 
 
-                        >
-
-
-
-                          🔐 Já sou parceiro
-
-
-
-                        </button>
+                        >{t("🔐 Já sou parceiro")}</button>
 
 
 
@@ -2193,15 +2174,7 @@ export default function IngressosPage() {
 
 
 
-                        >
-
-
-
-                          📝 Quero me cadastrar
-
-
-
-                        </button>
+                        >{t("📝 Quero me cadastrar")}</button>
 
 
 
@@ -2229,7 +2202,7 @@ export default function IngressosPage() {
 
 
 
-                        {item.botao}
+                        {t(item.botao)}
 
 
 
@@ -2266,39 +2239,37 @@ export default function IngressosPage() {
 
           <div className="grid items-center gap-10 py-10 sm:py-14 lg:grid-cols-2 lg:gap-12 lg:py-16">
             <div className="min-w-0">
-              <span className="inline-flex rounded-full border border-amber-300/40 bg-amber-300/10 px-4 py-2 text-xs font-black uppercase tracking-wider text-amber-200 sm:text-sm">{vendasElevadorSuspensas() ? "Elevador em manutenção" : "Elevador aberto até domingo, 13/12"}</span>
-              <h1 id="titulo-ingressos" className="mt-6 text-4xl font-black leading-tight tracking-tight sm:text-5xl xl:text-6xl">Duas experiências.<br /><span className="text-emerald-300">Um dia inesquecível.</span></h1>
-              <p className="mt-5 max-w-lg text-base leading-relaxed text-emerald-50/85 sm:text-lg">{vendasElevadorSuspensas() ? "Explore o Parque Mundo Novo, suas trilhas, mirantes e cachoeiras em Urubici. O Elevador Panorâmico está temporariamente indisponível." : "Explore o Parque Mundo Novo e viva a vista do Elevador Panorâmico sobre a Cascata do Avencal, em Urubici."}</p>
+              <span className="inline-flex rounded-full border border-amber-300/40 bg-amber-300/10 px-4 py-2 text-xs font-black uppercase tracking-wider text-amber-200 sm:text-sm">{vendasElevadorSuspensas() ? t("Elevador em manutenção") : t("Elevador aberto até domingo, 13/12")}</span>
+              <h1 id="titulo-ingressos" className="mt-6 text-4xl font-black leading-tight tracking-tight sm:text-5xl xl:text-6xl">{t("Duas experiências.")}<br /><span className="text-emerald-300">{t("Um dia inesquecível.")}</span></h1>
+              <p className="mt-5 max-w-lg text-base leading-relaxed text-emerald-50/85 sm:text-lg">{vendasElevadorSuspensas() ? t("Explore o Parque Mundo Novo, suas trilhas, mirantes e cachoeiras em Urubici. O Elevador Panorâmico está temporariamente indisponível.") : t("Explore o Parque Mundo Novo e viva a vista do Elevador Panorâmico sobre a Cascata do Avencal, em Urubici.")}</p>
 <div role="status" className="mt-5 rounded-2xl border-2 border-amber-400 bg-amber-50 p-4 text-amber-950 shadow-sm sm:p-5">
-            <p className="text-base font-black">⚠️ Aviso importante — Elevador Panorâmico</p>
-            <p className="mt-2 text-sm leading-relaxed">{AVISO_MANUTENCAO_ELEVADOR}</p>
-            <p className="mt-2 text-sm font-bold">O Parque Mundo Novo permanece aberto normalmente.</p>
+            <p className="text-base font-black">{t("⚠️ Aviso importante — Elevador Panorâmico")}</p>
+            <p className="mt-2 text-sm leading-relaxed">{t(AVISO_MANUTENCAO_ELEVADOR)}</p>
+            <p className="mt-2 text-sm font-bold">{t("O Parque Mundo Novo permanece aberto normalmente.")}</p>
           </div>
               {!vendasElevadorSuspensas() && (<div className="mt-7 border-l-2 border-amber-300 pl-5">
-                <p className="text-sm font-semibold text-emerald-100">1 ingresso Parque + 1 ingresso Elevador</p>
+                <p className="text-sm font-semibold text-emerald-100">{t("1 ingresso Parque + 1 ingresso Elevador")}</p>
                 <p className="mt-1 text-5xl font-black tracking-tight text-white sm:text-6xl"><span className="mr-2 text-2xl text-amber-200">R$</span>120,00</p>
-                <p className="mt-2 font-bold text-amber-200">R$ 60,00 cada acesso no combo</p>
+                <p className="mt-2 font-bold text-amber-200">{t("R$ 60,00 cada acesso no combo")}</p>
               </div>)}
               <div className="mt-7 flex flex-col gap-3 xl:flex-row">
-                {!vendasElevadorSuspensas() && (<a href="/api/ingressos/combo" className="inline-flex min-h-14 items-center justify-center rounded-2xl bg-amber-300 px-6 py-4 text-center font-black text-emerald-950 shadow-xl transition hover:-translate-y-1 hover:bg-amber-200 focus-visible:outline focus-visible:outline-4 focus-visible:outline-offset-4 focus-visible:outline-amber-200">Comprar combo agora <span aria-hidden="true" className="ml-3">→</span></a>)}
-                <a href="/ingressos/parque" className="inline-flex min-h-14 items-center justify-center rounded-2xl border border-emerald-200/40 bg-white/5 px-6 py-4 text-center font-bold text-white transition hover:bg-white/10 focus-visible:outline focus-visible:outline-4 focus-visible:outline-offset-4 focus-visible:outline-emerald-300">Comprar somente Parque</a>
+                {!vendasElevadorSuspensas() && (<a href="/api/ingressos/combo" className="inline-flex min-h-14 items-center justify-center rounded-2xl bg-amber-300 px-6 py-4 text-center font-black text-emerald-950 shadow-xl transition hover:-translate-y-1 hover:bg-amber-200 focus-visible:outline focus-visible:outline-4 focus-visible:outline-offset-4 focus-visible:outline-amber-200">{t("Comprar combo agora") + " "}<span aria-hidden="true" className="ml-3">→</span></a>)}
+                <a href="/ingressos/parque" className="inline-flex min-h-14 items-center justify-center rounded-2xl border border-emerald-200/40 bg-white/5 px-6 py-4 text-center font-bold text-white transition hover:bg-white/10 focus-visible:outline focus-visible:outline-4 focus-visible:outline-offset-4 focus-visible:outline-emerald-300">{t("Comprar somente Parque")}</a>
               </div>
-              <p className="mt-5 text-sm font-semibold leading-relaxed text-emerald-200">Crianças até 10 anos completos não pagam no Parque e no Elevador Panorâmico.</p>
-              <p className="mt-4 text-xs font-semibold text-white/65">{avaliacaoGoogle}</p>
+              <p className="mt-5 text-sm font-semibold leading-relaxed text-emerald-200">{t("Crianças até 10 anos completos não pagam no Parque e no Elevador Panorâmico.")}</p>
+              <p className="mt-4 text-xs font-semibold text-white/65">{t(avaliacaoGoogle)}</p>
             </div>
             <div className="relative min-w-0 overflow-hidden rounded-[2rem] border border-white/20 bg-emerald-950 shadow-2xl">
-              <video autoPlay muted loop playsInline preload="metadata" poster="/fotos/elevador-novo.png" aria-label="Conheça o Elevador Panorâmico do Parque Mundo Novo" className="aspect-[4/5] max-h-[620px] w-full object-cover sm:aspect-[4/3] lg:aspect-[4/5]">
-                <source src="/videos/elevador-home.mp4" type="video/mp4" />
-                Seu navegador não suporta a reprodução de vídeo.
-              </video>
+              <video autoPlay muted loop playsInline preload="metadata" poster="/fotos/elevador-novo.png" aria-label={t("Conheça o Elevador Panorâmico do Parque Mundo Novo")} className="aspect-[4/5] max-h-[620px] w-full object-cover sm:aspect-[4/3] lg:aspect-[4/5]">
+                <source src="/videos/elevador-home.mp4" type="video/mp4" />{t("Seu navegador não suporta a reprodução de vídeo.")}</video>
               <div className="pointer-events-none absolute inset-x-4 bottom-16 rounded-2xl border border-white/20 bg-emerald-950/75 p-4 backdrop-blur-md sm:inset-x-6 sm:p-5">
-                <p className="text-xs font-bold uppercase tracking-widest text-emerald-200">Serra Catarinense</p>
-                <p className="mt-1 text-xl font-black sm:text-2xl">Elevador Panorâmico</p>
-                <p className="mt-1 text-sm text-white/85">Uma nova vista da Cascata do Avencal.</p>
+                <p className="text-xs font-bold uppercase tracking-widest text-emerald-200">{t("Serra Catarinense")}</p>
+                <p className="mt-1 text-xl font-black sm:text-2xl">{t("Elevador Panorâmico")}</p>
+                <p className="mt-1 text-sm text-white/85">{t("Uma nova vista da Cascata do Avencal.")}</p>
               </div>
             </div>
           </div>
-          <nav aria-label="Informações para sua visita" className="grid grid-cols-1 gap-3 border-t border-white/10 py-6 sm:grid-cols-2 lg:grid-cols-4">
+          <nav aria-label={t("Informações para sua visita")} className="grid grid-cols-1 gap-3 border-t border-white/10 py-6 sm:grid-cols-2 lg:grid-cols-4">
                 <a
 
 
@@ -2311,15 +2282,7 @@ export default function IngressosPage() {
 
 
 
-                >
-
-
-
-                  Conheça o Parque
-
-
-
-                </a>
+                >{t("Conheça o Parque")}</a>
 
 
 
@@ -2335,15 +2298,7 @@ export default function IngressosPage() {
 
 
 
-                >
-
-
-
-                  Planeje sua Visita
-
-
-
-                </a>
+                >{t("Planeje sua Visita")}</a>
 
 
 
@@ -2395,11 +2350,11 @@ export default function IngressosPage() {
 
 
 
-                    ? "Ocultar localização"
+                    ? t("Ocultar localização")
 
 
 
-                    : "Como chegar"}
+                    : t("Como chegar")}
 
 
 
@@ -2439,15 +2394,7 @@ export default function IngressosPage() {
 
 
 
-                >
-
-
-
-                  🔍 Reenviar Ingresso
-
-
-
-                </button>
+                >{t("🔍 Reenviar Ingresso")}</button>
 
 
 
@@ -2488,23 +2435,7 @@ export default function IngressosPage() {
 
 
 
-                  <p className="mt-2 text-sm text-white/85">
-
-
-
-                    Clique no botão
-
-
-
-                    abaixo para abrir a
-
-
-
-                    rota no Google Maps.
-
-
-
-                  </p>
+                  <p className="mt-2 text-sm text-white/85">{t("Clique no botão abaixo para abrir a rota no Google Maps.")}</p>
 
 
 
@@ -2528,19 +2459,7 @@ export default function IngressosPage() {
 
 
 
-                  >
-
-
-
-                    📍 Abrir no Google
-
-
-
-                    Maps
-
-
-
-                  </a>
+                  >{t("📍 Abrir no Google Maps")}</a>
 
 
 
@@ -2581,15 +2500,7 @@ export default function IngressosPage() {
 
 
 
-              <h3 className="text-xl font-black">
-
-
-
-                Reenviar meu Ingresso
-
-
-
-              </h3>
+              <h3 className="text-xl font-black">{t("Reenviar meu Ingresso")}</h3>
 
 
 
@@ -2689,15 +2600,7 @@ export default function IngressosPage() {
 
 
 
-                >
-
-
-
-                  Código ou ID do Pedido
-
-
-
-                </label>
+                >{t("Código ou ID do Pedido")}</label>
 
 
 
@@ -2737,7 +2640,7 @@ export default function IngressosPage() {
 
 
 
-                  placeholder="Ex: 67394abc..."
+                  placeholder={t("Ex: 67394abc...")}
 
 
 
@@ -2785,7 +2688,7 @@ export default function IngressosPage() {
 
 
 
-                  {mensagemReenvio.texto}
+                  {t(mensagemReenvio.texto)}
 
 
 
@@ -2849,15 +2752,7 @@ export default function IngressosPage() {
 
 
 
-                >
-
-
-
-                  Cancelar
-
-
-
-                </button>
+                >{t("Cancelar")}</button>
 
 
 
@@ -2893,11 +2788,11 @@ export default function IngressosPage() {
 
 
 
-                    ? "Enviando..."
+                    ? t("Enviando...")
 
 
 
-                    : "Enviar por E-mail"}
+                    : t("Enviar por E-mail")}
 
 
 
@@ -2953,7 +2848,7 @@ export default function IngressosPage() {
 
 
 
-                key={item.titulo}
+                key={t(item.titulo)}
 
 
 
@@ -2981,7 +2876,7 @@ export default function IngressosPage() {
 
 
 
-                  {item.titulo}
+                  {t(item.titulo)}
 
 
 
@@ -2993,7 +2888,7 @@ export default function IngressosPage() {
 
 
 
-                  {item.texto}
+                  {t(item.texto)}
 
 
 
@@ -3037,15 +2932,7 @@ export default function IngressosPage() {
 
 
 
-          <p className="text-sm font-black uppercase tracking-[0.3em] text-emerald-300">
-
-
-
-            Visite Urubici
-
-
-
-          </p>
+          <p className="text-sm font-black uppercase tracking-[0.3em] text-emerald-300">{t("Visite Urubici")}</p>
 
 
 
@@ -3057,63 +2944,17 @@ export default function IngressosPage() {
 
 
 
-              <h2 className="text-3xl font-black leading-tight text-white md:text-4xl">
+              <h2 className="text-3xl font-black leading-tight text-white md:text-4xl">{t("Ingressos para o Parque Mundo Novo e Cascata do Avencal")}</h2>
 
 
 
-                Ingressos para o Parque Mundo Novo e Cascata do Avencal
+              <p className="mt-5 text-base leading-relaxed text-emerald-50/80 md:text-lg">{t("Planeje sua visita ao Parque Mundo Novo, em Urubici/SC, e compre seu ingresso pelo site oficial. O parque reúne cachoeiras, mirantes, trilhas, camping, estrutura para famílias e paisagens da Serra Catarinense.")}</p>
 
 
 
-              </h2>
+              <p className="mt-4 text-base leading-relaxed text-emerald-50/80 md:text-lg">{t("A Cascata do Avencal é um dos destaques da visita. Para quem deseja uma experiência diferente, o Elevador Panorâmico possui ingresso próprio e oferece uma vista privilegiada da paisagem.")}</p>
 
-
-
-              <p className="mt-5 text-base leading-relaxed text-emerald-50/80 md:text-lg">
-
-
-
-                Planeje sua visita ao Parque Mundo Novo, em Urubici/SC, e compre
-
-
-
-                seu ingresso pelo site oficial. O parque reúne cachoeiras,
-
-
-
-                mirantes, trilhas, camping, estrutura para famílias e paisagens
-
-
-
-                da Serra Catarinense.
-
-
-
-              </p>
-
-
-
-              <p className="mt-4 text-base leading-relaxed text-emerald-50/80 md:text-lg">
-
-
-
-                A Cascata do Avencal é um dos destaques da visita. Para quem
-
-
-
-                deseja uma experiência diferente, o Elevador Panorâmico possui
-
-
-
-                ingresso próprio e oferece uma vista privilegiada da paisagem.
-
-
-
-              </p>
-
-              <a href="/o-que-fazer-em-urubici" className="mt-4 inline-block font-semibold text-emerald-200 underline underline-offset-4 hover:text-white focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4">
-                Veja o que fazer em Urubici: Cascata do Avencal e mirantes
-              </a>
+              <a href="/o-que-fazer-em-urubici" className="mt-4 inline-block font-semibold text-emerald-200 underline underline-offset-4 hover:text-white focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4">{t("Veja o que fazer em Urubici: Cascata do Avencal e mirantes")}</a>
 
 
 
@@ -3137,15 +2978,7 @@ export default function IngressosPage() {
 
 
 
-              >
-
-
-
-                🎟️ Comprar ingresso do parque
-
-
-
-              </a>
+              >{t("🎟️ Comprar ingresso do parque")}</a>
 
 
 
@@ -3165,7 +2998,7 @@ export default function IngressosPage() {
 
 
 
-                {vendasElevadorSuspensas() ? "Elevador — informações da manutenção" : "🚠 Ingresso do Elevador Panorâmico"}
+                {vendasElevadorSuspensas() ? t("Elevador — informações da manutenção") : t("🚠 Ingresso do Elevador Panorâmico")}
 
 
 
@@ -3229,27 +3062,11 @@ export default function IngressosPage() {
 
 
 
-              <span className="rounded-full border border-yellow-300/30 bg-yellow-400/15 px-4 py-2 text-xs font-black uppercase tracking-[0.2em] text-yellow-100">
+              <span className="rounded-full border border-yellow-300/30 bg-yellow-400/15 px-4 py-2 text-xs font-black uppercase tracking-[0.2em] text-yellow-100">{t("⭐ Experiência única")}</span>
 
 
 
-                ⭐ Experiência única
-
-
-
-              </span>
-
-
-
-              <span className="rounded-full border border-cyan-300/30 bg-cyan-400/15 px-4 py-2 text-xs font-black uppercase tracking-[0.2em] text-cyan-100">
-
-
-
-                100 metros de altura
-
-
-
-              </span>
+              <span className="rounded-full border border-cyan-300/30 bg-cyan-400/15 px-4 py-2 text-xs font-black uppercase tracking-[0.2em] text-cyan-100">{t("100 metros de altura")}</span>
 
 
 
@@ -3257,63 +3074,11 @@ export default function IngressosPage() {
 
 
 
-            <h2 className="mx-auto mt-6 max-w-5xl text-4xl font-black leading-tight text-white md:text-6xl">
+            <h2 className="mx-auto mt-6 max-w-5xl text-4xl font-black leading-tight text-white md:text-6xl">{t("O primeiro Elevador Panorâmico da América Latina com 100 metros de altura")}</h2>
 
 
 
-              O primeiro Elevador
-
-
-
-              Panorâmico da América
-
-
-
-              Latina com 100 metros
-
-
-
-              de altura
-
-
-
-            </h2>
-
-
-
-            <p className="mx-auto mt-6 max-w-3xl text-lg leading-relaxed text-emerald-50/80 md:text-xl">
-
-
-
-              Viva uma experiência
-
-
-
-              única no Parque Mundo
-
-
-
-              Novo e contemple a
-
-
-
-              Cascata do Avencal e as
-
-
-
-              paisagens da Serra
-
-
-
-              Catarinense de um ponto
-
-
-
-              de vista inesquecível.
-
-
-
-            </p>
+            <p className="mx-auto mt-6 max-w-3xl text-lg leading-relaxed text-emerald-50/80 md:text-xl">{t("Viva uma experiência única no Parque Mundo Novo e contemple a Cascata do Avencal e as paisagens da Serra Catarinense de um ponto de vista inesquecível.")}</p>
 
 
 
@@ -3401,35 +3166,11 @@ export default function IngressosPage() {
 
 
 
-                  <p className="text-sm font-black uppercase tracking-[0.3em] text-cyan-300">
+                  <p className="text-sm font-black uppercase tracking-[0.3em] text-cyan-300">{t("Elevador Panorâmico")}</p>
 
 
 
-                    Elevador Panorâmico
-
-
-
-                  </p>
-
-
-
-                  <h3 className="mt-3 text-4xl font-black leading-tight">
-
-
-
-                    Uma experiência
-
-
-
-                    impressionante em
-
-
-
-                    Urubici
-
-
-
-                  </h3>
+                  <h3 className="mt-3 text-4xl font-black leading-tight">{t("Uma experiência impressionante em Urubici")}</h3>
 
 
 
@@ -3437,63 +3178,19 @@ export default function IngressosPage() {
 
 
 
-                    <p>
+                    <p>{t("📏 100 metros de altura")}</p>
 
 
 
-                      📏 100 metros de
+                    <p>{t("🌄 Vista panorâmica")}</p>
 
 
 
-                      altura
+                    <p>{t("💧 Cascata do Avencal")}</p>
 
 
 
-                    </p>
-
-
-
-                    <p>
-
-
-
-                      🌄 Vista panorâmica
-
-
-
-                    </p>
-
-
-
-                    <p>
-
-
-
-                      💧 Cascata do
-
-
-
-                      Avencal
-
-
-
-                    </p>
-
-
-
-                    <p>
-
-
-
-                      📸 Cenário
-
-
-
-                      inesquecível
-
-
-
-                    </p>
+                    <p>{t("📸 Cenário inesquecível")}</p>
 
 
 
@@ -3501,35 +3198,7 @@ export default function IngressosPage() {
 
 
 
-                  <div className="mt-5 rounded-xl border border-orange-300/30 bg-orange-500/15 p-3 text-sm font-semibold leading-relaxed text-orange-50">
-
-
-
-                    ⚠️ O ingresso do
-
-
-
-                    Elevador Panorâmico
-
-
-
-                    é vendido
-
-
-
-                    separadamente do
-
-
-
-                    ingresso de entrada
-
-
-
-                    do Parque Mundo Novo.
-
-
-
-                  </div>
+                  <div className="mt-5 rounded-xl border border-orange-300/30 bg-orange-500/15 p-3 text-sm font-semibold leading-relaxed text-orange-50">{t("⚠️ O ingresso do Elevador Panorâmico é vendido separadamente do ingresso de entrada do Parque Mundo Novo.")}</div>
 
 
 
@@ -3573,15 +3242,7 @@ export default function IngressosPage() {
 
 
 
-                      {vendasElevadorSuspensas() ? "Elevador em manutenção" : "🎟️ Comprar ingresso"}
-
-
-
-                      do Elevador
-
-
-
-                    </button>
+                      {vendasElevadorSuspensas() ? t("Elevador em manutenção") : t("🎟️ Comprar ingresso")}{t("do Elevador")}</button>
 
 
 
@@ -3589,7 +3250,7 @@ export default function IngressosPage() {
 
 
 
-                      {vendasElevadorSuspensas() ? "Vendas suspensas" : "R$ 75,00"}
+                      {vendasElevadorSuspensas() ? t("Vendas suspensas") : "R$ 75,00"}
 
 
 
@@ -3621,35 +3282,11 @@ export default function IngressosPage() {
 
 
 
-                <p className="text-xs font-black uppercase tracking-[0.3em] text-cyan-300">
+                <p className="text-xs font-black uppercase tracking-[0.3em] text-cyan-300">{t("Elevador Panorâmico")}</p>
 
 
 
-                  Elevador Panorâmico
-
-
-
-                </p>
-
-
-
-                <h3 className="mt-3 text-3xl font-black leading-tight text-white">
-
-
-
-                  Uma experiência
-
-
-
-                  impressionante em
-
-
-
-                  Urubici
-
-
-
-                </h3>
+                <h3 className="mt-3 text-3xl font-black leading-tight text-white">{t("Uma experiência impressionante em Urubici")}</h3>
 
 
 
@@ -3657,55 +3294,19 @@ export default function IngressosPage() {
 
 
 
-                  <div className="rounded-xl bg-white/10 p-3">
+                  <div className="rounded-xl bg-white/10 p-3">{t("📏 100 metros")}</div>
 
 
 
-                    📏 100 metros
+                  <div className="rounded-xl bg-white/10 p-3">{t("🌄 Vista panorâmica")}</div>
 
 
 
-                  </div>
+                  <div className="rounded-xl bg-white/10 p-3">{t("💧 Cascata do Avencal")}</div>
 
 
 
-                  <div className="rounded-xl bg-white/10 p-3">
-
-
-
-                    🌄 Vista panorâmica
-
-
-
-                  </div>
-
-
-
-                  <div className="rounded-xl bg-white/10 p-3">
-
-
-
-                    💧 Cascata do Avencal
-
-
-
-                  </div>
-
-
-
-                  <div className="rounded-xl bg-white/10 p-3">
-
-
-
-                    📸 Cenário
-
-
-
-                    inesquecível
-
-
-
-                  </div>
+                  <div className="rounded-xl bg-white/10 p-3">{t("📸 Cenário inesquecível")}</div>
 
 
 
@@ -3713,31 +3314,7 @@ export default function IngressosPage() {
 
 
 
-                <div className="mt-5 rounded-xl border border-orange-300/30 bg-orange-500/15 p-4 text-sm font-semibold leading-relaxed text-orange-50">
-
-
-
-                  ⚠️ O ingresso do
-
-
-
-                  Elevador Panorâmico é
-
-
-
-                  vendido separadamente
-
-
-
-                  do ingresso de entrada
-
-
-
-                  do Parque Mundo Novo.
-
-
-
-                </div>
+                <div className="mt-5 rounded-xl border border-orange-300/30 bg-orange-500/15 p-4 text-sm font-semibold leading-relaxed text-orange-50">{t("⚠️ O ingresso do Elevador Panorâmico é vendido separadamente do ingresso de entrada do Parque Mundo Novo.")}</div>
 
 
 
@@ -3777,7 +3354,7 @@ export default function IngressosPage() {
 
 
 
-                  {vendasElevadorSuspensas() ? "Elevador em manutenção" : "🎟️ Comprar ingresso do Elevador"}
+                  {vendasElevadorSuspensas() ? t("Elevador em manutenção") : t("🎟️ Comprar ingresso do Elevador")}
 
 
 
@@ -3789,7 +3366,7 @@ export default function IngressosPage() {
 
 
 
-                  {vendasElevadorSuspensas() ? "Vendas suspensas" : "R$ 75,00"}
+                  {vendasElevadorSuspensas() ? t("Vendas suspensas") : "R$ 75,00"}
 
 
 
@@ -3829,39 +3406,11 @@ export default function IngressosPage() {
 
 
 
-              <h3 className="mt-4 text-xl font-black">
+              <h3 className="mt-4 text-xl font-black">{t("Marco na América Latina")}</h3>
 
 
 
-                Marco na América Latina
-
-
-
-              </h3>
-
-
-
-              <p className="mt-3 text-sm leading-relaxed text-emerald-50/75">
-
-
-
-                O primeiro Elevador
-
-
-
-                Panorâmico da América
-
-
-
-                Latina com 100 metros de
-
-
-
-                altura.
-
-
-
-              </p>
+              <p className="mt-3 text-sm leading-relaxed text-emerald-50/75">{t("O primeiro Elevador Panorâmico da América Latina com 100 metros de altura.")}</p>
 
 
 
@@ -3885,39 +3434,11 @@ export default function IngressosPage() {
 
 
 
-              <h3 className="mt-4 text-xl font-black">
+              <h3 className="mt-4 text-xl font-black">{t("Paisagem privilegiada")}</h3>
 
 
 
-                Paisagem privilegiada
-
-
-
-              </h3>
-
-
-
-              <p className="mt-3 text-sm leading-relaxed text-emerald-50/75">
-
-
-
-                Uma nova perspectiva da
-
-
-
-                Cascata do Avencal e das
-
-
-
-                montanhas da Serra
-
-
-
-                Catarinense.
-
-
-
-              </p>
+              <p className="mt-3 text-sm leading-relaxed text-emerald-50/75">{t("Uma nova perspectiva da Cascata do Avencal e das montanhas da Serra Catarinense.")}</p>
 
 
 
@@ -3941,15 +3462,7 @@ export default function IngressosPage() {
 
 
 
-              <h3 className="mt-4 text-xl font-black">
-
-
-
-                Ingresso exclusivo
-
-
-
-              </h3>
+              <h3 className="mt-4 text-xl font-black">{t("Ingresso exclusivo")}</h3>
 
 
 
@@ -3957,7 +3470,7 @@ export default function IngressosPage() {
 
 
 
-                {vendasElevadorSuspensas() ? "O Elevador está em manutenção e não está à venda." : "Ingressos do Elevador disponíveis apenas para visitas até domingo, 13/12."}
+                {vendasElevadorSuspensas() ? t("O Elevador está em manutenção e não está à venda.") : t("Ingressos do Elevador disponíveis apenas para visitas até domingo, 13/12.")}
 
 
 
@@ -4013,31 +3526,11 @@ export default function IngressosPage() {
 
 
 
-            <p className="text-sm font-black uppercase tracking-[0.3em] text-emerald-300">
+            <p className="text-sm font-black uppercase tracking-[0.3em] text-emerald-300">{t("Conheça o Parque")}</p>
 
 
 
-              Conheça o Parque
-
-
-
-            </p>
-
-
-
-            <h2 className="mt-4 text-4xl font-black leading-tight md:text-5xl">
-
-
-
-              Um destino completo em
-
-
-
-              meio à natureza.
-
-
-
-            </h2>
+            <h2 className="mt-4 text-4xl font-black leading-tight md:text-5xl">{t("Um destino completo em meio à natureza.")}</h2>
 
 
 
@@ -4045,51 +3538,7 @@ export default function IngressosPage() {
 
 
 
-          <div className="rounded-[2rem] border border-white/10 bg-white/[0.06] p-6 text-lg leading-relaxed text-emerald-50/85 shadow-2xl">
-
-
-
-            O Parque Mundo Novo reúne
-
-
-
-            paisagens naturais,
-
-
-
-            cachoeiras, mirantes,
-
-
-
-            restaurante, camping e
-
-
-
-            atrações para visitantes
-
-
-
-            que desejam aproveitar o
-
-
-
-            melhor da Serra
-
-
-
-            Catarinense. O parque
-
-
-
-            também é Pet Friendly e o
-
-
-
-            camping aceita motorhomes.
-
-
-
-          </div>
+          <div className="rounded-[2rem] border border-white/10 bg-white/[0.06] p-6 text-lg leading-relaxed text-emerald-50/85 shadow-2xl">{t("O Parque Mundo Novo reúne paisagens naturais, cachoeiras, mirantes, restaurante, camping e atrações para visitantes que desejam aproveitar o melhor da Serra Catarinense. O parque também é Pet Friendly e o camping aceita motorhomes.")}</div>
 
 
 
@@ -4117,63 +3566,15 @@ export default function IngressosPage() {
 
 
 
-          <p className="text-sm font-black uppercase tracking-[0.3em] text-emerald-300">
+          <p className="text-sm font-black uppercase tracking-[0.3em] text-emerald-300">{t("Atrações")}</p>
 
 
 
-            Atrações
+          <h2 className="mt-4 text-4xl font-black md:text-5xl">{t("O que você encontra no parque")}</h2>
 
 
 
-          </p>
-
-
-
-          <h2 className="mt-4 text-4xl font-black md:text-5xl">
-
-
-
-            O que você encontra no
-
-
-
-            parque
-
-
-
-          </h2>
-
-
-
-          <p className="mt-4 max-w-3xl text-base leading-relaxed text-emerald-50/75">
-
-
-
-            Natureza, aventura,
-
-
-
-            estrutura para famílias e
-
-
-
-            experiências para
-
-
-
-            aproveitar em um dos
-
-
-
-            destinos mais bonitos da
-
-
-
-            Serra Catarinense.
-
-
-
-          </p>
+          <p className="mt-4 max-w-3xl text-base leading-relaxed text-emerald-50/75">{t("Natureza, aventura, estrutura para famílias e experiências para aproveitar em um dos destinos mais bonitos da Serra Catarinense.")}</p>
 
 
 
@@ -4193,7 +3594,7 @@ export default function IngressosPage() {
 
 
 
-                  key={item.titulo}
+                  key={t(item.titulo)}
 
 
 
@@ -4209,7 +3610,7 @@ export default function IngressosPage() {
                     <>
                       <img
                         src={item.imagem}
-                        alt={item.titulo === "Área Kids" ? "Ilustração infantil simbólica, sem representar as instalações do parque" : `${item.titulo} no Parque Mundo Novo em Urubici`}
+                        alt={item.titulo === "Área Kids" ? t("Ilustração infantil simbólica, sem representar as instalações do parque") : `${item.titulo} no Parque Mundo Novo em Urubici`}
                         className="absolute inset-0 h-full w-full object-cover transition duration-700 group-hover:scale-110"
                       />
                       <div className="absolute inset-0 bg-gradient-to-t from-black via-black/55 to-black/10" />
@@ -4237,14 +3638,14 @@ export default function IngressosPage() {
 
 
                     {item.titulo === "Área Kids" && (
-                      <span className="mb-2 self-start rounded-full bg-black/70 px-3 py-1 text-xs font-semibold text-white">Imagem ilustrativa</span>
+                      <span className="mb-2 self-start rounded-full bg-black/70 px-3 py-1 text-xs font-semibold text-white">{t("Imagem ilustrativa")}</span>
                     )}
 
                     <h3 className="text-xl font-black text-white">
 
 
 
-                      {item.titulo}
+                      {t(item.titulo)}
 
 
 
@@ -4254,7 +3655,7 @@ export default function IngressosPage() {
 
                     {item.texto && (
                       <p className="mt-3 text-sm leading-relaxed text-white/85">
-                        {item.texto}
+                        {t(item.texto)}
                       </p>
                     )}
 
@@ -4328,55 +3729,15 @@ export default function IngressosPage() {
 
 
 
-                <p className="text-sm font-black uppercase tracking-[0.3em] text-emerald-300">
+                <p className="text-sm font-black uppercase tracking-[0.3em] text-emerald-300">{t("🐾 Parque Pet Friendly")}</p>
 
 
 
-                  🐾 Parque Pet Friendly
+                <h2 className="mt-4 text-4xl font-black leading-tight text-white md:text-5xl">{t("Vai trazer seu pet?")}</h2>
 
 
 
-                </p>
-
-
-
-                <h2 className="mt-4 text-4xl font-black leading-tight text-white md:text-5xl">
-
-
-
-                  Vai trazer seu pet?
-
-
-
-                </h2>
-
-
-
-                <p className="mt-5 max-w-xl text-lg leading-relaxed text-emerald-50/85">
-
-
-
-                  Amamos receber o seu pet! Para
-
-
-
-                  garantir a segurança e o
-
-
-
-                  bem-estar de todos, algumas
-
-
-
-                  regras devem ser seguidas
-
-
-
-                  durante a visita.
-
-
-
-                </p>
+                <p className="mt-5 max-w-xl text-lg leading-relaxed text-emerald-50/85">{t("Amamos receber o seu pet! Para garantir a segurança e o bem-estar de todos, algumas regras devem ser seguidas durante a visita.")}</p>
 
 
 
@@ -4392,15 +3753,7 @@ export default function IngressosPage() {
 
 
 
-                  <p className="text-sm font-black uppercase tracking-[0.2em] text-emerald-700">
-
-
-
-                    🐶 Todos os cães
-
-
-
-                  </p>
+                  <p className="text-sm font-black uppercase tracking-[0.2em] text-emerald-700">{t("🐶 Todos os cães")}</p>
 
 
 
@@ -4424,15 +3777,7 @@ export default function IngressosPage() {
 
 
 
-                      <span>
-
-
-
-                        Sempre em guia curta.
-
-
-
-                      </span>
+                      <span>{t("Sempre em guia curta.")}</span>
 
 
 
@@ -4456,23 +3801,7 @@ export default function IngressosPage() {
 
 
 
-                      <span>
-
-
-
-                        Sob controle do tutor
-
-
-
-                        durante toda a permanência
-
-
-
-                        no parque.
-
-
-
-                      </span>
+                      <span>{t("Sob controle do tutor durante toda a permanência no parque.")}</span>
 
 
 
@@ -4492,15 +3821,7 @@ export default function IngressosPage() {
 
 
 
-                  <p className="text-sm font-black uppercase tracking-[0.2em] text-amber-800">
-
-
-
-                    🐕 Pit bull e raças derivadas
-
-
-
-                  </p>
+                  <p className="text-sm font-black uppercase tracking-[0.2em] text-amber-800">{t("🐕 Pit bull e raças derivadas")}</p>
 
 
 
@@ -4524,15 +3845,7 @@ export default function IngressosPage() {
 
 
 
-                      <span>
-
-
-
-                        Guia com enforcador.
-
-
-
-                      </span>
+                      <span>{t("Guia com enforcador.")}</span>
 
 
 
@@ -4556,19 +3869,7 @@ export default function IngressosPage() {
 
 
 
-                      <span>
-
-
-
-                        Focinheira adequada ao
-
-
-
-                        porte.
-
-
-
-                      </span>
+                      <span>{t("Focinheira adequada ao porte.")}</span>
 
 
 
@@ -4592,19 +3893,7 @@ export default function IngressosPage() {
 
 
 
-                      <span>
-
-
-
-                        Conduzidos por pessoa
-
-
-
-                        maior de 18 anos.
-
-
-
-                      </span>
+                      <span>{t("Conduzidos por pessoa maior de 18 anos.")}</span>
 
 
 
@@ -4628,23 +3917,7 @@ export default function IngressosPage() {
 
 
 
-            <div className="border-t border-white/10 bg-black/15 px-6 py-4 text-center text-xs font-semibold leading-relaxed text-emerald-50/70 md:px-10">
-
-
-
-              Base legal informada pelo parque:
-
-
-
-              Lei nº 14.204/2007 e Decreto nº
-
-
-
-              1.047/2025 (SC).
-
-
-
-            </div>
+            <div className="border-t border-white/10 bg-black/15 px-6 py-4 text-center text-xs font-semibold leading-relaxed text-emerald-50/70 md:px-10">{t("Base legal informada pelo parque: Lei nº 14.204/2007 e Decreto nº 1.047/2025 (SC).")}</div>
 
 
 
@@ -4692,115 +3965,53 @@ export default function IngressosPage() {
 
 
 
-            <p className="text-sm font-black uppercase tracking-[0.3em] text-emerald-300">
+            <p className="text-sm font-black uppercase tracking-[0.3em] text-emerald-300">{t("Ingressos Online")}</p>
 
 
 
-              Ingressos Online
+            <h2 className="mt-4 text-4xl font-black text-white md:text-5xl">{t("Informações importantes para sua visita")}</h2>
 
 
 
-            </p>
-
-
-
-            <h2 className="mt-4 text-4xl font-black text-white md:text-5xl">
-
-
-
-              Informações importantes para sua visita
-
-
-
-            </h2>
-
-
-
-            <p className="mt-5 text-lg leading-relaxed text-emerald-50/80">
-
-
-
-              Escolha sua experiência em Urubici, compre pelo site oficial,
-
-
-
-              receba seu QR Code por e-mail e apresente na portaria pelo celular.
-
-
-
-            </p>
+            <p className="mt-5 text-lg leading-relaxed text-emerald-50/80">{t("Escolha sua experiência em Urubici, compre pelo site oficial, receba seu QR Code por e-mail e apresente na portaria pelo celular.")}</p>
 
 
 
             <div className="mt-6 rounded-2xl border-2 border-emerald-300 bg-emerald-950 p-5 text-left shadow-xl" role="note">
-              <p className="text-xl font-black text-emerald-200">👶 Crianças até 10 anos completos: GRATUITO</p>
-              <p className="mt-2 text-sm font-semibold leading-relaxed text-white md:text-base">A entrada no Parque Mundo Novo, o camping e o Elevador Panorâmico são gratuitos para crianças até 10 anos completos. A partir de 11 anos, os valores normais são aplicados.</p>
+              <p className="text-xl font-black text-emerald-200">{t("👶 Crianças até 10 anos completos: GRATUITO")}</p>
+              <p className="mt-2 text-sm font-semibold leading-relaxed text-white md:text-base">{t("A entrada no Parque Mundo Novo, o camping e o Elevador Panorâmico são gratuitos para crianças até 10 anos completos. A partir de 11 anos, os valores normais são aplicados.")}</p>
             </div>
 
         <PromocaoElevador />
 
             {/* Novo ponto de venda permanente no Centro de Urubici */}
             <div className="mt-6 rounded-2xl border-2 border-emerald-300 bg-emerald-950 p-6 text-left shadow-2xl">
-              <p className="text-xs font-black uppercase tracking-[0.2em] text-emerald-300">
-                📍 Novo ponto de venda permanente
-              </p>
-              <h3 className="mt-2 text-2xl font-black text-white">
-                Ingressos também no Centro de Urubici!
-              </h3>
+              <p className="text-xs font-black uppercase tracking-[0.2em] text-emerald-300">{t("📍 Novo ponto de venda permanente")}</p>
+              <h3 className="mt-2 text-2xl font-black text-white">{t("Ingressos também no Centro de Urubici!")}</h3>
               <p className="mt-3 text-base font-semibold leading-relaxed text-white/90">
                 Avenida Adolfo Konder, 2177 — Centro, Urubici/SC.
-                <span className="mt-1 block text-emerald-200">Em frente ao Urubici Parque Hotel.</span>
+                <span className="mt-1 block text-emerald-200">{t("Em frente ao Urubici Parque Hotel.")}</span>
               </p>
-              <p className="mt-2 text-sm text-white/75">
-                Você também pode comprar na bilheteria do parque ou aqui no site oficial.
-              </p>
+              <p className="mt-2 text-sm text-white/75">{t("Você também pode comprar na bilheteria do parque ou aqui no site oficial.")}</p>
               <a
                 href="https://www.google.com/maps/search/?api=1&query=Avenida%20Adolfo%20Konder%202177%20Urubici%20SC"
                 target="_blank"
                 rel="noopener noreferrer"
                 className="mt-5 inline-flex w-full items-center justify-center rounded-xl bg-emerald-400 px-5 py-3 font-black text-emerald-950 shadow-lg transition hover:bg-emerald-300 sm:w-auto"
-              >
-                📍 Como chegar ao ponto de venda ↗
-              </a>
+              >{t("📍 Como chegar ao ponto de venda ↗")}</a>
             </div>
 
             {/* Alerta reforçado: animação discreta e acessível */}
             <div role="alert" className="mt-6 rounded-2xl border-4 border-red-500 bg-red-50 p-5 text-left text-red-950 shadow-[0_0_28px_rgba(239,68,68,0.4)] motion-safe:animate-pulse">
               <p className="flex items-center gap-3 text-lg font-black text-red-800 md:text-xl">
-                <span aria-hidden="true" className="inline-block motion-safe:animate-pulse text-3xl">🚨</span>
-                ATENÇÃO ANTES DE COMPRAR!
-              </p>
-              <p className="mt-3 text-base font-black">
-                Vai fazer Tirolesa, Salto do Pêndulo ou Skybike?
-              </p>
-              <p className="mt-2 text-sm font-semibold leading-relaxed md:text-base">
-                Algumas atividades da Natural Extremo podem já incluir a entrada no Parque Mundo Novo.
-              </p>
-              <p className="mt-3 rounded-xl bg-red-100 p-3 text-sm font-black leading-relaxed md:text-base">
-                CONFIRME PRIMEIRO com a Natural Extremo as condições da atividade escolhida, antes de comprar o ingresso do parque separadamente.
-              </p>
-              <p className="mt-3 text-sm font-bold">
-                Evite pagar duas vezes pelo mesmo acesso!
-              </p>
+                <span aria-hidden="true" className="inline-block motion-safe:animate-pulse text-3xl">🚨</span>{t("ATENÇÃO ANTES DE COMPRAR!")}</p>
+              <p className="mt-3 text-base font-black">{t("Vai fazer Tirolesa, Salto do Pêndulo ou Skybike?")}</p>
+              <p className="mt-2 text-sm font-semibold leading-relaxed md:text-base">{t("Algumas atividades da Natural Extremo podem já incluir a entrada no Parque Mundo Novo.")}</p>
+              <p className="mt-3 rounded-xl bg-red-100 p-3 text-sm font-black leading-relaxed md:text-base">{t("CONFIRME PRIMEIRO com a Natural Extremo as condições da atividade escolhida, antes de comprar o ingresso do parque separadamente.")}</p>
+              <p className="mt-3 text-sm font-bold">{t("Evite pagar duas vezes pelo mesmo acesso!")}</p>
             </div>
 
-            <div className="mt-4 rounded-2xl border border-yellow-200/30 bg-yellow-400/15 p-4 text-left text-sm font-semibold leading-relaxed text-yellow-50">
-
-
-
-              ℹ️ Antes de finalizar sua compra, leia também as informações sobre
-
-
-
-              validade do ingresso, política de cancelamento, camping,
-
-
-
-              estacionamento e demais serviços operados por parceiros.
-
-
-
-            </div>
+            <div className="mt-4 rounded-2xl border border-yellow-200/30 bg-yellow-400/15 p-4 text-left text-sm font-semibold leading-relaxed text-yellow-50">{t("ℹ️ Antes de finalizar sua compra, leia também as informações sobre validade do ingresso, política de cancelamento, camping, estacionamento e demais serviços operados por parceiros.")}</div>
 
 
 
@@ -4847,27 +4058,11 @@ export default function IngressosPage() {
 
 
 
-          <p className="text-sm font-black uppercase tracking-[0.3em] text-emerald-600">
+          <p className="text-sm font-black uppercase tracking-[0.3em] text-emerald-600">{t("Planeje sua Visita")}</p>
 
 
 
-            Planeje sua Visita
-
-
-
-          </p>
-
-
-
-          <h2 className="mt-4 text-4xl font-black md:text-5xl">
-
-
-
-            Informações Úteis
-
-
-
-          </h2>
+          <h2 className="mt-4 text-4xl font-black md:text-5xl">{t("Informações Úteis")}</h2>
 
 
 
@@ -4887,7 +4082,7 @@ export default function IngressosPage() {
 
 
 
-                  key={item.titulo}
+                  key={t(item.titulo)}
 
 
 
@@ -4915,7 +4110,7 @@ export default function IngressosPage() {
 
 
 
-                    {item.titulo}
+                    {t(item.titulo)}
 
 
 
@@ -4927,7 +4122,7 @@ export default function IngressosPage() {
 
 
 
-                    {item.texto}
+                    {t(item.texto)}
 
 
 
@@ -4955,35 +4150,11 @@ export default function IngressosPage() {
 
 
 
-            <p>
+            <p>{t("Passados os 7 dias ou após a utilização do ingresso, não é possível solicitar reembolso.")}</p>
 
 
 
-              Passados os 7 dias ou
-
-
-
-              após a utilização do
-
-
-
-              ingresso, não é possível
-
-
-
-              solicitar reembolso.
-
-
-
-            </p>
-
-
-
-            <p className="mt-2">
-
-
-
-              Entre em contato pelo{" "}
+            <p className="mt-2">{t("Entre em contato pelo")}{" "}
 
 
 
@@ -5019,43 +4190,7 @@ export default function IngressosPage() {
 
 
 
-              </a>{" "}
-
-
-
-              informando o número do
-
-
-
-              pedido. O reembolso é
-
-
-
-              feito pelo mesmo meio de
-
-
-
-              pagamento utilizado na
-
-
-
-              compra e pode levar
-
-
-
-              alguns dias úteis,
-
-
-
-              conforme prazo do banco
-
-
-
-              ou operadora.
-
-
-
-            </p>
+              </a>{" "}{t("informando o número do pedido. O reembolso é feito pelo mesmo meio de pagamento utilizado na compra e pode levar alguns dias úteis, conforme prazo do banco ou operadora.")}</p>
 
 
 
@@ -5087,15 +4222,7 @@ export default function IngressosPage() {
 
 
 
-          <p className="text-sm font-black uppercase tracking-[0.3em] text-emerald-600">
-
-
-
-            Dúvidas Frequentes
-
-
-
-          </p>
+          <p className="text-sm font-black uppercase tracking-[0.3em] text-emerald-600">{t("Dúvidas Frequentes")}</p>
 
 
 
@@ -5127,7 +4254,7 @@ export default function IngressosPage() {
 
 
 
-                  key={item.pergunta}
+                  key={t(item.pergunta)}
 
 
 
@@ -5143,7 +4270,7 @@ export default function IngressosPage() {
 
 
 
-                    {item.pergunta}
+                    {t(item.pergunta)}
 
 
 
@@ -5155,7 +4282,7 @@ export default function IngressosPage() {
 
 
 
-                    {item.resposta}
+                    {t(item.resposta)}
 
 
 
@@ -5219,7 +4346,7 @@ export default function IngressosPage() {
 
 
 
-                alt="Parque Mundo Novo em Urubici - site oficial de ingressos"
+                alt={t("Parque Mundo Novo em Urubici - site oficial de ingressos")}
 
 
 
@@ -5247,19 +4374,7 @@ export default function IngressosPage() {
 
 
 
-                <p className="text-xs text-zinc-500">
-
-
-
-                  Site oficial de
-
-
-
-                  ingressos
-
-
-
-                </p>
+                <p className="text-xs text-zinc-500">{t("Site oficial de ingressos")}</p>
 
 
 
@@ -5271,23 +4386,7 @@ export default function IngressosPage() {
 
 
 
-            <p className="mt-6 text-sm leading-relaxed text-zinc-500">
-
-
-
-              Parque ecológico
-
-
-
-              localizado em Urubici, na
-
-
-
-              Serra Catarinense.
-
-
-
-            </p>
+            <p className="mt-6 text-sm leading-relaxed text-zinc-500">{t("Parque ecológico localizado em Urubici, na Serra Catarinense.")}</p>
 
 
 
@@ -5295,7 +4394,7 @@ export default function IngressosPage() {
 
 
 
-              {avaliacaoGoogle}
+              {t(avaliacaoGoogle)}
 
 
 
@@ -5311,15 +4410,7 @@ export default function IngressosPage() {
 
 
 
-            <p className="text-lg font-black text-zinc-900">
-
-
-
-              Contato
-
-
-
-            </p>
+            <p className="text-lg font-black text-zinc-900">{t("Contato")}</p>
 
 
 
@@ -5403,19 +4494,7 @@ export default function IngressosPage() {
 
 
 
-              <p className="flex items-center gap-2">
-
-
-
-                🕒 Todos os dias das
-
-
-
-                08h às 17h30
-
-
-
-              </p>
+              <p className="flex items-center gap-2">{t("🕒 Todos os dias das 08h às 17h30")}</p>
 
 
 
@@ -5431,15 +4510,7 @@ export default function IngressosPage() {
 
 
 
-            <p className="text-lg font-black text-zinc-900">
-
-
-
-              Links
-
-
-
-            </p>
+            <p className="text-lg font-black text-zinc-900">{t("Links")}</p>
 
 
 
@@ -5523,15 +4594,7 @@ export default function IngressosPage() {
 
 
 
-              >
-
-
-
-                Política de Privacidade
-
-
-
-              </a>
+              >{t("Política de Privacidade")}</a>
 
 
 
@@ -5547,15 +4610,7 @@ export default function IngressosPage() {
 
 
 
-              >
-
-
-
-                Termos de Uso
-
-
-
-              </a>
+              >{t("Termos de Uso")}</a>
 
 
 
@@ -5579,19 +4634,7 @@ export default function IngressosPage() {
 
 
 
-          {new Date().getFullYear()}{" "}
-
-
-
-          Parque Mundo Novo - Todos os
-
-
-
-          direitos reservados
-
-
-
-        </div>
+          {new Date().getFullYear()}{" "}{t("Parque Mundo Novo - Todos os direitos reservados")}</div>
 
 
 

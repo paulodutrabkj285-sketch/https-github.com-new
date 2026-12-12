@@ -1,4 +1,5 @@
 "use client";
+import { SeletorIdiomaIngresso, useIdiomaIngresso } from "@/components/SeletorIdiomaIngresso";
 
 import {
   useMemo,
@@ -18,6 +19,7 @@ type TipoDocumentoEstrangeiro =
   | "outro";
 
 export default function IdosoPage() {
+  const { lang, t } = useIdiomaIngresso();
   const router = useRouter();
 
   const [nome, setNome] = useState("");
@@ -261,7 +263,7 @@ export default function IdosoPage() {
       !dataVisita
     ) {
       alert(
-        "Preencha todos os campos antes de continuar."
+        t("Preencha todos os campos antes de continuar.")
       );
 
       return;
@@ -275,7 +277,7 @@ export default function IdosoPage() {
       dataMinimaVisita
     ) {
       alert(
-        "A data da visita não pode ser anterior a hoje.\n\nEscolha a data de hoje ou uma data futura."
+        t("A data da visita não pode ser anterior a hoje.\n\nEscolha a data de hoje ou uma data futura.")
       );
 
       setDataVisita("");
@@ -291,7 +293,7 @@ export default function IdosoPage() {
     ) {
       if (!cpfLimpo) {
         alert(
-          "Informe o CPF do comprador."
+          t("Informe o CPF do comprador.")
         );
 
         return;
@@ -301,7 +303,7 @@ export default function IdosoPage() {
         cpfLimpo.length !== 11
       ) {
         alert(
-          "CPF inválido. Digite os 11 números do CPF."
+          t("CPF inválido. Digite os 11 números do CPF.")
         );
 
         return;
@@ -317,7 +319,7 @@ export default function IdosoPage() {
     ) {
       if (!paisFinal) {
         alert(
-          "Informe o país de origem."
+          t("Informe o país de origem.")
         );
 
         return;
@@ -325,7 +327,7 @@ export default function IdosoPage() {
 
       if (!documentoFinal) {
         alert(
-          "Informe o número do documento de identificação."
+          t("Informe o número do documento de identificação.")
         );
 
         return;
@@ -335,7 +337,7 @@ export default function IdosoPage() {
         documentoFinal.length < 3
       ) {
         alert(
-          "Documento inválido. Confira o número informado."
+          t("Documento inválido. Confira o número informado.")
         );
 
         return;
@@ -351,7 +353,7 @@ export default function IdosoPage() {
       )
     ) {
       alert(
-        "E-mail inválido.\n\nConfira o endereço informado antes de continuar."
+        t("E-mail inválido.\n\nConfira o endereço informado antes de continuar.")
       );
 
       return;
@@ -534,7 +536,7 @@ export default function IdosoPage() {
       );
 
       alert(
-        "Não foi possível salvar o pedido."
+        t("Não foi possível salvar o pedido.")
       );
     } finally {
       setSalvando(false);
@@ -542,7 +544,7 @@ export default function IdosoPage() {
   }
 
   return (
-    <main
+    <main lang={lang}
       className="relative min-h-screen overflow-hidden bg-cover bg-center bg-no-repeat px-4 py-8 text-white"
       style={{
         backgroundImage:
@@ -561,7 +563,7 @@ export default function IdosoPage() {
 
               <img
                 src="/logo-final.png"
-                alt="Logo Parque Mundo Novo"
+                alt={t("Logo Parque Mundo Novo")}
                 className="w-full max-w-[140px] rounded-xl"
               />
 
@@ -569,35 +571,18 @@ export default function IdosoPage() {
 
             <div>
 
-              <h1 className="text-4xl font-bold drop-shadow-lg sm:text-5xl">
-                Meia Entrada Idoso
-              </h1>
+              <div className="mb-3"><SeletorIdiomaIngresso /></div>
+              <h1 className="text-4xl font-bold drop-shadow-lg sm:text-5xl">{t("Meia Entrada Idoso")}</h1>
 
-              <p className="mt-4 max-w-3xl text-lg leading-relaxed text-white/90 sm:text-xl">
-                Preencha os dados abaixo para
-                adquirir a meia entrada para
-                idosos.
-              </p>
+              <p className="mt-4 max-w-3xl text-lg leading-relaxed text-white/90 sm:text-xl">{t("Preencha os dados abaixo para adquirir a meia entrada para idosos.")}</p>
 
-              <p className="mt-3 text-sm text-white/80">
-                O QR Code do ingresso será
-                liberado após confirmação do
-                pagamento.
-              </p>
+              <p className="mt-3 text-sm text-white/80">{t("O QR Code do ingresso será liberado após confirmação do pagamento.")}</p>
 
               <div className="mt-5 grid gap-3 sm:grid-cols-2">
 
-                <div className="rounded-2xl border border-emerald-300/30 bg-white/10 p-4 text-sm font-semibold text-emerald-50">
-                  🔒 Compra segura via Pix ou
-                  cartão, com confirmação
-                  automática.
-                </div>
+                <div className="rounded-2xl border border-emerald-300/30 bg-white/10 p-4 text-sm font-semibold text-emerald-50">{t("🔒 Compra segura via Pix ou cartão, com confirmação automática.")}</div>
 
-                <div className="rounded-2xl border border-emerald-300/30 bg-white/10 p-4 text-sm font-semibold text-emerald-50">
-                  🌎 Visitantes estrangeiros
-                  também podem comprar sem CPF
-                  brasileiro.
-                </div>
+                <div className="rounded-2xl border border-emerald-300/30 bg-white/10 p-4 text-sm font-semibold text-emerald-50">{t("🌎 Visitantes estrangeiros também podem comprar sem CPF brasileiro.")}</div>
 
               </div>
 
@@ -611,53 +596,23 @@ export default function IdosoPage() {
 
           <div className="rounded-3xl border border-white/20 bg-white/95 p-6 text-gray-900 shadow-2xl backdrop-blur-md">
 
-            <h2 className="mb-6 text-3xl font-bold text-[#166534]">
-              Dados da compra
-            </h2>
+            <h2 className="mb-6 text-3xl font-bold text-[#166534]">{t("Dados da compra")}</h2>
 
             <div className="mb-6 rounded-2xl border border-yellow-300 bg-yellow-100 p-4 text-sm leading-relaxed text-yellow-950">
 
-              <p className="mb-2 font-black">
-                📌 Informações importantes
-              </p>
+              <p className="mb-2 font-black">{t("📌 Informações importantes")}</p>
 
               <ul className="list-disc space-y-2 pl-5">
 
-                <li>
-                  A meia entrada é pessoal e
-                  intransferível.
-                </li>
+                <li>{t("A meia entrada é pessoal e intransferível.")}</li>
 
-                <li>
-                  O documento utilizado para
-                  comprovar o direito ao benefício
-                  deverá estar no mesmo nome
-                  informado na compra.
-                </li>
+                <li>{t("O documento utilizado para comprovar o direito ao benefício deverá estar no mesmo nome informado na compra.")}</li>
 
-                <li>
-                  É obrigatória a apresentação de
-                  documento oficial que permita
-                  comprovar a idade do visitante
-                  na entrada do parque.
-                </li>
+                <li>{t("É obrigatória a apresentação de documento oficial que permita comprovar a idade do visitante na entrada do parque.")}</li>
 
-                <li>
-                  Para visitante estrangeiro, o
-                  documento pode ser nacional de
-                  identidade, passaporte ou outro
-                  documento oficial adequado para
-                  identificação e comprovação da
-                  idade.
-                </li>
+                <li>{t("Para visitante estrangeiro, o documento pode ser nacional de identidade, passaporte ou outro documento oficial adequado para identificação e comprovação da idade.")}</li>
 
-                <li>
-                  Caso o benefício não possa ser
-                  comprovado, será necessário
-                  complementar o valor do ingresso
-                  conforme a política vigente do
-                  parque.
-                </li>
+                <li>{t("Caso o benefício não possa ser comprovado, será necessário complementar o valor do ingresso conforme a política vigente do parque.")}</li>
 
               </ul>
 
@@ -665,7 +620,7 @@ export default function IdosoPage() {
 
             <div className="grid grid-cols-1 gap-5 sm:grid-cols-2">
 
-              <Campo label="Nome completo">
+              <Campo label={t("Nome completo")}>
 
                 <input
                   type="text"
@@ -675,14 +630,14 @@ export default function IdosoPage() {
                       e.target.value
                     )
                   }
-                  placeholder="Digite seu nome"
+                  placeholder={t("Digite seu nome")}
                   autoComplete="name"
                   className={inputClass}
                 />
 
               </Campo>
 
-              <Campo label="Nacionalidade / documento">
+              <Campo label={t("Nacionalidade / documento")}>
 
                 <select
                   value={
@@ -714,13 +669,9 @@ export default function IdosoPage() {
                   }
                 >
 
-                  <option value="cpf">
-                    Brasileiro — CPF
-                  </option>
+                  <option value="cpf">{t("Brasileiro — CPF")}</option>
 
-                  <option value="estrangeiro">
-                    Estrangeiro — Documento de identificação
-                  </option>
+                  <option value="estrangeiro">{t("Estrangeiro — Documento de identificação")}</option>
 
                 </select>
 
@@ -749,7 +700,7 @@ export default function IdosoPage() {
                     }
                     inputMode="numeric"
                     autoComplete="off"
-                    placeholder="Digite os 11 números do CPF"
+                    placeholder={t("Digite os 11 números do CPF")}
                     className={
                       inputClass
                     }
@@ -761,7 +712,7 @@ export default function IdosoPage() {
 
                 <>
 
-                  <Campo label="País de origem">
+                  <Campo label={t("País de origem")}>
 
                     <input
                       type="text"
@@ -776,21 +727,18 @@ export default function IdosoPage() {
                           )
                         )
                       }
-                      placeholder="Ex.: Argentina, Uruguai, Chile"
+                      placeholder={t("Ex.: Argentina, Uruguai, Chile")}
                       autoComplete="country-name"
                       className={
                         inputClass
                       }
                     />
 
-                    <p className="mt-2 text-xs text-gray-500">
-                      Informe o país do documento
-                      apresentado.
-                    </p>
+                    <p className="mt-2 text-xs text-gray-500">{t("Informe o país do documento apresentado.")}</p>
 
                   </Campo>
 
-                  <Campo label="Tipo de documento">
+                  <Campo label={t("Tipo de documento")}>
 
                     <select
                       value={
@@ -807,23 +755,17 @@ export default function IdosoPage() {
                       }
                     >
 
-                      <option value="identidade_nacional">
-                        Documento nacional de identidade
-                      </option>
+                      <option value="identidade_nacional">{t("Documento nacional de identidade")}</option>
 
-                      <option value="passaporte">
-                        Passaporte
-                      </option>
+                      <option value="passaporte">{t("Passaporte")}</option>
 
-                      <option value="outro">
-                        Outro documento oficial
-                      </option>
+                      <option value="outro">{t("Outro documento oficial")}</option>
 
                     </select>
 
                   </Campo>
 
-                  <Campo label="Número do documento">
+                  <Campo label={t("Número do documento")}>
 
                     <input
                       type="text"
@@ -841,17 +783,13 @@ export default function IdosoPage() {
                       autoCorrect="off"
                       spellCheck={false}
                       autoComplete="off"
-                      placeholder="Digite o número do documento"
+                      placeholder={t("Digite o número do documento")}
                       className={
                         inputClass
                       }
                     />
 
-                    <p className="mt-2 text-xs text-gray-500">
-                      Digite exatamente como
-                      aparece no documento. Letras,
-                      números e hífens são aceitos.
-                    </p>
+                    <p className="mt-2 text-xs text-gray-500">{t("Digite exatamente como aparece no documento. Letras, números e hífens são aceitos.")}</p>
 
                   </Campo>
 
@@ -859,7 +797,7 @@ export default function IdosoPage() {
 
               )}
 
-              <Campo label="Telefone / WhatsApp">
+              <Campo label={t("Telefone / WhatsApp")}>
 
                 <input
                   type="tel"
@@ -872,8 +810,8 @@ export default function IdosoPage() {
                   placeholder={
                     tipoDocumento ===
                       "estrangeiro"
-                      ? "Ex.: +54 9 11 1234-5678"
-                      : "Digite seu telefone"
+                      ? t("Ex.: +54 9 11 1234-5678")
+                      : t("Digite seu telefone")
                   }
                   autoComplete="tel"
                   className={inputClass}
@@ -882,17 +820,13 @@ export default function IdosoPage() {
                 {tipoDocumento ===
                   "estrangeiro" && (
 
-                    <p className="mt-2 text-xs text-gray-500">
-                      Pode informar telefone
-                      internacional com o código do
-                      país.
-                    </p>
+                    <p className="mt-2 text-xs text-gray-500">{t("Pode informar telefone internacional com o código do país.")}</p>
 
                   )}
 
               </Campo>
 
-              <Campo label="E-mail">
+              <Campo label={t("E-mail")}>
 
                 <input
                   type="email"
@@ -914,19 +848,15 @@ export default function IdosoPage() {
                   spellCheck={false}
                   inputMode="email"
                   autoComplete="email"
-                  placeholder="Digite seu e-mail"
+                  placeholder={t("Digite seu e-mail")}
                   className={inputClass}
                 />
 
-                <p className="mt-2 text-xs text-gray-500">
-                  Confira o e-mail. O ingresso
-                  também será enviado para este
-                  endereço.
-                </p>
+                <p className="mt-2 text-xs text-gray-500">{t("Confira o e-mail. O ingresso também será enviado para este endereço.")}</p>
 
               </Campo>
 
-              <Campo label="Data da visita">
+              <Campo label={t("Data da visita")}>
 
                 <input
                   type="date"
@@ -940,14 +870,11 @@ export default function IdosoPage() {
                   className={inputClass}
                 />
 
-                <p className="mt-2 text-xs text-gray-500">
-                  Selecione a data de hoje ou uma
-                  data futura.
-                </p>
+                <p className="mt-2 text-xs text-gray-500">{t("Selecione a data de hoje ou uma data futura.")}</p>
 
               </Campo>
 
-              <Campo label="Quantidade de ingressos">
+              <Campo label={t("Quantidade de ingressos")}>
 
                 <div className="flex items-center justify-between rounded-2xl border border-gray-300 bg-white px-3 py-3 shadow-sm">
 
@@ -999,22 +926,11 @@ export default function IdosoPage() {
 
                 <div className="mt-6 rounded-2xl border border-cyan-300 bg-cyan-50 p-4 text-sm leading-relaxed text-cyan-950">
 
-                  <p className="font-black">
-                    🌎 Visitante estrangeiro
-                  </p>
+                  <p className="font-black">{t("🌎 Visitante estrangeiro")}</p>
 
-                  <p className="mt-2">
-                    Não é necessário possuir CPF
-                    brasileiro para realizar a
-                    compra.
-                  </p>
+                  <p className="mt-2">{t("Não é necessário possuir CPF brasileiro para realizar a compra.")}</p>
 
-                  <p className="mt-2">
-                    Informe um documento oficial que
-                    permita sua identificação e a
-                    comprovação da idade para o uso
-                    da meia entrada.
-                  </p>
+                  <p className="mt-2">{t("Informe um documento oficial que permita sua identificação e a comprovação da idade para o uso da meia entrada.")}</p>
 
                 </div>
 
@@ -1024,48 +940,34 @@ export default function IdosoPage() {
 
           <aside className="rounded-3xl border border-white/20 bg-white/95 p-6 text-gray-900 shadow-2xl backdrop-blur-md lg:sticky lg:top-5">
 
-            <h2 className="mb-6 text-3xl font-bold text-[#166534]">
-              Resumo
-            </h2>
+            <h2 className="mb-6 text-3xl font-bold text-[#166534]">{t("Resumo")}</h2>
 
             <div className="space-y-3 text-base">
 
               <p>
-                <strong>
-                  Produto:
-                </strong>{" "}
-                Meia Entrada Idoso
-              </p>
+                <strong>{t("Produto:")}</strong>{" "}{t("Meia Entrada Idoso")}</p>
 
               <p>
-                <strong>
-                  Valor unitário:
-                </strong>{" "}
+                <strong>{t("Valor unitário:")}</strong>{" "}
                 {valorUnitarioFormatado}
               </p>
 
               <p>
-                <strong>
-                  Quantidade:
-                </strong>{" "}
+                <strong>{t("Quantidade:")}</strong>{" "}
                 {quantidade}
               </p>
 
               <p>
-                <strong>
-                  Data da visita:
-                </strong>{" "}
+                <strong>{t("Data da visita:")}</strong>{" "}
                 {dataVisita ||
                   "Não informada"}
               </p>
 
               <p>
-                <strong>
-                  Identificação:
-                </strong>{" "}
+                <strong>{t("Identificação:")}</strong>{" "}
                 {tipoDocumento ===
                   "cpf"
-                  ? "CPF brasileiro"
+                  ? t("CPF brasileiro")
                   : nomeTipoDocumentoEstrangeiro()}
               </p>
 
@@ -1074,9 +976,7 @@ export default function IdosoPage() {
                 paisDocumento && (
 
                   <p>
-                    <strong>
-                      País:
-                    </strong>{" "}
+                    <strong>{t("País:")}</strong>{" "}
                     {paisDocumento}
                   </p>
 
@@ -1100,24 +1000,14 @@ export default function IdosoPage() {
             >
 
               {salvando
-                ? "Salvando pedido..."
-                : "Continuar para pagamento"}
+                ? t("Salvando pedido...")
+                : t("Continuar para pagamento")}
 
             </button>
 
-            <p className="mt-4 text-sm leading-relaxed text-gray-500">
-              O ingresso será liberado somente
-              após confirmação automática do
-              pagamento.
-            </p>
+            <p className="mt-4 text-sm leading-relaxed text-gray-500">{t("O ingresso será liberado somente após confirmação automática do pagamento.")}</p>
 
-            <p className="mt-3 text-xs leading-relaxed text-gray-500">
-              Ao prosseguir com a compra, você
-              declara estar ciente das regras de
-              utilização, da política de
-              cancelamento e das informações
-              específicas do ingresso selecionado.
-            </p>
+            <p className="mt-3 text-xs leading-relaxed text-gray-500">{t("Ao prosseguir com a compra, você declara estar ciente das regras de utilização, da política de cancelamento e das informações específicas do ingresso selecionado.")}</p>
 
           </aside>
 

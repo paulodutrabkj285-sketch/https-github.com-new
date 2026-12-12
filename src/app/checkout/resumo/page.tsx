@@ -1,4 +1,5 @@
 "use client";
+import { SeletorIdiomaIngresso, useIdiomaIngresso } from "@/components/SeletorIdiomaIngresso";
 import { AVISO_MANUTENCAO_ELEVADOR, pedidoElevadorBloqueado } from "@/lib/preco-elevador";
 
 import Link from "next/link";
@@ -14,6 +15,7 @@ type TipoDocumentoEstrangeiro =
   | "";
 
 export default function ResumoPage() {
+  const { lang, t } = useIdiomaIngresso();
   const [bloqueadoManutencao, setBloqueadoManutencao] = useState(false);
   const [pedidoCarregado, setPedidoCarregado] = useState(false);
   const [erroPedido, setErroPedido] = useState("");
@@ -414,7 +416,7 @@ export default function ResumoPage() {
   }
 
   return (
-    <main
+    <main lang={lang}
       className="relative min-h-screen overflow-hidden bg-cover bg-center bg-no-repeat px-4 py-8 text-white"
       style={{
         backgroundImage:
@@ -429,26 +431,19 @@ export default function ResumoPage() {
             <div className="flex w-full max-w-[160px] items-center justify-center rounded-2xl border border-white/20 bg-white/10 p-4">
               <img
                 src="/logo-final.png"
-                alt="Logo Parque Mundo Novo"
+                alt={t("Logo Parque Mundo Novo")}
                 className="w-full max-w-[130px] rounded-xl"
               />
             </div>
 
             <div>
-              <h1 className="text-4xl font-bold drop-shadow-lg sm:text-5xl">
-                Resumo da compra
-              </h1>
+              <div className="mb-3"><SeletorIdiomaIngresso /></div>
+              <h1 className="text-4xl font-bold drop-shadow-lg sm:text-5xl">{t("Resumo da compra")}</h1>
 
-              <p className="mt-4 max-w-3xl text-lg text-white/90">
-                Confira os itens do seu carrinho antes
-                de seguir para o pagamento.
-              </p>
+              <p className="mt-4 max-w-3xl text-lg text-white/90">{t("Confira os itens do seu carrinho antes de seguir para o pagamento.")}</p>
 
               {tipoDocumento === "estrangeiro" && (
-                <div className="mt-4 inline-flex rounded-xl border border-cyan-300/30 bg-cyan-400/15 px-4 py-3 text-sm font-bold text-cyan-50">
-                  🌎 Compra de visitante estrangeiro —
-                  CPF não é necessário.
-                </div>
+                <div className="mt-4 inline-flex rounded-xl border border-cyan-300/30 bg-cyan-400/15 px-4 py-3 text-sm font-bold text-cyan-50">{t("🌎 Compra de visitante estrangeiro — CPF não é necessário.")}</div>
               )}
             </div>
           </div>
@@ -458,8 +453,8 @@ export default function ResumoPage() {
           <div className="rounded-3xl border border-white/20 bg-white/95 p-6 text-gray-900 shadow-2xl">
             <h2 className="mb-6 text-3xl font-bold text-[#166534]">
               {temCarrinhoParque
-                ? "Seu carrinho"
-                : "Dados do pedido"}
+                ? t("Seu carrinho")
+                : t("Dados do pedido")}
             </h2>
 
             {temCarrinhoParque ? (
@@ -467,9 +462,7 @@ export default function ResumoPage() {
                 <div className="rounded-2xl border border-emerald-200 bg-emerald-50 p-5">
                   <div className="flex items-start justify-between gap-4">
                     <div>
-                      <p className="text-lg font-black text-emerald-950">
-                        🎟️ Ingresso Parque
-                      </p>
+                      <p className="text-lg font-black text-emerald-950">{t("🎟️ Ingresso Parque")}</p>
                       <p className="mt-1 text-sm text-gray-600">
                         {quantidadeParque} ×{" "}
                         {unitarioParqueFormatado}
@@ -486,9 +479,7 @@ export default function ResumoPage() {
                   <div className="rounded-2xl border border-sky-200 bg-sky-50 p-5">
                     <div className="flex items-start justify-between gap-4">
                       <div>
-                        <p className="text-lg font-black text-sky-950">
-                          🛗 Elevador Panorâmico
-                        </p>
+                        <p className="text-lg font-black text-sky-950">{t("🛗 Elevador Panorâmico")}</p>
 
                         <p className="mt-1 text-sm text-gray-600">
                           {quantidadeElevador} ×{" "}
@@ -496,10 +487,7 @@ export default function ResumoPage() {
                         </p>
 
                         {promocaoElevadorAplicada && (
-                          <span className="mt-2 inline-flex rounded-full bg-emerald-600 px-3 py-1 text-xs font-black text-white">
-                            Promoção aplicada: R$ 60 por
-                            pessoa
-                          </span>
+                          <span className="mt-2 inline-flex rounded-full bg-emerald-600 px-3 py-1 text-xs font-black text-white">{t("Promoção aplicada: R$ 60 por pessoa")}</span>
                         )}
                       </div>
 
@@ -511,23 +499,15 @@ export default function ResumoPage() {
                 )}
 
                 {quantidadeElevador === 0 && (
-                  <div className="rounded-2xl border border-gray-200 bg-gray-50 p-4 text-sm text-gray-600">
-                    Nesta compra não foi adicionado
-                    ingresso do Elevador Panorâmico.
-                  </div>
+                  <div className="rounded-2xl border border-gray-200 bg-gray-50 p-4 text-sm text-gray-600">{t("Nesta compra não foi adicionado ingresso do Elevador Panorâmico.")}</div>
                 )}
 
-                <div className="rounded-2xl border-2 border-green-600 bg-green-50 p-4 text-sm font-bold text-green-950">
-                  ✅ Parque e Elevador serão pagos juntos,
-                  mas cada atração terá seu próprio ingresso
-                  e seu próprio QR Code após a confirmação
-                  do pagamento.
-                </div>
+                <div className="rounded-2xl border-2 border-green-600 bg-green-50 p-4 text-sm font-bold text-green-950">{t("✅ Parque e Elevador serão pagos juntos, mas cada atração terá seu próprio ingresso e seu próprio QR Code após a confirmação do pagamento.")}</div>
               </div>
             ) : (
               <div className="mb-7 grid gap-4 text-base sm:grid-cols-2">
                 <Info
-                  label="Produto"
+                  label={t("Produto")}
                   value={
                     produto ||
                     tipo ||
@@ -536,34 +516,32 @@ export default function ResumoPage() {
                 />
 
                 <Info
-                  label="Quantidade"
+                  label={t("Quantidade")}
                   value={quantidade}
                 />
               </div>
             )}
 
-            <h3 className="mb-4 text-xl font-black text-gray-900">
-              Dados do comprador
-            </h3>
+            <h3 className="mb-4 text-xl font-black text-gray-900">{t("Dados do comprador")}</h3>
 
             <div className="grid gap-4 text-base sm:grid-cols-2">
               {pedidoId && (
                 <Info
-                  label="Pedido"
+                  label={t("Pedido")}
                   value={pedidoId}
                 />
               )}
 
               {dataPrincipal && (
                 <Info
-                  label="Data"
+                  label={t("Data")}
                   value={dataPrincipal}
                 />
               )}
 
               {nome && (
                 <Info
-                  label="Nome"
+                  label={t("Nome")}
                   value={nome}
                 />
               )}
@@ -579,19 +557,19 @@ export default function ResumoPage() {
                 <>
                   {paisDocumento && (
                     <Info
-                      label="País"
+                      label={t("País")}
                       value={paisDocumento}
                     />
                   )}
 
                   <Info
-                    label="Tipo de documento"
+                    label={t("Tipo de documento")}
                     value={nomeTipoDocumentoEstrangeiro()}
                   />
 
                   {documento && (
                     <Info
-                      label="Número do documento"
+                      label={t("Número do documento")}
                       value={documento}
                     />
                   )}
@@ -600,35 +578,35 @@ export default function ResumoPage() {
 
               {telefone && (
                 <Info
-                  label="Telefone"
+                  label={t("Telefone")}
                   value={telefone}
                 />
               )}
 
               {email && (
                 <Info
-                  label="E-mail"
+                  label={t("E-mail")}
                   value={email}
                 />
               )}
 
               {tipoCamping && (
                 <Info
-                  label="Tipo camping"
+                  label={t("Tipo camping")}
                   value={tipoCamping}
                 />
               )}
 
               {quantidadePessoas && (
                 <Info
-                  label="Pessoas"
+                  label={t("Pessoas")}
                   value={quantidadePessoas}
                 />
               )}
 
               {diarias && (
                 <Info
-                  label="Diárias"
+                  label={t("Diárias")}
                   value={diarias}
                 />
               )}
@@ -636,15 +614,9 @@ export default function ResumoPage() {
 
             {tipoDocumento === "estrangeiro" && (
               <div className="mt-6 rounded-2xl border border-cyan-300 bg-cyan-50 p-4 text-sm leading-relaxed text-cyan-950">
-                <p className="font-black">
-                  🌎 Visitante estrangeiro
-                </p>
+                <p className="font-black">{t("🌎 Visitante estrangeiro")}</p>
 
-                <p className="mt-2">
-                  Seu documento oficial ficará vinculado
-                  ao pedido. Não é necessário possuir CPF
-                  brasileiro para continuar a compra.
-                </p>
+                <p className="mt-2">{t("Seu documento oficial ficará vinculado ao pedido. Não é necessário possuir CPF brasileiro para continuar a compra.")}</p>
               </div>
             )}
           </div>
@@ -658,7 +630,7 @@ export default function ResumoPage() {
               pedidoCarregado && (
                 <div className="mb-5 space-y-2 rounded-2xl border border-gray-200 bg-gray-50 p-4 text-sm">
                   <div className="flex justify-between gap-4">
-                    <span>Parque</span>
+                    <span>{t("Parque")}</span>
                     <strong>
                       {valorParqueFormatado}
                     </strong>
@@ -666,7 +638,7 @@ export default function ResumoPage() {
 
                   {quantidadeElevador > 0 && (
                     <div className="flex justify-between gap-4">
-                      <span>Elevador</span>
+                      <span>{t("Elevador")}</span>
                       <strong>
                         {valorElevadorFormatado}
                       </strong>
@@ -678,12 +650,11 @@ export default function ResumoPage() {
             <p className="mb-6 text-4xl font-bold text-[#166534]">
               {pedidoCarregado
                 ? valorFormatado
-                : "Carregando…"}
+                : t("Carregando…")}
             </p>
 
             {desconto > 0 && (
-              <p className="mb-4 font-bold text-emerald-700">
-                Combo exclusivo do site: desconto de{" "}
+              <p className="mb-4 font-bold text-emerald-700">{t("Combo exclusivo do site: desconto de")}{" "}
                 {desconto.toLocaleString("pt-BR", {
                   style: "currency",
                   currency: "BRL",
@@ -700,34 +671,22 @@ export default function ResumoPage() {
               </p>
             )}
 
-            {bloqueadoManutencao && <div role="alert" className="mb-4 rounded-xl border border-amber-300 bg-amber-50 p-4 text-amber-950"><p className="font-bold">Vendas do Elevador temporariamente suspensas.</p><p className="mt-2 text-sm">{AVISO_MANUTENCAO_ELEVADOR}</p><Link href="/ingressos" className="mt-3 inline-block font-bold underline">Voltar à compra de ingressos</Link></div>}
+            {bloqueadoManutencao && <div role="alert" className="mb-4 rounded-xl border border-amber-300 bg-amber-50 p-4 text-amber-950"><p className="font-bold">{t("Vendas do Elevador temporariamente suspensas.")}</p><p className="mt-2 text-sm">{t(AVISO_MANUTENCAO_ELEVADOR)}</p><Link href="/ingressos" className="mt-3 inline-block font-bold underline">{t("Voltar à compra de ingressos")}</Link></div>}
             {pedidoCarregado && !bloqueadoManutencao && (
               <Link
                 href={`/checkout/pagamento?${queryPagamento}`}
                 className="block w-full rounded-2xl bg-green-600 px-5 py-4 text-center text-lg font-bold text-white shadow-lg transition hover:bg-green-500"
-              >
-                Ir para pagamento
-              </Link>
+              >{t("Ir para pagamento")}</Link>
             )}
 
-            <p className="mt-4 text-sm leading-relaxed text-gray-500">
-              Após a confirmação do pagamento, os
-              ingressos comprados serão liberados com seus
-              respectivos QR Codes.
-            </p>
+            <p className="mt-4 text-sm leading-relaxed text-gray-500">{t("Após a confirmação do pagamento, os ingressos comprados serão liberados com seus respectivos QR Codes.")}</p>
 
             {quantidadeElevador > 0 && (
-              <p className="mt-4 rounded-xl border border-sky-200 bg-sky-50 p-3 text-xs font-semibold leading-relaxed text-sky-950">
-                🛗 O QR Code do Elevador será separado do
-                QR Code de entrada do Parque.
-              </p>
+              <p className="mt-4 rounded-xl border border-sky-200 bg-sky-50 p-3 text-xs font-semibold leading-relaxed text-sky-950">{t("🛗 O QR Code do Elevador será separado do QR Code de entrada do Parque.")}</p>
             )}
 
             {tipoDocumento === "estrangeiro" && (
-              <p className="mt-4 rounded-xl border border-cyan-200 bg-cyan-50 p-3 text-xs font-semibold leading-relaxed text-cyan-900">
-                Estrangeiros podem continuar normalmente
-                para o pagamento sem CPF brasileiro.
-              </p>
+              <p className="mt-4 rounded-xl border border-cyan-200 bg-cyan-50 p-3 text-xs font-semibold leading-relaxed text-cyan-900">{t("Estrangeiros podem continuar normalmente para o pagamento sem CPF brasileiro.")}</p>
             )}
           </aside>
         </section>

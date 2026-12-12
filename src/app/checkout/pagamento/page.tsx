@@ -1,4 +1,5 @@
 "use client";
+import { SeletorIdiomaIngresso, useIdiomaIngresso } from "@/components/SeletorIdiomaIngresso";
 
 import { buscarPedidoPorId } from "@/lib/pedidos";
 import { QRCodeSVG } from "qrcode.react";
@@ -17,6 +18,7 @@ type TipoDocumentoEstrangeiro =
   | "";
 
 export default function PagamentoPage() {
+  const { lang, t } = useIdiomaIngresso();
   const [pedidoId, setPedidoId] =
     useState("");
 
@@ -817,7 +819,7 @@ export default function PagamentoPage() {
     );
 
     alert(
-      "PIX copia e cola copiado!"
+      t("PIX copia e cola copiado!")
     );
   }
 
@@ -1144,7 +1146,7 @@ export default function PagamentoPage() {
   }
 
   return (
-    <main
+    <main lang={lang}
       className="relative min-h-screen overflow-hidden bg-cover bg-center bg-no-repeat px-4 py-8 text-white"
       style={{
         backgroundImage:
@@ -1163,7 +1165,7 @@ export default function PagamentoPage() {
 
               <img
                 src="/logo-final.png"
-                alt="Logo Parque Mundo Novo"
+                alt={t("Logo Parque Mundo Novo")}
                 className="w-full max-w-[130px] rounded-xl"
               />
 
@@ -1171,9 +1173,8 @@ export default function PagamentoPage() {
 
             <div>
 
-              <h1 className="text-4xl font-bold drop-shadow-lg sm:text-5xl">
-                Escolha sua forma de pagamento
-              </h1>
+              <div className="mb-3"><SeletorIdiomaIngresso /></div>
+              <h1 className="text-4xl font-bold drop-shadow-lg sm:text-5xl">{t("Escolha sua forma de pagamento")}</h1>
 
               <div className="mt-4 inline-flex max-w-full items-start gap-3 rounded-2xl border border-emerald-200 bg-emerald-50 px-4 py-3 text-left text-emerald-950">
                 <svg
@@ -1190,21 +1191,15 @@ export default function PagamentoPage() {
                   <path d="M8 10V7a4 4 0 1 1 8 0v3m-4 4v3" />
                 </svg>
                 <div>
-                  <p className="text-sm font-bold">Compra segura</p>
-                  <p className="mt-0.5 text-sm leading-snug text-emerald-900">
-                    Pague via Pix ou cartão de crédito à vista. A cobrança é processada pelos parceiros de pagamento do parque, como o Sicredi.
-                  </p>
+                  <p className="text-sm font-bold">{t("Compra segura")}</p>
+                  <p className="mt-0.5 text-sm leading-snug text-emerald-900">{t("Pague via Pix ou cartão de crédito à vista. A cobrança é processada pelos parceiros de pagamento do parque, como o Sicredi.")}</p>
                 </div>
               </div>
 
               {tipoDocumento ===
                 "estrangeiro" && (
 
-                  <div className="mt-4 inline-flex rounded-xl border border-cyan-300/30 bg-cyan-400/15 px-4 py-3 text-sm font-bold text-cyan-50">
-                    🌎 Visitante
-                    estrangeiro — compra
-                    sem CPF.
-                  </div>
+                  <div className="mt-4 inline-flex rounded-xl border border-cyan-300/30 bg-cyan-400/15 px-4 py-3 text-sm font-bold text-cyan-50">{t("🌎 Visitante estrangeiro — compra sem CPF.")}</div>
 
                 )}
 
@@ -1256,9 +1251,7 @@ export default function PagamentoPage() {
                   ? "bg-blue-600 text-white shadow-lg"
                   : "bg-gray-200 text-gray-700"
                   }`}
-              >
-                Cartão de crédito
-              </button>
+              >{t("Cartão de crédito")}</button>
 
             </div>
 
@@ -1267,41 +1260,23 @@ export default function PagamentoPage() {
 
               <div className="rounded-2xl border border-blue-300 bg-blue-50 p-6">
 
-                <h2 className="mb-2 text-3xl font-bold text-blue-700">
-                  Cartão de Crédito
-                </h2>
+                <h2 className="mb-2 text-3xl font-bold text-blue-700">{t("Cartão de Crédito")}</h2>
 
                 <div className="mb-5 rounded-2xl border border-blue-200 bg-white p-4 text-sm text-blue-900">
 
-                  <p className="font-bold">
-                    Pagamento à vista
-                  </p>
+                  <p className="font-bold">{t("Pagamento à vista")}</p>
 
-                  <p className="mt-1">
-                    O valor total será
-                    cobrado em uma
-                    única parcela.
-                  </p>
+                  <p className="mt-1">{t("O valor total será cobrado em uma única parcela.")}</p>
 
                 </div>
 
-                <p className="mb-5 text-gray-700">
-                  Os dados são usados
-                  somente para
-                  processar o
-                  pagamento e não são
-                  armazenados pelo
-                  Parque Mundo Novo.
-                </p>
+                <p className="mb-5 text-gray-700">{t("Os dados são usados somente para processar o pagamento e não são armazenados pelo Parque Mundo Novo.")}</p>
 
                 <div className="grid gap-4 rounded-2xl border bg-white p-5">
 
                   <div>
 
-                    <label className="mb-2 block font-bold text-gray-700">
-                      Nome impresso no
-                      cartão
-                    </label>
+                    <label className="mb-2 block font-bold text-gray-700">{t("Nome impresso no cartão")}</label>
 
                     <input
                       value={
@@ -1320,7 +1295,7 @@ export default function PagamentoPage() {
                         )
                       }
                       autoComplete="cc-name"
-                      placeholder="NOME COMO ESTÁ NO CARTÃO"
+                      placeholder={t("NOME COMO ESTÁ NO CARTÃO")}
                       className="w-full rounded-xl border border-gray-300 bg-white px-4 py-3 outline-none focus:border-blue-500"
                     />
 
@@ -1328,9 +1303,7 @@ export default function PagamentoPage() {
 
                   <div>
 
-                    <label className="mb-2 block font-bold text-gray-700">
-                      Número do cartão
-                    </label>
+                    <label className="mb-2 block font-bold text-gray-700">{t("Número do cartão")}</label>
 
                     <input
                       value={
@@ -1357,9 +1330,7 @@ export default function PagamentoPage() {
 
                     <div>
 
-                      <label className="mb-2 block font-bold text-gray-700">
-                        Validade
-                      </label>
+                      <label className="mb-2 block font-bold text-gray-700">{t("Validade")}</label>
 
                       <input
                         value={
@@ -1376,7 +1347,7 @@ export default function PagamentoPage() {
                         }
                         inputMode="numeric"
                         autoComplete="cc-exp"
-                        placeholder="MM/AA"
+                        placeholder={t("MM/AA")}
                         className="w-full rounded-xl border border-gray-300 bg-white px-4 py-3 outline-none focus:border-blue-500"
                       />
 
@@ -1421,26 +1392,16 @@ export default function PagamentoPage() {
                 <div className="mt-5 rounded-2xl border border-blue-200 bg-white p-4 text-sm leading-relaxed text-gray-700">
 
                   <p>
-                    <strong>
-                      Processamento:
-                    </strong>{" "}
+                    <strong>{t("Processamento:")}</strong>{" "}
                     Sicredi IPG /
                     Fiserv
                   </p>
 
                   <p>
-                    <strong>
-                      Moeda:
-                    </strong>{" "}
-                    Real brasileiro
-                  </p>
+                    <strong>{t("Moeda:")}</strong>{" "}{t("Real brasileiro")}</p>
 
                   <p>
-                    <strong>
-                      Forma:
-                    </strong>{" "}
-                    crédito à vista
-                  </p>
+                    <strong>{t("Forma:")}</strong>{" "}{t("crédito à vista")}</p>
 
                 </div>
 
@@ -1455,7 +1416,7 @@ export default function PagamentoPage() {
                   className="mt-5 w-full rounded-2xl bg-blue-600 px-5 py-4 text-lg font-bold text-white shadow-lg transition hover:bg-blue-500 disabled:cursor-not-allowed disabled:opacity-70"
                 >
                   {processandoCartao
-                    ? "Processando pagamento..."
+                    ? t("Processando pagamento...")
                     : `Pagar ${valorNumero.toLocaleString(
                       "pt-BR",
                       {
@@ -1475,16 +1436,9 @@ export default function PagamentoPage() {
 
                 <div className="mb-5 rounded-2xl border border-green-300 bg-green-50 p-4 text-green-900">
 
-                  <p className="font-bold">
-                    PIX recomendado
-                  </p>
+                  <p className="font-bold">{t("PIX recomendado")}</p>
 
-                  <p className="mt-1 text-sm">
-                    Pagamento
-                    instantâneo e
-                    confirmação
-                    automática.
-                  </p>
+                  <p className="mt-1 text-sm">{t("Pagamento instantâneo e confirmação automática.")}</p>
 
                 </div>
 
@@ -1493,72 +1447,44 @@ export default function PagamentoPage() {
 
                     <div className="mb-5 rounded-2xl border border-cyan-300 bg-cyan-50 p-4 text-sm leading-relaxed text-cyan-950">
 
-                      <p className="font-black">
-                        🌎 Pagamento para
-                        estrangeiro
-                      </p>
+                      <p className="font-black">{t("🌎 Pagamento para estrangeiro")}</p>
 
-                      <p className="mt-1">
-                        O Pix pode ser
-                        gerado sem CPF
-                        brasileiro. Seu
-                        documento oficial
-                        continuará
-                        vinculado ao
-                        pedido.
-                      </p>
+                      <p className="mt-1">{t("O Pix pode ser gerado sem CPF brasileiro. Seu documento oficial continuará vinculado ao pedido.")}</p>
 
                     </div>
 
                   )}
 
-                <h2 className="mb-5 text-3xl font-bold text-[#166534]">
-                  PIX QR Code
-                </h2>
+                <h2 className="mb-5 text-3xl font-bold text-[#166534]">{t("PIX QR Code")}</h2>
 
                 {carregando ? (
 
-                  <div className="rounded-2xl bg-gray-100 p-6 text-center font-bold text-gray-600">
-                    Gerando Pix pelo
-                    Sicredi...
-                  </div>
+                  <div className="rounded-2xl bg-gray-100 p-6 text-center font-bold text-gray-600">{t("Gerando Pix pelo Sicredi...")}</div>
 
                 ) : pixExpirado ? (
 
                   <div className="rounded-2xl border border-red-300 bg-red-100 p-5 text-red-800">
 
-                    <h3 className="text-2xl font-bold">
-                      PIX expirado
-                    </h3>
+                    <h3 className="text-2xl font-bold">{t("PIX expirado")}</h3>
 
-                    <p className="mt-2">
-                      Se já pagou, use o botão de consulta
-                      para verificar a confirmação bancária.
-                      Se ainda não pagou, crie um novo pedido.
-                    </p>
+                    <p className="mt-2">{t("Se já pagou, use o botão de consulta para verificar a confirmação bancária. Se ainda não pagou, crie um novo pedido.")}</p>
 
                   </div>
 
                 ) : erro ? (
 
                   <div className="rounded-2xl border border-red-300 bg-red-100 p-5 text-red-800">
-                    {erro}
+                    {t(erro)}
                   </div>
 
                 ) : (
 
                   <>
 
-                    <p className="mb-4 text-gray-600">
-                      Escaneie o QR
-                      Code abaixo ou
-                      copie o código
-                      PIX.
-                    </p>
+                    <p className="mb-4 text-gray-600">{t("Escaneie o QR Code abaixo ou copie o código PIX.")}</p>
 
                     {valorTesteEfi !== undefined && (
-                      <p className="mb-4 font-semibold">
-                        Valor deste Pix de teste {valorTesteEfi.toLocaleString("pt-BR", { style: "currency", currency: "BRL" })}
+                      <p className="mb-4 font-semibold">{t("Valor deste Pix de teste") + " "}{valorTesteEfi.toLocaleString("pt-BR", { style: "currency", currency: "BRL" })}
                       </p>
                     )}
 
@@ -1581,9 +1507,7 @@ export default function PagamentoPage() {
 
                     </div>
 
-                    <h3 className="mb-3 text-xl font-bold text-[#166534]">
-                      PIX copia e cola
-                    </h3>
+                    <h3 className="mb-3 text-xl font-bold text-[#166534]">{t("PIX copia e cola")}</h3>
 
                     <textarea
                       value={
@@ -1599,25 +1523,11 @@ export default function PagamentoPage() {
                         copiarPix
                       }
                       className="mt-5 w-full rounded-2xl bg-green-600 px-5 py-4 text-lg font-bold text-white shadow-lg transition hover:bg-green-500"
-                    >
-                      Copiar PIX copia
-                      e cola
-                    </button>
+                    >{t("Copiar PIX copia e cola")}</button>
 
                     <div className="mt-6 rounded-2xl border border-green-300 bg-green-100 p-4 text-sm leading-relaxed text-green-900">
 
-                      <strong>
-                        Pagamento
-                        seguro:
-                      </strong>{" "}
-
-                      cobrança Pix
-                      gerada pelo
-                      Sicredi para o
-                      Parque Mundo
-                      Novo.
-
-                    </div>
+                      <strong>{t("Pagamento seguro:")}</strong>{" "}{t("cobrança Pix gerada pelo Sicredi para o Parque Mundo Novo.")}</div>
 
                   </>
 
@@ -1632,7 +1542,7 @@ export default function PagamentoPage() {
               erro && (
 
                 <div className="mt-5 rounded-2xl border border-red-300 bg-red-100 p-4 text-red-800">
-                  {erro}
+                  {t(erro)}
                 </div>
 
               )}
@@ -1642,7 +1552,7 @@ export default function PagamentoPage() {
               mensagem && (
 
                 <div className="mt-5 rounded-2xl border border-yellow-300 bg-yellow-100 p-4 text-yellow-900">
-                  {mensagem}
+                  {t(mensagem)}
                 </div>
 
               )}
@@ -1651,17 +1561,13 @@ export default function PagamentoPage() {
 
           <aside className="rounded-3xl border border-white/20 bg-white/95 p-6 text-gray-900 shadow-2xl lg:sticky lg:top-5">
 
-            <h2 className="mb-6 text-3xl font-bold text-[#166534]">
-              Resumo
-            </h2>
+            <h2 className="mb-6 text-3xl font-bold text-[#166534]">{t("Resumo")}</h2>
 
             <div className="space-y-3 text-base">
 
               {pedidoId && (
                 <p>
-                  <strong>
-                    Pedido:
-                  </strong>{" "}
+                  <strong>{t("Pedido:")}</strong>{" "}
                   {pedidoId}
                 </p>
               )}
@@ -1669,11 +1575,9 @@ export default function PagamentoPage() {
               {temCarrinho ? (
                 <>
                   <div className="rounded-xl border border-emerald-200 bg-emerald-50 p-3">
-                    <p className="font-black text-emerald-900">
-                      🎟️ Ingresso Parque
-                    </p>
+                    <p className="font-black text-emerald-900">{t("🎟️ Ingresso Parque")}</p>
                     <p className="mt-1 text-sm">
-                      {quantidadeParque} ingresso(s) —{" "}
+                      {quantidadeParque}{" " + t("ingresso(s) —")}{" "}
                       <strong>
                         {valorParqueFormatado}
                       </strong>
@@ -1682,11 +1586,9 @@ export default function PagamentoPage() {
 
                   {quantidadeElevador > 0 && (
                     <div className="rounded-xl border border-sky-200 bg-sky-50 p-3">
-                      <p className="font-black text-sky-900">
-                        🛗 Elevador Panorâmico
-                      </p>
+                      <p className="font-black text-sky-900">{t("🛗 Elevador Panorâmico")}</p>
                       <p className="mt-1 text-sm">
-                        {quantidadeElevador} ingresso(s) ×{" "}
+                        {quantidadeElevador}{" " + t("ingresso(s) ×")}{" "}
                         {valorUnitarioElevadorFormatado}
                       </p>
                       <p className="mt-1 text-sm">
@@ -1698,33 +1600,24 @@ export default function PagamentoPage() {
 
                       {quantidadeElevador >= 2 &&
                         valorUnitarioElevador === 60 && (
-                          <p className="mt-2 text-xs font-black text-emerald-700">
-                            Promoção aplicada: R$ 60 por pessoa
-                          </p>
+                          <p className="mt-2 text-xs font-black text-emerald-700">{t("Promoção aplicada: R$ 60 por pessoa")}</p>
                         )}
                     </div>
                   )}
 
-                  <div className="rounded-xl border border-green-300 bg-green-50 p-3 text-sm font-bold text-green-900">
-                    Pagamento único. Os ingressos do Parque
-                    e do Elevador serão liberados separadamente.
-                  </div>
+                  <div className="rounded-xl border border-green-300 bg-green-50 p-3 text-sm font-bold text-green-900">{t("Pagamento único. Os ingressos do Parque e do Elevador serão liberados separadamente.")}</div>
                 </>
               ) : (
                 <>
                   <p>
-                    <strong>
-                      Produto:
-                    </strong>{" "}
+                    <strong>{t("Produto:")}</strong>{" "}
                     {produto ||
                       tipo ||
                       "Ingresso"}
                   </p>
 
                   <p>
-                    <strong>
-                      Quantidade:
-                    </strong>{" "}
+                    <strong>{t("Quantidade:")}</strong>{" "}
                     {quantidade}
                   </p>
                 </>
@@ -1734,9 +1627,7 @@ export default function PagamentoPage() {
                 "cpf" ? (
 
                 <p>
-                  <strong>
-                    Documento:
-                  </strong>{" "}
+                  <strong>{t("Documento:")}</strong>{" "}
                   CPF
                 </p>
 
@@ -1746,9 +1637,7 @@ export default function PagamentoPage() {
 
                   {paisDocumento && (
                     <p>
-                      <strong>
-                        País:
-                      </strong>{" "}
+                      <strong>{t("País:")}</strong>{" "}
                       {
                         paisDocumento
                       }
@@ -1756,10 +1645,7 @@ export default function PagamentoPage() {
                   )}
 
                   <p>
-                    <strong>
-                      Tipo de
-                      documento:
-                    </strong>{" "}
+                    <strong>{t("Tipo de documento:")}</strong>{" "}
                     {nomeTipoDocumentoEstrangeiro(
                       tipoDocumentoEstrangeiro
                     )}
@@ -1767,9 +1653,7 @@ export default function PagamentoPage() {
 
                   {documento && (
                     <p>
-                      <strong>
-                        Número:
-                      </strong>{" "}
+                      <strong>{t("Número:")}</strong>{" "}
                       {documento}
                     </p>
                   )}
@@ -1779,13 +1663,11 @@ export default function PagamentoPage() {
               )}
 
               <p>
-                <strong>
-                  Forma:
-                </strong>{" "}
+                <strong>{t("Forma:")}</strong>{" "}
                 {formaPagamento ===
                   "pix"
                   ? "Pix"
-                  : "Cartão de crédito à vista"}
+                  : t("Cartão de crédito à vista")}
               </p>
 
             </div>
@@ -1807,33 +1689,15 @@ export default function PagamentoPage() {
             {formaPagamento ===
               "cartao" ? (
 
-              <div className="mb-4 rounded-2xl border border-blue-300 bg-blue-100 p-4 text-sm leading-relaxed text-blue-900">
-                Pagamento por cartão
-                de crédito à vista,
-                processado com
-                segurança pelo
-                gateway
-                Sicredi/Fiserv.
-              </div>
+              <div className="mb-4 rounded-2xl border border-blue-300 bg-blue-100 p-4 text-sm leading-relaxed text-blue-900">{t("Pagamento por cartão de crédito à vista, processado com segurança pelo gateway Sicredi/Fiserv.")}</div>
 
             ) : pixExpirado ? (
 
-              <div className="mb-4 rounded-2xl border border-red-300 bg-red-100 p-4 text-sm leading-relaxed text-red-900">
-                O prazo deste Pix terminou. Se já pagou,
-                consulte a confirmação no botão abaixo antes
-                de criar outro pedido.
-              </div>
+              <div className="mb-4 rounded-2xl border border-red-300 bg-red-100 p-4 text-sm leading-relaxed text-red-900">{t("O prazo deste Pix terminou. Se já pagou, consulte a confirmação no botão abaixo antes de criar outro pedido.")}</div>
 
             ) : (
 
-              <div className="mb-4 rounded-2xl border border-green-300 bg-green-100 p-4 text-sm leading-relaxed text-green-900">
-                Após o pagamento,
-                esta tela verifica
-                automaticamente e
-                libera os ingressos
-                quando o Sicredi
-                confirmar.
-              </div>
+              <div className="mb-4 rounded-2xl border border-green-300 bg-green-100 p-4 text-sm leading-relaxed text-green-900">{t("Após o pagamento, esta tela verifica automaticamente e libera os ingressos quando o Sicredi confirmar.")}</div>
 
             )}
 
@@ -1851,10 +1715,10 @@ export default function PagamentoPage() {
                   className="block w-full rounded-2xl bg-green-600 px-5 py-4 text-center text-lg font-bold text-white shadow-lg transition hover:bg-green-500 disabled:cursor-not-allowed disabled:opacity-70"
                 >
                   {verificando
-                    ? "Verificando pagamento..."
+                    ? t("Verificando pagamento...")
                     : pixExpirado
-                      ? "Já paguei — consultar confirmação"
-                      : "Já fiz o PIX"}
+                      ? t("Já paguei — consultar confirmação")
+                      : t("Já fiz o PIX")}
                 </button>
 
               )}
@@ -1873,8 +1737,8 @@ export default function PagamentoPage() {
                   className="block w-full rounded-2xl bg-blue-600 px-5 py-4 text-center text-lg font-bold text-white shadow-lg transition hover:bg-blue-500 disabled:cursor-not-allowed disabled:opacity-70"
                 >
                   {processandoCartao
-                    ? "Processando..."
-                    : "Pagar com cartão"}
+                    ? t("Processando...")
+                    : t("Pagar com cartão")}
                 </button>
 
               )}
@@ -1884,19 +1748,12 @@ export default function PagamentoPage() {
               "pix" && (
 
                 <div className="mt-4 rounded-2xl border border-yellow-300 bg-yellow-100 p-4 text-sm leading-relaxed text-yellow-900">
-                  {mensagem}
+                  {t(mensagem)}
                 </div>
 
               )}
 
-            <p className="mt-4 text-sm leading-relaxed text-gray-500">
-              Os ingressos só serão
-              liberados quando o
-              pagamento for
-              confirmado e o valor
-              pago for igual ao valor
-              total do pedido.
-            </p>
+            <p className="mt-4 text-sm leading-relaxed text-gray-500">{t("Os ingressos só serão liberados quando o pagamento for confirmado e o valor pago for igual ao valor total do pedido.")}</p>
 
           </aside>
 
