@@ -1,5 +1,5 @@
 import type { PedidoInput } from "./pedidos";
-import { calcularPrecoElevador, cienciaElevadorValida, validadeElevadorCivil } from "./preco-elevador";
+import { calcularPrecoElevador, cienciaElevadorValida, validadeNovaElevador } from "./preco-elevador";
 
 function gerarCodigoIngresso() {
 
@@ -195,7 +195,7 @@ export function prepararPedido(dados: PedidoInput) {
         } : { expiracaoPix: gerarExpiracaoPix() }),
 
         createdAt: criadoEm,
-        ...(quantidadeElevador > 0 && cienciaElevadorValida(dados) ? { validadeElevadorAte: validadeElevadorCivil(criadoEm) } : {}),
+        ...(quantidadeElevador > 0 && cienciaElevadorValida(dados) ? { validadeElevadorAte: validadeNovaElevador({ ...dados, createdAt: criadoEm }) } : {}),
 
   };
 }

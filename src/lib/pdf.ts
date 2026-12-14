@@ -1,3 +1,4 @@
+import { DATA_ELEVADOR_JANELA_EXTRA } from "./preco-elevador";
 import { PDFDocument, StandardFonts, rgb } from "pdf-lib";
 import QRCode from "qrcode";
 
@@ -111,12 +112,13 @@ export async function gerarPdfIngresso({
     }
 
     linha(`Pedido: ${pedidoId}`);
+    const visitaElevadorSomenteHoje = validadeElevadorAte === DATA_ELEVADOR_JANELA_EXTRA && dataVisita === DATA_ELEVADOR_JANELA_EXTRA;
     if (validadeElevadorAte && /^\d{4}-\d{2}-\d{2}$/.test(validadeElevadorAte)) {
         linha(`Validade Elevador: ${validadeElevadorAte.split("-").reverse().join("/")}`);
     }
 
     page.drawText(
-        validadeElevadorAte ? "Elevador: use quando a atracao estiver em funcionamento. A data escolhida nao garante funcionamento durante a manutencao. Cada acesso pode ser utilizado uma vez." : "Apresente este PDF na entrada do Parque Mundo Novo. O QR Code sera validado na portaria. Este ingresso podera ser utilizado apenas uma vez.",
+        visitaElevadorSomenteHoje ? "Elevador: acesso somente em 14/12/2026, ate as 17h30. Cada acesso pode ser utilizado uma vez." : validadeElevadorAte ? "Elevador: use quando a atracao estiver em funcionamento. A data escolhida nao garante funcionamento durante a manutencao. Cada acesso pode ser utilizado uma vez." : "Apresente este PDF na entrada do Parque Mundo Novo. O QR Code sera validado na portaria. Este ingresso podera ser utilizado apenas uma vez.",
         {
             x: 70,
             y: 105,

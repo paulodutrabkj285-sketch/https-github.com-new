@@ -1,5 +1,5 @@
 import { pedidoComboValidoNoServidor } from "@/lib/combo-parque-elevador-server";
-import { AVISO_MANUTENCAO_ELEVADOR, valorPromocionalValido } from "@/lib/preco-elevador";
+import { avisoElevador, prazoPedidoElevadorHoje, valorPromocionalValido } from "@/lib/preco-elevador";
 import { NextRequest, NextResponse } from "next/server";
 import https from "https";
 import axios from "axios";
@@ -487,7 +487,7 @@ export async function POST(
             );
         }
 
-        if (await pagamentoElevadorBloqueado(pedidoSalvo)) return NextResponse.json({ ok: false, error: AVISO_MANUTENCAO_ELEVADOR }, { status: 409 });
+        if (await pagamentoElevadorBloqueado(pedidoSalvo)) return NextResponse.json({ ok: false, error: avisoElevador() }, { status: 409 });
 
         /* =================================================
            TIPO DE DOCUMENTO
@@ -692,6 +692,7 @@ export async function POST(
         }
 
         const tentarEfi = efiDisponivelParaCriacao();
+        const prazoElevadorHoje = prazoPedidoElevadorHoje(pedidoSalvo);
         const testeEfi = body.testeEfi === "1";
         const pedidoReservadoParaTeste = pedidoId === process.env.EFI_TESTE_PEDIDO_ID?.trim();
         if (testeEfi || pedidoReservadoParaTeste || pedidoSalvo.testeEfi === true) {
@@ -739,7 +740,7 @@ export async function POST(
                 if (reserva.status === "pago") return responderPix({ pago: true, status: "CONCLUIDA" });
 
                 const cobranca = await criarPixEfi(pedidoId, testeEfi ? VALOR_TESTE_EFI.toFixed(2) : valorFinal,
-                    ehEstrangeiro ? undefined : { cpf: cpfFinal, nome: nomeFinal }, reserva.txidAnterior);
+                    ehEstrangeiro ? undefined : { cpf: cpfFinal, nome: nomeFinal }, reserva.txidAnterior, prazoElevadorHoje);
                 if (cobranca.status === "CONCLUIDA") {
                     return confirmarCobrancaConcluida(pedidoId, "efi", cobranca.txid, prazo);
                 }
@@ -1015,9 +1016,13 @@ export async function POST(
          * nunca é colocado no campo CPF.
          */
 
+        const expiracao = prazoElevadorHoje === undefined ? 3600 : Math.min(3600, Math.floor((prazoElevadorHoje - Date.now()) / 1000) - 2);
+        if (expiracao <= 0) {
+            return NextResponse.json({ ok: false, error: avisoElevador() }, { status: 409, headers: { "Cache-Control": "no-store" } });
+        }
         const payload: any = {
             calendario: {
-                expiracao: 3600,
+                expiracao,
             },
 
             valor: {

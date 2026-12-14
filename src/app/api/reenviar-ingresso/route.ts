@@ -512,7 +512,7 @@ export async function POST(
                                 pedido.dataVisita ||
                                 pedido.dataEntrada ||
                                 "",
-                            validadeElevadorAte: pedido.validadeElevadorMeses === 12 ? validadeNovaElevador(pedido) : undefined,
+                            validadeElevadorAte: validadeNovaElevador(pedido) || undefined,
                         }
                     );
 
@@ -685,7 +685,7 @@ export async function POST(
                         pedido.dataVisita ||
                         pedido.dataEntrada ||
                         "",
-                    validadeElevadorAte: pedido.tipo === "elevador" && pedido.validadeElevadorMeses === 12 ? validadeNovaElevador(pedido) : undefined,
+                    validadeElevadorAte: pedido.tipo === "elevador" ? validadeNovaElevador(pedido) || undefined : undefined,
                 }
             );
 

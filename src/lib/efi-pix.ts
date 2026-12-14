@@ -210,7 +210,7 @@ function validarCopiaCola(codigo: unknown): codigo is string {
     return crc === parseInt(codigo.slice(-4), 16);
 }
 
-export async function criarPixEfi(pedidoId: string, valor: string, devedor?: { cpf: string; nome: string }, txidSalvo?: string) {
+export async function criarPixEfi(pedidoId: string, valor: string, devedor?: { cpf: string; nome: string }, txidSalvo?: string, prazoPedido?: number) {
     const agora = Date.now();
     const chave = process.env.EFI_PIX_KEY?.trim();
     let etapa: EtapaEfi = "criar-cobranca";
@@ -235,8 +235,10 @@ export async function criarPixEfi(pedidoId: string, valor: string, devedor?: { c
             if (!reutilizado && janelaEfiAtiva(Date.now()) !== janela) {
                 throw new ErroPixEfi("Janela Efí encerrada.");
             }
+            const expiracao = prazoPedido === undefined ? 3600 : Math.min(3600, Math.floor((prazoPedido - Date.now()) / 1000) - 2);
+            if (!reutilizado && expiracao <= 0) throw new ErroPixEfi("Horário de venda do pedido encerrado.");
             const resposta = existente?.status === 200 ? existente : await axios.put(url, {
-                calendario: { expiracao: 3600 },
+                calendario: { expiracao },
                 valor: { original: valor },
                 chave,
                 ...(devedor && { devedor }),

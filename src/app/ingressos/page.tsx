@@ -1,6 +1,6 @@
 "use client";
 import { SeletorIdiomaIngresso, useIdiomaIngresso } from "@/components/SeletorIdiomaIngresso";
-import { AVISO_MANUTENCAO_ELEVADOR, vendasElevadorSuspensas } from "@/lib/preco-elevador";
+import { avisoElevador, janelaExcepcionalElevador, vendasElevadorSuspensas } from "@/lib/preco-elevador";
 import PromocaoElevador from "@/components/PromocaoElevador";
 
 
@@ -1919,7 +1919,7 @@ export default function IngressosPage() {
             </div>
             <div role="note" className="mb-5 rounded-xl border border-amber-300/60 bg-amber-50 p-4 text-sm leading-relaxed text-amber-950">
               <p className="font-bold">{t("Aviso importante — Elevador Panorâmico")}</p>
-              <p className="mt-1">{t(AVISO_MANUTENCAO_ELEVADOR)}</p>
+              <p className="mt-1">{t(avisoElevador())}</p>
             </div>
             <aside id="gratuidade-tea" aria-labelledby="titulo-gratuidade-tea" className="mb-5 scroll-mt-4 rounded-xl border border-emerald-300/60 bg-emerald-50 p-4 text-sm leading-relaxed text-emerald-950">
               <h3 id="titulo-gratuidade-tea" className="font-bold">{t("Gratuidade para pessoas com TEA")}</h3>
@@ -2239,12 +2239,12 @@ export default function IngressosPage() {
 
           <div className="grid items-center gap-10 py-10 sm:py-14 lg:grid-cols-2 lg:gap-12 lg:py-16">
             <div className="min-w-0">
-              <span className="inline-flex rounded-full border border-amber-300/40 bg-amber-300/10 px-4 py-2 text-xs font-black uppercase tracking-wider text-amber-200 sm:text-sm">{vendasElevadorSuspensas() ? t("Elevador em manutenção") : t("Elevador aberto até domingo, 13/12")}</span>
+              <span className="inline-flex rounded-full border border-amber-300/40 bg-amber-300/10 px-4 py-2 text-xs font-black uppercase tracking-wider text-amber-200 sm:text-sm">{vendasElevadorSuspensas() ? t("Elevador em manutenção") : t(janelaExcepcionalElevador() ? "Elevador aberto hoje até 17h30" : "Elevador aberto até domingo, 13/12")}</span>
               <h1 id="titulo-ingressos" className="mt-6 text-4xl font-black leading-tight tracking-tight sm:text-5xl xl:text-6xl">{t("Duas experiências.")}<br /><span className="text-emerald-300">{t("Um dia inesquecível.")}</span></h1>
               <p className="mt-5 max-w-lg text-base leading-relaxed text-emerald-50/85 sm:text-lg">{vendasElevadorSuspensas() ? t("Explore o Parque Mundo Novo, suas trilhas, mirantes e cachoeiras em Urubici. O Elevador Panorâmico está temporariamente indisponível.") : t("Explore o Parque Mundo Novo e viva a vista do Elevador Panorâmico sobre a Cascata do Avencal, em Urubici.")}</p>
 <div role="status" className="mt-5 rounded-2xl border-2 border-amber-400 bg-amber-50 p-4 text-amber-950 shadow-sm sm:p-5">
             <p className="text-base font-black">{t("⚠️ Aviso importante — Elevador Panorâmico")}</p>
-            <p className="mt-2 text-sm leading-relaxed">{t(AVISO_MANUTENCAO_ELEVADOR)}</p>
+            <p className="mt-2 text-sm leading-relaxed">{t(avisoElevador())}</p>
             <p className="mt-2 text-sm font-bold">{t("O Parque Mundo Novo permanece aberto normalmente.")}</p>
           </div>
               {!vendasElevadorSuspensas() && (<div className="mt-7 border-l-2 border-amber-300 pl-5">
@@ -3470,7 +3470,7 @@ export default function IngressosPage() {
 
 
 
-                {vendasElevadorSuspensas() ? t("O Elevador está em manutenção e não está à venda.") : t("Ingressos do Elevador disponíveis apenas para visitas até domingo, 13/12.")}
+                {vendasElevadorSuspensas() ? t("O Elevador está em manutenção e não está à venda.") : t(janelaExcepcionalElevador() ? avisoElevador() : "Ingressos do Elevador disponíveis apenas para visitas até domingo, 13/12.")}
 
 
 

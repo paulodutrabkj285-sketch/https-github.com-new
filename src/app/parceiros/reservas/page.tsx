@@ -1,5 +1,5 @@
 "use client";
-import { vendasElevadorSuspensas, DATA_LIMITE_ELEVADOR, AVISO_RESERVA_ELEVADOR, dataVisitaElevadorDisponivel } from "@/lib/preco-elevador";
+import { vendasElevadorSuspensasParaParceiros as vendasElevadorSuspensas, DATA_LIMITE_ELEVADOR, AVISO_RESERVA_ELEVADOR, dataVisitaElevadorDisponivelParaParceiros as dataVisitaElevadorDisponivel } from "@/lib/preco-elevador";
 
 import {
   Agencia,

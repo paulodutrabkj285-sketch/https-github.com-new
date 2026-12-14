@@ -114,6 +114,7 @@ test("aviso usa só o endereço interno e não inclui dados do formulário", asy
     let mensagem;
     const destinatario = "ingressosparquemundonovo@gmail.com";
     const email = carregar("src/lib/email.ts", {
+        "@/lib/preco-elevador": { DATA_ELEVADOR_JANELA_EXTRA: "2026-12-14" },
         "nodemailer": { createTransport: () => ({
             async sendMail(options) {
                 mensagem = options;

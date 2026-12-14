@@ -58,7 +58,7 @@ import {
 
 
 import { auth, db } from "./firebase";
-import { AVISO_ACEITE_ELEVADOR, AVISO_DATA_ELEVADOR, dataVisitaElevadorDisponivel, cienciaElevadorValida, ingressoNovoElevadorExpirado, pedidoElevadorBloqueado, quantidadeElevadorNoPedido, type DadosElevadorManutencao } from "./preco-elevador";
+import { AVISO_ACEITE_ELEVADOR, avisoDataElevador, dataVisitaElevadorDisponivelParaParceiros, cienciaElevadorValida, ingressoNovoElevadorExpirado, pedidoElevadorBloqueado, quantidadeElevadorNoPedido, type DadosElevadorManutencao } from "./preco-elevador";
 
 
 
@@ -1443,7 +1443,7 @@ function limparCpf(
 
 export async function criarPedido(dados: PedidoInput) {
   if (quantidadeElevadorNoPedido(dados) !== 0 && (!dados.origem || dados.origem === "site") && !dados.cortesia && !dados.reservaAgenciaId && !cienciaElevadorValida(dados)) throw new Error(AVISO_ACEITE_ELEVADOR);
-  if (pedidoElevadorBloqueado(dados)) throw new Error(AVISO_DATA_ELEVADOR);
+  if (pedidoElevadorBloqueado(dados)) throw new Error(avisoDataElevador());
   const ref = await addDoc(collection(db, "pedidos"), prepararPedido(dados));
   return ref.id;
 }
@@ -3611,7 +3611,7 @@ export async function registrarValidacaoPedido(
 export async function pagamentoElevadorBloqueado(pedido: DadosElevadorManutencao) {
   if (pedidoElevadorBloqueado(pedido)) return true;
   if (!pedido.reservaAgenciaId || quantidadeElevadorNoPedido(pedido) !== 0 ||
-    dataVisitaElevadorDisponivel(pedido.dataVisita || pedido.dataEntrada)) return false;
+    dataVisitaElevadorDisponivelParaParceiros(pedido.dataVisita || pedido.dataEntrada)) return false;
   const reserva = await getDocFromServer(doc(db, "reservas_agencias", String(pedido.reservaAgenciaId)));
   if (!reserva.exists()) throw new Error("Não foi possível conferir os itens da reserva. Entre em contato com o Parque.");
   const dados = reserva.data();

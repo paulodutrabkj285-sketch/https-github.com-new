@@ -422,7 +422,7 @@ test('checkout usa Efí primeiro, cai para Sicredi a cada erro e só usa Sicredi
         '@/lib/pix-recuperacao': { recuperarPix() {} },
         'next/server': next, 'firebase/firestore': mem.firestore, '@/lib/firebase': { db: {} },
         '@/lib/pedidos': { buscarPedidoPorId: async () => pedido, pagamentoElevadorBloqueado: async () => false },
-        '@/lib/preco-elevador': { valorPromocionalValido: () => true },
+        '@/lib/preco-elevador': { valorPromocionalValido: () => true, prazoPedidoElevadorHoje: () => undefined },
         '@/lib/combo-parque-elevador-server': { pedidoComboValidoNoServidor: () => true },
         '@/lib/finalizar-pagamento': {},
         '@/lib/efi-pix': {

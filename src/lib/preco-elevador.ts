@@ -41,32 +41,82 @@ export function comboParqueElevadorAtivo(pedido: {
 }
 
 
-// Janela temporária em horário civil de Urubici. Não há reabertura automática após 13/12.
+// Janelas temporárias em horário civil de Urubici.
 const INICIO_MANUTENCAO_ANTERIOR = "2026-12-07";
 export const INICIO_REABERTURA_ELEVADOR = "2026-12-09";
 export const DATA_LIMITE_ELEVADOR = "2026-12-13";
 export const INICIO_BLOQUEIO_ELEVADOR = "2026-12-14";
 export const AVISO_MANUTENCAO_ELEVADOR = "O Elevador Panorâmico tem funcionamento temporário de 9 a 13/12/2026. A partir de 14/12, entra em manutenção e as vendas do Elevador e do combo Parque + Elevador ficam suspensas até nova liberação. O Parque Mundo Novo permanece aberto normalmente.";
 export const AVISO_DATA_ELEVADOR = "O Elevador Panorâmico só pode ser comprado para uma visita de hoje até 13/12/2026. A partir de 14/12, o Elevador estará em manutenção. O Parque segue aberto.";
-export function vendasElevadorSuspensas(agora = new Date()) {
+export const DATA_ELEVADOR_JANELA_EXTRA = "2026-12-14";
+const INICIO_ELEVADOR_JANELA_EXTRA = Date.parse("2026-12-14T09:19:25-03:00");
+export const FIM_ELEVADOR_JANELA_EXTRA = Date.parse("2026-12-14T17:30:00-03:00");
+const VERSAO_ELEVADOR_JANELA_EXTRA = "2026-12-14-somente-hoje";
+export const AVISO_ELEVADOR_JANELA_EXTRA = "Em 14/12, o Elevador e o combo Parque + Elevador estão à venda somente para visita no mesmo dia. O acesso ao Elevador encerra às 17h30. Depois desse horário, as vendas voltam a ficar suspensas.";
+export const DATA_INDISPONIVEL_ELEVADOR_JANELA_EXTRA = "O Elevador e o combo Parque + Elevador só podem ser comprados para visita em 14/12, até as 17h30.";
+export const CIENCIA_ELEVADOR_JANELA_EXTRA = "Estou ciente de que o acesso ao Elevador deste pedido é somente para 14/12/2026, até as 17h30. A validade do ingresso do Parque não muda e meus direitos de reagendamento e reembolso são preservados.";
+
+export function janelaExcepcionalElevador(agora = new Date()) {
+  const hora = agora.getTime();
+  return hora >= INICIO_ELEVADOR_JANELA_EXTRA && hora < FIM_ELEVADOR_JANELA_EXTRA;
+}
+
+export function avisoElevador(agora = new Date()) {
+  if (janelaExcepcionalElevador(agora)) return AVISO_ELEVADOR_JANELA_EXTRA;
+  if (agora.getTime() >= FIM_ELEVADOR_JANELA_EXTRA) return "O Elevador Panorâmico está em manutenção. A venda do Elevador e do combo Parque + Elevador está suspensa até nova liberação.";
+  return AVISO_MANUTENCAO_ELEVADOR;
+}
+
+export function avisoDataElevador(agora = new Date()) {
+  return janelaExcepcionalElevador(agora) ? DATA_INDISPONIVEL_ELEVADOR_JANELA_EXTRA : AVISO_DATA_ELEVADOR;
+}
+
+export function dataLimiteElevador(agora = new Date()) {
+  return janelaExcepcionalElevador(agora) ? DATA_ELEVADOR_JANELA_EXTRA : DATA_LIMITE_ELEVADOR;
+}
+
+export function vendasElevadorSuspensasParaParceiros(agora = new Date()) {
   const hoje = hojeNoParque(agora);
   return hoje < INICIO_REABERTURA_ELEVADOR || hoje >= INICIO_BLOQUEIO_ELEVADOR;
 }
-export function dataVisitaElevadorDisponivel(data: unknown, agora = new Date()) {
+export function vendasElevadorSuspensas(agora = new Date()) {
+  return !janelaExcepcionalElevador(agora) && vendasElevadorSuspensasParaParceiros(agora);
+}
+export function dataVisitaElevadorDisponivelParaParceiros(data: unknown, agora = new Date()) {
   if (typeof data !== "string" || !/^\d{4}-\d{2}-\d{2}$/.test(data) || !dataCivilConsulta(data)) return false;
   const hoje = hojeNoParque(agora);
-  return !vendasElevadorSuspensas(agora) && data >= hoje && data <= DATA_LIMITE_ELEVADOR;
+  return !vendasElevadorSuspensasParaParceiros(agora) && data >= hoje && data <= DATA_LIMITE_ELEVADOR;
+}
+export function dataVisitaElevadorDisponivel(data: unknown, agora = new Date()) {
+  return janelaExcepcionalElevador(agora) ? data === DATA_ELEVADOR_JANELA_EXTRA :
+    dataVisitaElevadorDisponivelParaParceiros(data, agora);
 }
 export const VERSAO_MANUTENCAO_ELEVADOR = "2026-11-28-v1";
 export const TEXTO_CIENCIA_ELEVADOR = "Estou ciente de que o Elevador Panorâmico poderá estar indisponível na data escolhida. Posso utilizar o acesso ao elevador quando estiver em funcionamento, dentro de 12 meses da compra. A validade do ingresso do Parque não muda e meus direitos de reagendamento e reembolso são preservados.";
 export const AVISO_RESERVA_ELEVADOR = AVISO_DATA_ELEVADOR;
 export const AVISO_ACEITE_ELEVADOR = "Leia e aceite o aviso de funcionamento do Elevador Panorâmico antes de continuar.";
+export function textoCienciaElevador(agora = new Date()) {
+  return janelaExcepcionalElevador(agora) ? CIENCIA_ELEVADOR_JANELA_EXTRA : TEXTO_CIENCIA_ELEVADOR;
+}
 export function dadosCienciaElevador(dataVisita: string, agora = new Date()) {
+  if (dataVisita === DATA_ELEVADOR_JANELA_EXTRA && janelaExcepcionalElevador(agora)) {
+    return { aceiteManutencaoElevador: true, aceiteManutencaoElevadorEm: agora.toISOString(),
+      aceiteManutencaoElevadorData: dataVisita, aceiteManutencaoElevadorVersao: VERSAO_ELEVADOR_JANELA_EXTRA,
+      aceiteManutencaoElevadorTexto: CIENCIA_ELEVADOR_JANELA_EXTRA, validadeElevadorMeses: 0 };
+  }
   return { aceiteManutencaoElevador: true, aceiteManutencaoElevadorEm: agora.toISOString(),
     aceiteManutencaoElevadorData: dataVisita, aceiteManutencaoElevadorVersao: VERSAO_MANUTENCAO_ELEVADOR,
     aceiteManutencaoElevadorTexto: TEXTO_CIENCIA_ELEVADOR, validadeElevadorMeses: 12 };
 }
 export function cienciaElevadorValida(pedido: DadosElevadorManutencao) {
+  if (pedido.aceiteManutencaoElevadorVersao === VERSAO_ELEVADOR_JANELA_EXTRA) {
+    return pedido.aceiteManutencaoElevador === true && pedido.validadeElevadorMeses === 0 &&
+      pedido.aceiteManutencaoElevadorTexto === CIENCIA_ELEVADOR_JANELA_EXTRA &&
+      pedido.aceiteManutencaoElevadorData === DATA_ELEVADOR_JANELA_EXTRA &&
+      (pedido.dataVisita || pedido.dataEntrada) === DATA_ELEVADOR_JANELA_EXTRA &&
+      typeof pedido.aceiteManutencaoElevadorEm === "string" &&
+      janelaExcepcionalElevador(new Date(pedido.aceiteManutencaoElevadorEm));
+  }
   return pedido.aceiteManutencaoElevador === true &&
     pedido.aceiteManutencaoElevadorVersao === VERSAO_MANUTENCAO_ELEVADOR &&
     pedido.aceiteManutencaoElevadorTexto === TEXTO_CIENCIA_ELEVADOR &&
@@ -85,11 +135,18 @@ export function validadeElevadorCivil(compra: unknown, meses = 12): string {
   d.setUTCDate(Math.min(dia, ultimo));
   return d.toISOString().slice(0, 10);
 }
+export function prazoPedidoElevadorHoje(pedido: DadosElevadorManutencao) {
+  return pedido.aceiteManutencaoElevadorVersao === VERSAO_ELEVADOR_JANELA_EXTRA && cienciaElevadorValida(pedido) ?
+    FIM_ELEVADOR_JANELA_EXTRA : undefined;
+}
 export function validadeNovaElevador(pedido: DadosConsultaElevador) {
+  if (prazoPedidoElevadorHoje(pedido)) return DATA_ELEVADOR_JANELA_EXTRA;
   if (pedido.validadeElevadorMeses !== 12 || pedido.aceiteManutencaoElevadorVersao !== VERSAO_MANUTENCAO_ELEVADOR) return "";
   return validadeElevadorCivil(pedido.createdAt);
 }
 export function ingressoNovoElevadorExpirado(pedido: DadosConsultaElevador, agora = new Date()) {
+  const prazoHoje = prazoPedidoElevadorHoje(pedido);
+  if (prazoHoje) return agora.getTime() >= prazoHoje;
   const validade = validadeNovaElevador(pedido);
   return Boolean(validade && hojeNoParque(agora) > validade);
 }
@@ -136,6 +193,10 @@ export function pedidoElevadorBloqueado(pedido: DadosElevadorManutencao, agora =
   if (quantidadeElevadorNoPedido(pedido) === 0) return false;
   const data = pedido.dataVisita || pedido.dataEntrada;
   if (!dataVisitaElevadorDisponivel(data, agora)) return true;
+  if (janelaExcepcionalElevador(agora)) {
+    return pedido.origem !== "site" || Boolean(pedido.reservaAgenciaId || pedido.agenciaId || pedido.cortesia) ||
+      !prazoPedidoElevadorHoje(pedido);
+  }
   if (pedido.origem === "parceiro" || pedido.reservaAgenciaId || pedido.agenciaId || pedido.cortesia === true) return false;
   return (pedido.validadeElevadorMeses === 12 || pedido.aceiteManutencaoElevador === true)
     && !cienciaElevadorValida(pedido);

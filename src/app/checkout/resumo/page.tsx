@@ -1,6 +1,6 @@
 "use client";
 import { SeletorIdiomaIngresso, useIdiomaIngresso } from "@/components/SeletorIdiomaIngresso";
-import { AVISO_MANUTENCAO_ELEVADOR, pedidoElevadorBloqueado } from "@/lib/preco-elevador";
+import { avisoElevador, pedidoElevadorBloqueado } from "@/lib/preco-elevador";
 
 import Link from "next/link";
 import { buscarPedidoPorId } from "@/lib/pedidos";
@@ -671,7 +671,7 @@ export default function ResumoPage() {
               </p>
             )}
 
-            {bloqueadoManutencao && <div role="alert" className="mb-4 rounded-xl border border-amber-300 bg-amber-50 p-4 text-amber-950"><p className="font-bold">{t("Vendas do Elevador temporariamente suspensas.")}</p><p className="mt-2 text-sm">{t(AVISO_MANUTENCAO_ELEVADOR)}</p><Link href="/ingressos" className="mt-3 inline-block font-bold underline">{t("Voltar à compra de ingressos")}</Link></div>}
+            {bloqueadoManutencao && <div role="alert" className="mb-4 rounded-xl border border-amber-300 bg-amber-50 p-4 text-amber-950"><p className="font-bold">{t("Vendas do Elevador temporariamente suspensas.")}</p><p className="mt-2 text-sm">{t(avisoElevador())}</p><Link href="/ingressos" className="mt-3 inline-block font-bold underline">{t("Voltar à compra de ingressos")}</Link></div>}
             {pedidoCarregado && !bloqueadoManutencao && (
               <Link
                 href={`/checkout/pagamento?${queryPagamento}`}

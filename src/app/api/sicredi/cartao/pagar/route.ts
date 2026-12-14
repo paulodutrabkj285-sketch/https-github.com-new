@@ -1,5 +1,5 @@
 import { pedidoComboValidoNoServidor } from "@/lib/combo-parque-elevador-server";
-import { AVISO_MANUTENCAO_ELEVADOR, valorPromocionalValido } from "@/lib/preco-elevador";
+import { avisoElevador, prazoPedidoElevadorHoje, valorPromocionalValido } from "@/lib/preco-elevador";
 import { NextRequest, NextResponse } from "next/server";
 
 import {
@@ -547,7 +547,7 @@ export async function POST(
       );
     }
 
-    if (await pagamentoElevadorBloqueado(pedido)) return respostaErro(AVISO_MANUTENCAO_ELEVADOR, 409, { codigo: "ELEVADOR_MANUTENCAO" });
+    if (await pagamentoElevadorBloqueado(pedido)) return respostaErro(avisoElevador(), 409, { codigo: "ELEVADOR_MANUTENCAO" });
 
     /* =====================================================
        VALOR REAL DO PEDIDO
@@ -894,6 +894,10 @@ export async function POST(
      * - CVV.
      */
 
+    const fimElevador = prazoPedidoElevadorHoje(pedido);
+    if (fimElevador !== undefined && Date.now() >= fimElevador) {
+      return respostaErro(avisoElevador(), 409, { codigo: "ELEVADOR_MANUTENCAO" });
+    }
     const respostaIpg =
       await enviarSoapIpg(
         xmlVenda

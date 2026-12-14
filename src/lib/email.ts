@@ -1,3 +1,4 @@
+import { DATA_ELEVADOR_JANELA_EXTRA } from "@/lib/preco-elevador";
 import nodemailer from "nodemailer";
 
 
@@ -1304,7 +1305,7 @@ export async function enviarIngressoPorEmail({
       : ""
     }
 
-        ${validadeElevadorAte ? `<div style="background:#ecfdf5; border:1px solid #86efac; color:#14532d; padding:18px; border-radius:14px; margin-top:20px;"><strong>Validade: 12 meses a partir da compra, até ${escaparHtml(formatarData(validadeElevadorAte))}.</strong><p>O Elevador está fechado para manutenção desde 07/12/2026, sem data confirmada de reabertura. A data escolhida não garante funcionamento durante a manutenção. Use seu ingresso quando a atração estiver em operação, dentro da validade.</p><p>Se precisar de reagendamento ou reembolso, entre em contato com a administração do Parque.</p></div>` : ""}
+        ${validadeElevadorAte ? `<div style="background:#ecfdf5; border:1px solid #86efac; color:#14532d; padding:18px; border-radius:14px; margin-top:20px;"><strong>${validadeElevadorAte === DATA_ELEVADOR_JANELA_EXTRA && dataVisita === DATA_ELEVADOR_JANELA_EXTRA ? "Acesso ao Elevador somente em 14/12/2026, até as 17h30." : "Validade: 12 meses a partir da compra, até " + escaparHtml(formatarData(validadeElevadorAte)) + "."}</strong>${validadeElevadorAte === DATA_ELEVADOR_JANELA_EXTRA && dataVisita === DATA_ELEVADOR_JANELA_EXTRA ? "" : "<p>O Elevador está fechado para manutenção desde 07/12/2026, sem data confirmada de reabertura. A data escolhida não garante funcionamento durante a manutenção. Use seu ingresso quando a atração estiver em operação, dentro da validade.</p>"}<p>Se precisar de reagendamento ou reembolso, entre em contato com a administração do Parque.</p></div>` : ""}
 
         <div style="background:#fff7ed; border:1px solid #fdba74; color:#7c2d12; padding:18px; border-radius:14px; margin-top:20px;">
           <h3 style="margin-top:0;">⚠️ Atenção</h3>

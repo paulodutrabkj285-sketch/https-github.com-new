@@ -1,12 +1,14 @@
 import type { Metadata } from "next";
-import { vendasElevadorSuspensas } from "@/lib/preco-elevador";
+import { janelaExcepcionalElevador, vendasElevadorSuspensas } from "@/lib/preco-elevador";
 
 export const dynamic = "force-dynamic";
 
 export function generateMetadata(): Metadata {
     const descricaoIngressos = vendasElevadorSuspensas()
         ? "Parque Mundo Novo aberto em Urubici, das 8h às 17h30. Visite a Cascata do Avencal, os mirantes e o camping. Elevador Panorâmico em manutenção."
-        : "Compre ingressos oficiais do Parque Mundo Novo em Urubici, SC. Parque e camping seguem abertos. Compre o Elevador para visitas até 13/12; manutenção a partir de 14/12.";
+        : janelaExcepcionalElevador()
+          ? "Elevador e combo Parque + Elevador somente para visita em 14/12 até 17h30. Parque e camping seguem abertos em Urubici, SC."
+          : "Compre ingressos oficiais do Parque Mundo Novo em Urubici, SC. Parque e camping seguem abertos. Compre o Elevador para visitas até 13/12; manutenção a partir de 14/12.";
 
     return {
         title: {

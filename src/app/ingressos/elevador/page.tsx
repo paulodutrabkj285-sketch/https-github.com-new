@@ -1,6 +1,6 @@
 "use client";
 import { SeletorIdiomaIngresso, useIdiomaIngresso } from "@/components/SeletorIdiomaIngresso";
-import { vendasElevadorSuspensas, AVISO_MANUTENCAO_ELEVADOR, AVISO_ACEITE_ELEVADOR, TEXTO_CIENCIA_ELEVADOR, dadosCienciaElevador, dataVisitaElevadorDisponivel, DATA_LIMITE_ELEVADOR, AVISO_DATA_ELEVADOR } from "@/lib/preco-elevador";
+import { vendasElevadorSuspensas, avisoElevador, AVISO_ACEITE_ELEVADOR, textoCienciaElevador, dadosCienciaElevador, dataVisitaElevadorDisponivel, dataLimiteElevador, avisoDataElevador, janelaExcepcionalElevador, DATA_ELEVADOR_JANELA_EXTRA, AVISO_ELEVADOR_JANELA_EXTRA } from "@/lib/preco-elevador";
 import PromocaoElevador from "@/components/PromocaoElevador";
 
 import {
@@ -235,8 +235,8 @@ export default function ElevadorPage() {
   }
 
   async function continuarParaResumo() {
-    if (vendasElevadorSuspensas()) { alert(AVISO_MANUTENCAO_ELEVADOR); return; }
-    if (!dataVisitaElevadorDisponivel(dataVisita)) { alert(AVISO_DATA_ELEVADOR); return; }
+    if (vendasElevadorSuspensas()) { alert(avisoElevador()); return; }
+    if (!dataVisitaElevadorDisponivel(dataVisita)) { alert(avisoDataElevador()); return; }
     if (!dataVisita || aceiteDataElevador !== dataVisita) { alert(AVISO_ACEITE_ELEVADOR); return; }
     const nomeFinal =
       nome.trim();
@@ -551,7 +551,7 @@ export default function ElevadorPage() {
         <p className="text-sm font-black uppercase tracking-widest text-amber-800">{t("Vendas temporariamente suspensas")}</p>
         <div className="mb-3"><SeletorIdiomaIngresso /></div>
               <h1 className="mt-3 text-3xl font-black text-emerald-900">{t("Elevador Panorâmico em manutenção")}</h1>
-        <p className="mt-4 leading-relaxed">{t(AVISO_MANUTENCAO_ELEVADOR)}</p>
+        <p className="mt-4 leading-relaxed">{t(avisoElevador())}</p>
         <div className="mt-6 flex flex-wrap gap-3">
           <a href="/ingressos/parque" className="rounded-xl bg-emerald-800 px-5 py-3 font-bold text-white">{t("Comprar ingresso do Parque")}</a>
           <a href="/ingressos" className="rounded-xl border border-emerald-800 px-5 py-3 font-bold text-emerald-900">{t("Voltar ao site")}</a>
@@ -611,7 +611,7 @@ export default function ElevadorPage() {
 
 <div role="status" className="mt-5 rounded-2xl border-2 border-amber-400 bg-amber-50 p-4 text-amber-950 shadow-sm sm:p-5">
             <p className="text-base font-black">{t("⚠️ Aviso importante — Elevador Panorâmico")}</p>
-            <p className="mt-2 text-sm leading-relaxed">{t(AVISO_MANUTENCAO_ELEVADOR)}</p>
+            <p className="mt-2 text-sm leading-relaxed">{t(avisoElevador())}</p>
             <p className="mt-2 text-sm font-bold">{t("O Parque Mundo Novo permanece aberto normalmente.")}</p>
           </div>
         <PromocaoElevador />
@@ -884,13 +884,13 @@ export default function ElevadorPage() {
                 <input
                   type="date"
                   value={dataVisita}
-                  min={dataMinimaVisita}
-                  max={DATA_LIMITE_ELEVADOR}
+                  min={janelaExcepcionalElevador() ? DATA_ELEVADOR_JANELA_EXTRA : dataMinimaVisita}
+                  max={dataLimiteElevador()}
                   onChange={(e) => { setAceiteDataElevador(""); setDataVisita(e.target.value); }}
                   className={inputClass}
                 />
 
-                <p className="mt-2 text-xs text-gray-500">{t("Escolha a data desejada. Durante a manutenção, o ingresso poderá ser utilizado em outra data, dentro dos 12 meses de validade.")}</p>
+                <p className="mt-2 text-xs text-gray-500">{t(janelaExcepcionalElevador() ? AVISO_ELEVADOR_JANELA_EXTRA : "Escolha a data desejada. Durante a manutenção, o ingresso poderá ser utilizado em outra data, dentro dos 12 meses de validade.")}</p>
 
               </Campo>
 
@@ -1016,7 +1016,7 @@ export default function ElevadorPage() {
 
             <label className="mb-4 flex items-start gap-3 rounded-xl border-2 border-amber-400 bg-amber-50 p-4 text-sm font-semibold text-amber-950">
               <input type="checkbox" className="mt-1 h-5 w-5 shrink-0 accent-green-600" checked={aceiteDataElevador === dataVisita && Boolean(dataVisita)} onChange={e => setAceiteDataElevador(e.target.checked ? dataVisita : "")} disabled={!dataVisita} />
-              <span>{TEXTO_CIENCIA_ELEVADOR}</span>
+              <span>{t(textoCienciaElevador())}</span>
             </label>
             <button
               type="button"

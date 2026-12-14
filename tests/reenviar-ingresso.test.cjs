@@ -19,7 +19,7 @@ function cenario(alteracoes = {}) {
   const inicial = structuredClone(pedido);
   const emails = [], atualizacoes = [];
   const mocks = {
-    '@/lib/preco-elevador': { PROMOCAO_PARQUE_ELEVADOR: 'combo-parque-elevador-site-v1' },
+    '@/lib/preco-elevador': { PROMOCAO_PARQUE_ELEVADOR: 'combo-parque-elevador-site-v1', validadeNovaElevador: () => '' },
     'next/server': { NextResponse: { json: (body, options) => ({ body, status: options?.status || 200 }) } },
     '@/lib/pedidos': {
       buscarPedidoPorId: async () => pedido,
