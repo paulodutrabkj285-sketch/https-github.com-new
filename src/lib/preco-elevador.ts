@@ -63,7 +63,7 @@ export function janelaExcepcionalElevador(agora = new Date()) {
 
 export function avisoElevador(agora = new Date()) {
   if (janelaExcepcionalElevador(agora)) return AVISO_ELEVADOR_JANELA_EXTRA;
-  if (agora.getTime() >= FIM_ELEVADOR_JANELA_EXTRA) return "O Elevador Panorâmico está em manutenção. A venda do Elevador e do combo Parque + Elevador está suspensa até nova liberação.";
+  if (agora.getTime() >= FIM_ELEVADOR_JANELA_EXTRA) return "O Elevador Panorâmico já está em manutenção e voltará a funcionar em breve. As demais atrações do Parque Mundo Novo permanecem abertas normalmente. A venda de ingressos para o Elevador e para o combo Parque + Elevador segue suspensa até a reabertura.";
   return AVISO_MANUTENCAO_ELEVADOR;
 }
 
