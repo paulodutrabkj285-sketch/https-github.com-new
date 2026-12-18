@@ -10,7 +10,10 @@ export async function POST(req: Request) {
   if (process.env.VERCEL_ENV !== "production" || !id || !/^G-[A-Z0-9]+$/.test(id) || !secret || !(ate > Date.now())) {
     return new Response(null, { status: 204 });
   }
-  if (req.headers.get("origin") !== "https://www.parquemundonovooficial.com.br"
+  const origin = req.headers.get("origin");
+  // Alguns navegadores enviam Origin: null em POSTs com no-referrer.
+  // Sec-Fetch-Site é controlado pelo navegador e continua obrigatório.
+  if ((origin !== null && origin !== "null" && origin !== "https://www.parquemundonovooficial.com.br")
       || req.headers.get("sec-fetch-site") !== "same-origin"
       || req.headers.get("content-type") !== "application/json") {
     return new Response(null, { status: 403 });
