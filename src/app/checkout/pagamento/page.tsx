@@ -2,6 +2,7 @@
 import { SeletorIdiomaIngresso, useIdiomaIngresso } from "@/components/SeletorIdiomaIngresso";
 
 import { buscarPedidoPorId } from "@/lib/pedidos";
+import { medirCheckout } from "@/lib/medir-checkout";
 import { QRCodeSVG } from "qrcode.react";
 import { useEffect, useState } from "react";
 
@@ -145,7 +146,8 @@ export default function PagamentoPage() {
   const mensagemPixExpirado =
     "Prazo do Pix encerrado. Se já pagou, consulte a confirmação bancária antes de criar outro pedido.";
 
-  function sinalizarPixExpirado() {
+  function sinalizarPixExpirado(id = pedidoId) {
+    medirCheckout(id, "pix_prazo_encerrado");
     setPixPrazoEncerrado(true);
     setErro(mensagemPixExpirado);
   }
@@ -303,6 +305,7 @@ export default function PagamentoPage() {
         }
 
         setPedidoId(id);
+
 
         setProduto(prod);
 
@@ -523,6 +526,8 @@ export default function PagamentoPage() {
           return;
         }
 
+        medirCheckout(id, "checkout_aberto");
+
         if (
           pedido
             ?.statusPagamento ===
@@ -540,7 +545,7 @@ export default function PagamentoPage() {
             ?.statusPagamento ===
           "expirado"
         ) {
-          sinalizarPixExpirado();
+          sinalizarPixExpirado(id);
 
           return;
         }
@@ -559,7 +564,7 @@ export default function PagamentoPage() {
             pedido.statusPagamento !==
             "pago"
           ) {
-            sinalizarPixExpirado();
+            sinalizarPixExpirado(id);
 
             return;
           }
@@ -650,6 +655,7 @@ export default function PagamentoPage() {
               ?.detail ||
             "Não foi possível gerar o Pix pelo Sicredi."
           );
+          medirCheckout(id, "pix_erro");
 
           return;
         }
@@ -660,6 +666,7 @@ export default function PagamentoPage() {
         }
 
         setValorTesteEfi(data.valorTesteEfi);
+        if (data.pixCopiaCola && !data.valorTesteEfi) medirCheckout(id, "pix_exibido");
         setPixCopiaCola(
           data.pixCopiaCola ||
           ""
@@ -817,6 +824,7 @@ export default function PagamentoPage() {
     await navigator.clipboard.writeText(
       pixCopiaCola
     );
+    medirCheckout(pedidoId, "pix_copiado");
 
     alert(
       t("PIX copia e cola copiado!")
@@ -1045,6 +1053,7 @@ export default function PagamentoPage() {
       setMensagem(
         "Enviando o pagamento com segurança..."
       );
+      medirCheckout(pedidoId, "cartao_enviado");
 
       const resposta =
         await fetch(
@@ -1095,6 +1104,7 @@ export default function PagamentoPage() {
           data?.codigo ===
           "CARTAO_DESATIVADO"
         ) {
+          medirCheckout(pedidoId, "cartao_indisponivel");
           setErro(
             "O pagamento com cartão está temporariamente indisponível. O Pix continua disponível."
           );
@@ -1106,6 +1116,7 @@ export default function PagamentoPage() {
           data?.mensagem ||
           "Não foi possível processar o cartão."
         );
+        medirCheckout(pedidoId, data?.recusado === true ? "cartao_recusado" : "cartao_erro");
 
         return;
       }
@@ -1127,6 +1138,7 @@ export default function PagamentoPage() {
         data?.mensagem ||
         "Pagamento não aprovado."
       );
+      medirCheckout(pedidoId, data?.recusado === true ? "cartao_recusado" : "cartao_erro");
     } catch (error) {
       console.error(
         "Erro ao processar o cartão:",
@@ -1138,6 +1150,7 @@ export default function PagamentoPage() {
       setErro(
         "Não foi possível conectar ao serviço de pagamento."
       );
+      medirCheckout(pedidoId, "cartao_erro");
     } finally {
       setProcessandoCartao(
         false
@@ -1221,6 +1234,7 @@ export default function PagamentoPage() {
                   setFormaPagamento(
                     "pix"
                   );
+                  medirCheckout(pedidoId, "escolheu_pix");
 
                   setErro("");
 
@@ -1241,6 +1255,7 @@ export default function PagamentoPage() {
                   setFormaPagamento(
                     "cartao"
                   );
+                  medirCheckout(pedidoId, "escolheu_cartao");
 
                   setErro("");
 
