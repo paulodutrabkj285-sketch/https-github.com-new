@@ -4,6 +4,9 @@ const VENDAS_SUSPENSAS =
   process.env.NEXT_PUBLIC_VENDAS_SUSPENSAS === "true";
 
 const nextConfig: NextConfig = {
+  async headers() {
+    return [{ source: "/checkout/:path*", headers: [{ key: "Referrer-Policy", value: "no-referrer" }] }];
+  },
   async redirects() {
     if (!VENDAS_SUSPENSAS) {
       return [];

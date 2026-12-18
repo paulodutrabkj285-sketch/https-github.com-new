@@ -1,4 +1,5 @@
 "use client";
+import { sanitizarParametrosCheckout } from "@/lib/privacidade-checkout";
 import { SeletorIdiomaIngresso, useIdiomaIngresso } from "@/components/SeletorIdiomaIngresso";
 import { vendasElevadorSuspensas, avisoElevador, AVISO_ACEITE_ELEVADOR, textoCienciaElevador, dadosCienciaElevador, dataVisitaElevadorDisponivel, dataLimiteElevador, avisoDataElevador, janelaExcepcionalElevador, DATA_ELEVADOR_JANELA_EXTRA, AVISO_ELEVADOR_JANELA_EXTRA } from "@/lib/preco-elevador";
 
@@ -1346,7 +1347,7 @@ export default function ParquePage() {
 
       router.push(
 
-        `/checkout/resumo?${params.toString()}`
+        `/checkout/resumo?${sanitizarParametrosCheckout(params)}`
 
       );
 

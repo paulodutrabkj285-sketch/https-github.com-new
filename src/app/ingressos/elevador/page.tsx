@@ -1,4 +1,5 @@
 "use client";
+import { sanitizarParametrosCheckout } from "@/lib/privacidade-checkout";
 import { SeletorIdiomaIngresso, useIdiomaIngresso } from "@/components/SeletorIdiomaIngresso";
 import { vendasElevadorSuspensas, avisoElevador, AVISO_ACEITE_ELEVADOR, textoCienciaElevador, dadosCienciaElevador, dataVisitaElevadorDisponivel, dataLimiteElevador, avisoDataElevador, janelaExcepcionalElevador, DATA_ELEVADOR_JANELA_EXTRA, AVISO_ELEVADOR_JANELA_EXTRA } from "@/lib/preco-elevador";
 import PromocaoElevador from "@/components/PromocaoElevador";
@@ -528,7 +529,7 @@ export default function ElevadorPage() {
         });
 
       router.push(
-        `/checkout/resumo?${params.toString()}`
+        `/checkout/resumo?${sanitizarParametrosCheckout(params)}`
       );
     } catch (error) {
       console.error(

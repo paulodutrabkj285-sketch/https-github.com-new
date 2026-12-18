@@ -283,8 +283,10 @@ test('reenvio mantém R$ 60 no novo combo, R$ 75 no antigo e códigos separados'
 test('Purchase usa valorPago do pedido confirmado; pendente não dispara evento', async () => {
   for (const pago of [true, false]) {
     const eventos = [];
+    const etapas = [];
     const sessoes = new Map();
     const mod = carregar('src/app/checkout/sucesso/page.tsx', {
+      '@/lib/medir-checkout': { medirCheckout: (...args) => etapas.push(args) },
       '@/components/SeletorIdiomaIngresso': {
         SeletorIdiomaIngresso: () => null,
         useIdiomaIngresso: () => ({ lang: 'pt-BR', t: texto => texto }),
@@ -301,6 +303,7 @@ test('Purchase usa valorPago do pedido confirmado; pendente não dispara evento'
     mod.default();
     await new Promise(resolve => setImmediate(resolve));
     assert.equal(eventos.length, pago ? 1 : 0);
+    assert.deepEqual(etapas, pago ? [['COMBO-TESTE', 'pagamento_confirmado', true]] : []);
     if (pago) { assert.equal(eventos[0][1], 'Purchase'); assert.equal(eventos[0][2].value, 120); }
   }
 });

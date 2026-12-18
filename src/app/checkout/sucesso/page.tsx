@@ -2,6 +2,7 @@
 import { SeletorIdiomaIngresso, useIdiomaIngresso } from "@/components/SeletorIdiomaIngresso";
 
 import { buscarPedidoPorId } from "@/lib/pedidos";
+import { medirCheckout } from "@/lib/medir-checkout";
 import QRCode from "qrcode";
 import Link from "next/link";
 import { useEffect, useState } from "react";
@@ -147,6 +148,7 @@ export default function SucessoPage() {
         setValorDivergente(divergente);
 
         if (pagamentoConfirmado) {
+          medirCheckout(id, "pagamento_confirmado", true);
           setStatus(
             "Pagamento confirmado - ingresso liberado"
           );
