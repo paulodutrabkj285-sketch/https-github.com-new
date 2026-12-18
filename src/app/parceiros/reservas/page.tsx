@@ -1,4 +1,5 @@
 "use client";
+import { sanitizarParametrosCheckout } from "@/lib/privacidade-checkout";
 import { vendasElevadorSuspensasParaParceiros as vendasElevadorSuspensas, DATA_LIMITE_ELEVADOR, AVISO_RESERVA_ELEVADOR, dataVisitaElevadorDisponivelParaParceiros as dataVisitaElevadorDisponivel } from "@/lib/preco-elevador";
 
 import {
@@ -1799,7 +1800,7 @@ ${observacoes ||
         });
 
       window.location.href =
-        `/checkout/pagamento?${parametros.toString()}`;
+        `/checkout/pagamento?${sanitizarParametrosCheckout(parametros)}`;
     } catch (error) {
       console.error(
         "Erro ao criar reserva antecipada:",

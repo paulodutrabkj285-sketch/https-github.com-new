@@ -1,4 +1,5 @@
 "use client";
+import { sanitizarParametrosCheckout } from "@/lib/privacidade-checkout";
 import { SeletorIdiomaIngresso, useIdiomaIngresso } from "@/components/SeletorIdiomaIngresso";
 
 import {
@@ -730,7 +731,7 @@ export default function CampingPage() {
         });
 
       router.push(
-        `/checkout/resumo?${params.toString()}`
+        `/checkout/resumo?${sanitizarParametrosCheckout(params)}`
       );
     } catch (error) {
       console.error(

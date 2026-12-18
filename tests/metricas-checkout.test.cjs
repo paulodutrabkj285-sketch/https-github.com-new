@@ -3,65 +3,67 @@ const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const vm = require('node:vm');
 const ts = require('typescript');
-function carregar(file, mocks, globals = {}) {
+function carregar(file, mocks = {}, globals = {}) {
   const src = fs.readFileSync(file, 'utf8');
   const out = ts.transpileModule(src, { compilerOptions: { module: ts.ModuleKind.CommonJS, target: ts.ScriptTarget.ES2020 } }).outputText;
   const module = { exports: {} };
-  vm.runInNewContext('(function(require,module,exports){' + out + '\n})', { URL, URLSearchParams, TextEncoder, AbortSignal, Response, ...globals })(
+  vm.runInNewContext('(function(require,module,exports){' + out + '\n})', { URL, URLSearchParams, ...globals })(
     (id) => { assert.ok(id in mocks, id); return mocks[id]; }, module, module.exports
   );
   return module.exports;
 }
-const validacao = carregar('src/lib/checkout-metricas.ts', {});
-const base = { etapa: 'pix_copiado', client_id: 'e882bfe4-51f5-4898-9153-5179c88a5a4d', session_id: Math.floor(Date.now() / 1000) };
-test('só aceita evento enumerado e sessão pseudônima', () => {
-  const r = validacao.validarMetricaCheckout(base);
-  assert.equal(r.events[0].name, 'pmn_pix_copiado');
-  assert.deepEqual(Object.keys(r), ['client_id', 'events']);
-  for (const campo of ['cpf', 'email', 'telefone', 'pedidoId', 'page_location']) {
-    assert.equal(validacao.validarMetricaCheckout({ ...base, [campo]: 'exemplo' }), null);
-  }
-  assert.equal(validacao.validarMetricaCheckout({ ...base, etapa: 'email@exemplo.invalid' }), null);
+const priv = carregar('src/lib/privacidade-checkout.ts');
+const metricas = carregar('src/lib/checkout-metricas.ts');
+test('URLs antigas mantêm navegação do pedido, sem campos pessoais, e saneamento é idempotente', () => {
+  const entrada = new URLSearchParams({pedidoId:'PEDIDO_TESTE', nome:'Exemplo sem dado real', cpf:'00000000000',
+    documento:'TESTE', telefone:'00000000000', email:'ficticio@invalid', tipoDocumento:'estrangeiro',
+    produto:'Ingresso Parque', tipo:'carrinho', quantidadeElevador:'2', valorTotal:'240', testeEfi:'1', _rsc:'abc33'});
+  const limpo = priv.sanitizarParametrosCheckout(entrada);
+  assert.equal(limpo, 'pedidoId=PEDIDO_TESTE&produto=Ingresso+Parque&tipo=carrinho&quantidadeElevador=2&valorTotal=240&testeEfi=1&_rsc=abc33');
+  assert.equal(priv.sanitizarParametrosCheckout(new URLSearchParams(limpo)), limpo);
+  assert.equal(priv.sanitizarParametrosCheckout(new URLSearchParams({produto:'ficticio@invalid', valorTotal:'x', telefone:'123'})), '');
 });
-test('cliente deduplica e não passa pedido, URL nem referrer', async () => {
-  const enviados = [];
-  const m = new Map();
-  const cliente = carregar('src/lib/medir-checkout.ts', {}, {
-    window: { location: { search: '?email=ficticio%40invalid' } }, crypto: { randomUUID: () => base.client_id },
+test('proxy redireciona URL antiga antes de mostrar o checkout e mantém URL limpa', () => {
+  function url(v) { const a = new URL(v); a.clone = () => url(a.href); return a; }
+  const proxy = carregar('src/proxy.ts', { './lib/privacidade-checkout': priv,
+    'next/server': { NextResponse: { next: () => ({status:200}), redirect: (to,status)=>({status,to,headers:new Map()}) } } });
+  const r = proxy.proxy({nextUrl: url('https://example.invalid/checkout/pagamento?pedidoId=PEDIDO_TESTE&email=ficticio%40invalid')});
+  assert.equal(r.status, 307);
+  assert.equal(r.to.search, '?pedidoId=PEDIDO_TESTE');
+  assert.equal(r.headers.get('Referrer-Policy'), 'no-referrer');
+  assert.equal(proxy.proxy({nextUrl:r.to}).status, 200);
+});
+test('evento não leva endereço com parâmetros, dados pessoais nem código; confirma só nas tentativas da aba', () => {
+  const enviados = [], m = new Map();
+  const cliente = carregar('src/lib/medir-checkout.ts', { './checkout-metricas': metricas }, {
+    Date: { parse: Date.parse, now: () => Date.parse('2026-12-19T00:00:00Z') },
+    window: { location: { hostname:'www.parquemundonovooficial.com.br', search:'?email=ficticio%40invalid' }, gtag: (...args) => enviados.push(args) },
     sessionStorage: { getItem: (k) => m.get(k), setItem: (k, v) => m.set(k,v) },
-    fetch: async (...args) => enviados.push(args),
   });
   cliente.medirCheckout('pedido-ficticio', 'pagamento_confirmado', true);
   assert.equal(enviados.length, 0);
   cliente.medirCheckout('pedido-ficticio', 'checkout_aberto');
   cliente.medirCheckout('pedido-ficticio', 'checkout_aberto');
+  cliente.medirCheckout('pedido-ficticio', 'pix_copiado');
   cliente.medirCheckout('pedido-ficticio', 'pagamento_confirmado', true);
-  assert.equal(enviados.length, 2);
-  for (const [url, cfg] of enviados) {
-    assert.equal(url, '/api/checkout/metricas');
-    assert.equal(cfg.referrerPolicy, 'no-referrer');
-    assert.equal(cfg.credentials, 'omit');
-    assert.deepEqual(Object.keys(JSON.parse(cfg.body)).sort(), ['client_id','etapa','session_id']);
-    assert.doesNotMatch(cfg.body, /ficticio/);
+  assert.equal(enviados.length, 3);
+  assert.deepEqual(enviados.map(x=>x[1]), ['pmn_checkout_aberto','pmn_pix_copiado','pmn_pagamento_confirmado']);
+  for (const [, , params] of enviados) {
+    assert.equal(params.page_referrer, '');
+    assert.doesNotMatch(JSON.stringify(params), /ficticio|cpf|email|[\?&=]/i);
   }
 });
-test('rota inativa no preview e descarta payload com dados pessoais antes de enviar', async () => {
-  const env = { VERCEL_ENV: 'preview', CHECKOUT_METRICAS_GA_ID: 'G-EXEMPLO', CHECKOUT_METRICAS_GA_SECRET: 'mock', CHECKOUT_METRICAS_ATE: new Date(Date.now() + 60000).toISOString() };
-  const enviados = [];
-  const rota = carregar('src/app/api/checkout/metricas/route.ts', { '@/lib/checkout-metricas': validacao }, {
-    process: { env }, fetch: async (...args) => { enviados.push(args); return { ok:true }; },
-  });
-  const req = (body) => {
-    const b = JSON.stringify(body);
-    const h = { origin: 'https://www.parquemundonovooficial.com.br', 'sec-fetch-site': 'same-origin', 'content-type': 'application/json', 'content-length': String(Buffer.byteLength(b)) };
-    return { headers: { get: (k) => h[k] ?? null }, text: async () => b };
-  };
-  assert.equal((await rota.POST(req(base))).status, 204);
-  assert.equal(enviados.length, 0);
-  env.VERCEL_ENV = 'production';
-  assert.equal((await rota.POST(req({ ...base, email: 'ficticio@invalid' }))).status, 400);
-  assert.equal(enviados.length, 0);
-  assert.equal((await rota.POST(req(base))).status, 204);
-  assert.equal(enviados.length, 1);
-  assert.equal(JSON.parse(enviados[0][1].body).events[0].name, 'pmn_pix_copiado');
+test('prévia, ambiente de teste e piloto encerrado não enviam eventos', () => {
+  for (const [host, search, quando] of [
+    ['preview.example.invalid', '', '2026-12-19'],
+    ['www.parquemundonovooficial.com.br','?testeEfi=1','2026-12-19'],
+    ['www.parquemundonovooficial.com.br','','2026-12-26'],
+  ]) {
+    const cliente = carregar('src/lib/medir-checkout.ts', { './checkout-metricas': metricas }, {
+      Date: { parse: Date.parse, now: () => Date.parse(quando) },
+      window: { location:{ hostname:host, search }, gtag: () => assert.fail('não deveria enviar') },
+      sessionStorage: { getItem: () => null, setItem: () => assert.fail('não deveria gravar') },
+    });
+    cliente.medirCheckout('teste', 'checkout_aberto');
+  }
 });

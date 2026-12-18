@@ -1,27 +1,34 @@
-import type { EtapaCheckout } from "./checkout-metricas";
+import { nomeMetricaCheckout, type EtapaCheckout } from "./checkout-metricas";
 
-type Contagem = { client_id: string; session_id: number; enviadas: EtapaCheckout[] };
+const FIM_PILOTO = Date.parse("2026-12-25T21:30:00Z");
+type Gtag = (comando: "event", nome: string, dados: Record<string, string>) => void;
 
 export function medirCheckout(pedidoId: string, etapa: EtapaCheckout, somenteIniciados = false) {
   try {
-    if (!pedidoId || new URLSearchParams(window.location.search).has("testeEfi")) return;
-    // Esta chave é somente local; o ID do pedido nunca faz parte da requisição.
-    const chave = "pmn.funil." + pedidoId;
+    const atual = window.location;
+    if (Date.now() >= FIM_PILOTO || atual.hostname !== "www.parquemundonovooficial.com.br") return;
+    if (!pedidoId || new URLSearchParams(atual.search).has("testeEfi")) return;
+    const nome = nomeMetricaCheckout(etapa);
+    if (!nome) return;
+    const w = window as Window & { gtag?: Gtag; dataLayer?: unknown[] };
+    // Igual ao snippet do GA: enfileira se a biblioteca ainda estiver carregando.
+    w.dataLayer = w.dataLayer || [];
+    const gtag = w.gtag ?? function () { w.dataLayer?.push(arguments); };
+    const chave = "pmn.funil." + pedidoId; // identificador só local à aba.
     const salvo = sessionStorage.getItem(chave);
     if (!salvo && somenteIniciados) return;
-    const dados: Contagem = salvo ? JSON.parse(salvo) : {
-      client_id: crypto.randomUUID(), session_id: Math.floor(Date.now() / 1000), enviadas: [],
-    };
-    if (dados.enviadas.includes(etapa)) return;
-    dados.enviadas.push(etapa);
-    sessionStorage.setItem(chave, JSON.stringify(dados));
-    void fetch("/api/checkout/metricas", {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ etapa, client_id: dados.client_id, session_id: dados.session_id }),
-      cache: "no-store", credentials: "omit", referrerPolicy: "no-referrer", keepalive: true,
-    }).catch(() => {});
+    const etapas: EtapaCheckout[] = salvo ? JSON.parse(salvo) : [];
+    if (etapas.includes(etapa)) return;
+    etapas.push(etapa);
+    sessionStorage.setItem(chave, JSON.stringify(etapas));
+    gtag("event", nome, {
+      send_to: "G-VHM3PVNY8B",
+      page_location: "https://www.parquemundonovooficial.com.br/checkout/" +
+        (etapa === "pagamento_confirmado" ? "sucesso" : "pagamento"),
+      page_referrer: "",
+      page_title: "Checkout Parque Mundo Novo",
+    });
   } catch {
-    // Métricas são opcionais; nunca devem interromper a compra.
+    // Métricas nunca devem interromper pagamento.
   }
 }

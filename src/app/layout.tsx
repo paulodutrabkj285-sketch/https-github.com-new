@@ -175,7 +175,11 @@ export default function RootLayout({
 
             gtag('js', new Date());
 
-            gtag('config', '${GA_ID}');
+            const checkout = window.location.pathname === '/checkout' || window.location.pathname.startsWith('/checkout/');
+            gtag('config', '${GA_ID}', checkout ? {
+              page_location: window.location.origin + window.location.pathname,
+              page_referrer: '',
+            } : {});
           `}
         </Script>
 
