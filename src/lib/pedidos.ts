@@ -285,6 +285,7 @@ export type PedidoInput = {
 
 
   quantidadePessoas?: number;
+  tipoCamping?: string;
 
 
 
