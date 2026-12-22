@@ -118,7 +118,7 @@ export async function gerarPdfIngresso({
     }
 
     page.drawText(
-        visitaElevadorSomenteHoje ? "Elevador: acesso somente em 14/12/2026, ate as 17h30. Cada acesso pode ser utilizado uma vez." : validadeElevadorAte ? "Elevador: use quando a atracao estiver em funcionamento. A data escolhida nao garante funcionamento durante a manutencao. Cada acesso pode ser utilizado uma vez." : "Apresente este PDF na entrada do Parque Mundo Novo. O QR Code sera validado na portaria. Este ingresso podera ser utilizado apenas uma vez.",
+        visitaElevadorSomenteHoje ? "Elevador: acesso somente em 14/12/2026, ate as 17h30. Cada acesso pode ser utilizado uma vez." : validadeElevadorAte ? "Elevador: use quando a atracao estiver em funcionamento. O acesso depende do funcionamento da atracao. Cada acesso pode ser utilizado uma vez." : "Apresente este PDF na entrada do Parque Mundo Novo. O QR Code sera validado na portaria. Este ingresso podera ser utilizado apenas uma vez.",
         {
             x: 70,
             y: 105,

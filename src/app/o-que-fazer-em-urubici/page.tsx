@@ -1,8 +1,8 @@
 import Link from "next/link";
 import type { Metadata } from "next";
-import { AVISO_MANUTENCAO_ELEVADOR } from "@/lib/preco-elevador";
+import { AVISO_REABERTURA_ELEVADOR } from "@/lib/preco-elevador";
 
-const descricaoVisita = "Parque Mundo Novo aberto em Urubici, das 8h às 17h30. Visite a Cascata do Avencal. Elevador funciona até 13/12 e volta à manutenção em 14/12.";
+const descricaoVisita = "Parque Mundo Novo aberto em Urubici, das 8h às 17h30. Visite a Cascata do Avencal. Elevador Panorâmico reaberto, com vendas liberadas.";
 
 export const metadata: Metadata = {
     title: "O que fazer em Urubici: Cascata do Avencal",
@@ -34,7 +34,7 @@ const atracoes = [
     },
     {
         titulo: "Elevador Panorâmico",
-        texto: AVISO_MANUTENCAO_ELEVADOR,
+        texto: AVISO_REABERTURA_ELEVADOR,
         icone: "🚡",
     },
     {
@@ -81,8 +81,8 @@ const perguntas = [
             "Sim. O funcionamento é todos os dias, das 08h às 17h30.",
     },
     {
-        pergunta: "O Parque Mundo Novo está aberto durante a manutenção do elevador?",
-        resposta: "Sim. O parque abre todos os dias, das 8h às 17h30. O Elevador funciona até domingo, 13/12, e volta à manutenção em 14/12. Os mirantes da Cascata do Avencal, as trilhas e o camping continuam disponíveis.",
+        pergunta: "O Elevador Panorâmico voltou a funcionar?",
+        resposta: "Sim! A manutenção foi concluída e as vendas do Elevador e do combo Parque + Elevador estão liberadas. O parque abre todos os dias das 8h às 17h30.",
     },
     {
         pergunta: "O Elevador Panorâmico está incluso no ingresso?",
@@ -152,10 +152,11 @@ export default function OQueFazerEmUrubiciPage() {
                     </p>
 
                         <aside className="mt-6 max-w-2xl rounded-2xl border border-emerald-300/50 bg-[#0b1f14] p-4 text-white">
-                            <p className="font-bold">Parque Mundo Novo aberto todos os dias, das 8h às 17h30</p>
+                            <p className="font-bold">🚠 Elevador Panorâmico voltou! Vendas liberadas!</p>
                             <p className="mt-1 text-sm leading-relaxed text-white/85">
-                                {AVISO_MANUTENCAO_ELEVADOR}
+                                {AVISO_REABERTURA_ELEVADOR}
                             </p>
+                            <Link href="/ingressos/elevador" className="mt-3 inline-block font-bold text-amber-300 underline">Comprar ingresso do Elevador →</Link>
                         </aside>
 
                     <div className="mt-8 flex flex-col gap-4 sm:flex-row">

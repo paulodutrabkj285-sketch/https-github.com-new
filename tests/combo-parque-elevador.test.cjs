@@ -429,3 +429,36 @@ test('14/12: avulso e combo só para hoje, bloqueiam exatamente às 17h30 sem al
   assert.equal((await pos.route.POST(pos.request({ ...dados, dataVisita:data, aceiteManutencaoElevadorData:data }, token))).status, 409);
   assert.equal(pos.pedidos.size, 0);
 });
+
+test('22/12: reabertura vende datas futuras, preserva valores e validade dos ingressos anteriores', async () => {
+  const agora = new Date('2026-12-22T19:28:17-03:00');
+  class RelogioReaberto extends Date {
+    constructor(...args) { super(...(args.length ? args : [agora.getTime()])); }
+    static now() { return agora.getTime(); }
+  }
+  assert.equal(preco.vendasElevadorSuspensas(new Date(agora.getTime()-1)), true);
+  assert.equal(preco.vendasElevadorSuspensas(agora), false);
+  assert.equal(preco.vendasElevadorSuspensasParaParceiros(agora), false);
+  for (const visita of ['2026-12-23','2026-12-25','2027-01-01']) {
+    assert.equal(preco.dataVisitaElevadorDisponivel(visita, agora), true);
+    assert.equal(preco.dataVisitaElevadorDisponivelParaParceiros(visita, agora), true);
+    const avulso = {tipo:'elevador', origem:'site', quantidade:1, createdAt:agora.toISOString(), dataVisita:visita, ...preco.dadosCienciaElevador(visita, agora)};
+    assert.equal(preco.pedidoElevadorBloqueado(avulso, agora), false);
+    assert.equal(preco.cienciaElevadorValida(avulso), true);
+    assert.equal(preco.validadeNovaElevador(avulso), '2027-12-22');
+    assert.equal(preco.pedidoElevadorBloqueado({...avulso, aceiteManutencaoElevadorTexto:'falso'}, agora), true);
+  }
+  for (const data of ['2026-12-21','2026-12-99','2027-12-23','']) {
+    assert.equal(preco.dataVisitaElevadorDisponivel(data, agora), false);
+  }
+  const c = cenario(RelogioReaberto);
+  const {pedido, pedidoId} = await c.criar({...dados,dataVisita:'2026-12-25',aceiteManutencaoElevadorData:'2026-12-25'});
+  assert.equal(pedido.valorTotal,120);
+  assert.equal(pedido.validadeElevadorAte,'2027-12-22');
+  assert.equal(servidor.pedidoComboValidoNoServidor(pedidoId,pedido),true);
+  const antigo = {tipo:'elevador', origem:'site', quantidade:1, createdAt:'2026-12-11T15:00:00Z',dataVisita:'2026-12-11',...preco.dadosCienciaElevador('2026-12-11',new Date('2026-12-11T12:00:00-03:00'))};
+  assert.equal(preco.cienciaElevadorValida(antigo),true);
+  assert.equal(preco.validadeNovaElevador(antigo),'2027-12-11');
+  const hoje14 = {...antigo, dataVisita:'2026-12-14',...preco.dadosCienciaElevador('2026-12-14',new Date('2026-12-14T13:00:00-03:00'))};
+  assert.equal(preco.ingressoNovoElevadorExpirado(hoje14,agora),true);
+});

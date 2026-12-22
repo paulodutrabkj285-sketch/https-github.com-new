@@ -2,6 +2,15 @@
 export type IdiomaIngresso = "pt" | "en" | "es";
 
 const traducoes: Readonly<Record<string, readonly [string, string]>> = {
+  "Elevador Panorâmico voltou!": ["The Panoramic Elevator is back!", "¡Volvió el Ascensor Panorámico!"],
+  "O Elevador Panorâmico voltou!": ["The Panoramic Elevator is back!", "¡Volvió el Ascensor Panorámico!"],
+  "Vendas liberadas!": ["Tickets on sale!", "¡Entradas a la venta!"],
+  "Manutenção concluída! Viva a emoção de uma vista inesquecível da Cascata do Avencal.": ["Maintenance complete! Experience an unforgettable view of Avencal Waterfall.", "¡Mantenimiento terminado! Vive la emoción de una vista inolvidable de la Cascada del Avencal."],
+  "Comprar ingresso do Elevador": ["Buy Elevator ticket", "Comprar entrada del Ascensor"],
+  "Manutenção concluída! O Elevador Panorâmico voltou a funcionar. Garanta seu ingresso e descubra uma vista inesquecível da Cascata do Avencal.": ["Maintenance complete! The Panoramic Elevator is back in operation. Get your ticket and discover an unforgettable view of Avencal Waterfall.", "¡Mantenimiento terminado! El Ascensor Panorámico vuelve a funcionar. Consigue tu entrada y descubre una vista inolvidable de la Cascada del Avencal."],
+  "Escolha uma data de visita válida, a partir de hoje e dentro da validade do ingresso.": ["Choose a valid visit date from today within your ticket validity period.", "Elige una fecha válida de visita a partir de hoy y dentro de la vigencia de tu entrada."],
+  "Escolha a data desejada. O ingresso do Elevador tem validade de 12 meses.": ["Choose your visit date. The elevator ticket is valid for 12 months.", "Elige la fecha. La entrada del ascensor tiene una vigencia de 12 meses."],
+  "Estou ciente de que o ingresso do Elevador Panorâmico tem validade de 12 meses a partir da compra. O acesso depende do funcionamento da atração. A validade do ingresso do Parque e meus direitos de reagendamento e reembolso são preservados.": ["I understand that the Panoramic Elevator ticket is valid for 12 months from purchase. Access depends on the attraction being in operation. Park ticket validity and my rescheduling and refund rights remain unchanged.", "Entiendo que la entrada del Ascensor Panorámico tiene una vigencia de 12 meses a partir de la compra. El acceso depende del funcionamiento de la atracción. Se mantienen la vigencia de la entrada al parque y mis derechos de reprogramación y reembolso."],
   "Compra Segura": ["Secure purchase","Compra segura"],
   "Pagamento protegido via Pix e confirmação automática no sistema.": ["Pay by Pix with automatic confirmation.","Paga con Pix y recibe confirmación automática."],
   "Confirmação Imediata": ["Instant confirmation","Confirmación inmediata"],

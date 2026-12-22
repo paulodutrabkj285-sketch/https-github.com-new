@@ -1,7 +1,7 @@
 "use client";
 import { sanitizarParametrosCheckout } from "@/lib/privacidade-checkout";
 import { SeletorIdiomaIngresso, useIdiomaIngresso } from "@/components/SeletorIdiomaIngresso";
-import { vendasElevadorSuspensas, avisoElevador, AVISO_ACEITE_ELEVADOR, textoCienciaElevador, dadosCienciaElevador, dataVisitaElevadorDisponivel, dataLimiteElevador, avisoDataElevador, janelaExcepcionalElevador, DATA_ELEVADOR_JANELA_EXTRA, AVISO_ELEVADOR_JANELA_EXTRA } from "@/lib/preco-elevador";
+import { validadeElevadorCivil, hojeNoParque, elevadorReaberto, vendasElevadorSuspensas, avisoElevador, AVISO_ACEITE_ELEVADOR, textoCienciaElevador, dadosCienciaElevador, dataVisitaElevadorDisponivel, dataLimiteElevador, avisoDataElevador, janelaExcepcionalElevador, DATA_ELEVADOR_JANELA_EXTRA, AVISO_ELEVADOR_JANELA_EXTRA } from "@/lib/preco-elevador";
 
 import { useEffect, useMemo, useState } from "react";
 
@@ -1444,8 +1444,8 @@ export default function ParquePage() {
 
         </section>
 
-<div role="status" className="mt-5 rounded-2xl border-2 border-amber-400 bg-amber-50 p-4 text-amber-950 shadow-sm sm:p-5">
-            <p className="text-base font-black">{t("⚠️ Aviso importante — Elevador Panorâmico")}</p>
+<div role="status" className={elevadorReaberto() ? "mt-5 rounded-2xl border-2 border-emerald-300 bg-emerald-50 p-4 text-emerald-950 shadow-sm sm:p-5" : "mt-5 rounded-2xl border-2 border-amber-400 bg-amber-50 p-4 text-amber-950 shadow-sm sm:p-5"}>
+            <p className="text-base font-black">{t(elevadorReaberto() ? "O Elevador Panorâmico voltou!" : "⚠️ Aviso importante — Elevador Panorâmico")}</p>
             <p className="mt-2 text-sm leading-relaxed">{t(avisoElevador())}</p>
             <p className="mt-2 text-sm font-bold">{t("O Parque Mundo Novo permanece aberto normalmente.")}</p>
           </div>
@@ -1879,7 +1879,7 @@ export default function ParquePage() {
                   }
 
                   min={(comboPromocional || temElevadorNaCompra) && janelaExcepcionalElevador() ? DATA_ELEVADOR_JANELA_EXTRA : dataMinimaVisita}
-                  max={comboPromocional || temElevadorNaCompra ? dataLimiteElevador() : undefined}
+                  max={comboPromocional || temElevadorNaCompra ? (elevadorReaberto() ? validadeElevadorCivil(hojeNoParque(), 6) : dataLimiteElevador()) : undefined}
 
                   onChange={(e) => { setAceiteDataElevador(""); setDataVisita(e.target.value); }}
 

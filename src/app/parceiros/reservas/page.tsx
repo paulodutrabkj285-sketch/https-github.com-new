@@ -1,6 +1,6 @@
 "use client";
 import { sanitizarParametrosCheckout } from "@/lib/privacidade-checkout";
-import { vendasElevadorSuspensasParaParceiros as vendasElevadorSuspensas, DATA_LIMITE_ELEVADOR, AVISO_RESERVA_ELEVADOR, dataVisitaElevadorDisponivelParaParceiros as dataVisitaElevadorDisponivel } from "@/lib/preco-elevador";
+import { vendasElevadorSuspensasParaParceiros as vendasElevadorSuspensas, dataLimiteElevador, avisoDataElevador, avisoElevador, dataVisitaElevadorDisponivelParaParceiros as dataVisitaElevadorDisponivel } from "@/lib/preco-elevador";
 
 import {
   Agencia,
@@ -939,7 +939,7 @@ export default function ReservaParceiroPage() {
   ====================================== */
 
   function validarDadosReserva() {
-    if (temElevador && !dataVisitaElevadorDisponivel(dataVisita)) return AVISO_RESERVA_ELEVADOR;
+    if (temElevador && !dataVisitaElevadorDisponivel(dataVisita)) return avisoDataElevador();
     if (!agencia) {
       return "Cadastro da agência não identificado.";
     }
@@ -2567,7 +2567,7 @@ ${observacoes ||
 
                   <input
                     type="date"
-                    max={temElevador ? DATA_LIMITE_ELEVADOR : undefined}
+                    max={temElevador ? dataLimiteElevador() : undefined}
                     min={
                       dataHoje
                     }
@@ -2753,7 +2753,7 @@ ${observacoes ||
                   <span className="font-medium">
                     Elevador Panorâmico
                   </span>
-                  <p className="mt-2 rounded-xl bg-amber-50 p-3 text-sm font-semibold text-amber-950">{AVISO_RESERVA_ELEVADOR} O Parque permanece aberto.</p>
+                  <p className="mt-2 rounded-xl bg-amber-50 p-3 text-sm font-semibold text-amber-950">{avisoElevador()}</p>
 
                   <div className="mt-2 flex gap-3">
 

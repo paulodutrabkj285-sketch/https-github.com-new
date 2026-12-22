@@ -1,7 +1,7 @@
 import { NextRequest, NextResponse } from "next/server";
 import { atualizarPedido, buscarPedidoPorId, pagamentoElevadorBloqueado } from "@/lib/pedidos";
 import { pedidoComboValidoNoServidor } from "@/lib/combo-parque-elevador-server";
-import { AVISO_MANUTENCAO_ELEVADOR, valorPromocionalValido } from "@/lib/preco-elevador";
+import { avisoDataElevador, valorPromocionalValido } from "@/lib/preco-elevador";
 
 function somenteDigitos(valor: string) {
   return (valor || "").replace(/\D/g, "");
@@ -35,7 +35,7 @@ export async function POST(req: NextRequest) {
     if (!pedido || pedido.statusPagamento === "pago" || pedido.statusPagamento === "reembolsado") {
       return NextResponse.json({ ok: false, error: "Pedido indisponível para nova cobrança." }, { status: 400 });
     }
-    if (await pagamentoElevadorBloqueado(pedido)) return NextResponse.json({ ok: false, error: AVISO_MANUTENCAO_ELEVADOR }, { status: 409 });
+    if (await pagamentoElevadorBloqueado(pedido)) return NextResponse.json({ ok: false, error: avisoDataElevador() }, { status: 409 });
 
     if (!valorPromocionalValido(pedido) || !pedidoComboValidoNoServidor(pedidoId, pedido)) return NextResponse.json({ ok: false, error: "Valor da promoção divergente. Inicie uma nova compra." }, { status: 400 });
     if (["cancelado", "bloqueado", "utilizado"].includes(String(pedido.statusOperacional || ""))) return NextResponse.json({ ok: false, error: "Pedido indisponível." }, { status: 409 });
