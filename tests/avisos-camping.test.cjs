@@ -35,14 +35,14 @@ test("legado não inventa tipo nem total de pessoas; painel distingue próximas 
     const html = renderToStaticMarkup(createElement(AvisoCamping,{dia,pedidos:[exemplo,legado,{...exemplo,id:"amanha",dataEntrada:"2026-12-23",tipoCamping:"Barraca"}],carregando:false,erro:false}));
     for(const label of ["4 pessoas","Motorhome","Barraca","Tipo de camping não informado","Pessoas não informadas","Já chegou","Próximas reservas confirmadas","23/12/2026"]) assert.ok(html.includes(label),label);
 });
-const env = { CAMPING_WHATSAPP_ATIVO:"true", RESPOND_IO_TOKEN:"token-ficticio", CAMPING_WHATSAPP_DESTINATARIOS:"+550000000001,+550000000002",
-    CAMPING_WHATSAPP_TEMPLATE_PAYLOAD:JSON.stringify({channelId:1,message:{type:"whatsapp_template",template:{name:"aviso_reserva_camping",language:"pt_BR",components:[{type:"body",parameters:[]}]}}}) };
-test("configuração explícita, dois números e modelo separado do ingresso", () => {
+const env = { CAMPING_WHATSAPP_ATIVO:"true", CAMPING_WHATSAPP_TOKEN:"token-ficticio", CAMPING_WHATSAPP_DESTINATARIOS:"+550000000001,+550000000002", CAMPING_WHATSAPP_PHONE_ID:"1234", CAMPING_WHATSAPP_API_VERSION:"v27.0" };
+test("configuração explícita, dois números e modelo da Cloud API", () => {
     assert.equal(configurarAvisoCamping({...env,CAMPING_WHATSAPP_ATIVO:"false"}),null);
     assert.equal(configurarAvisoCamping({...env,CAMPING_WHATSAPP_DESTINATARIOS:"+550000000001,+550000000001"}),null);
-    assert.equal(configurarAvisoCamping({...env,CAMPING_WHATSAPP_TEMPLATE_PAYLOAD:env.CAMPING_WHATSAPP_TEMPLATE_PAYLOAD.replace("aviso_reserva_camping","ingresso_parque_mundo_novo")}),null);
-    const p = payloadAvisoCamping(configurarAvisoCamping(env),{...exemplo,nome:"NOME-SINTETICO",cpf:"CPF-SINTETICO",email:"EMAIL-SINTETICO",codigoIngresso:"PMN-123"});
-    assert.equal(JSON.stringify(p.message.template.components[0].parameters.map(x=>x.text)),JSON.stringify(["22/12/2026","4","Motorhome","2"]));
+    assert.equal(configurarAvisoCamping({...env,CAMPING_WHATSAPP_PHONE_ID:"abc"}),null);
+    const p = payloadAvisoCamping({...exemplo,nome:"NOME-SINTETICO",cpf:"CPF-SINTETICO",email:"EMAIL-SINTETICO",codigoIngresso:"PMN-123"},"+550000000001");
+    assert.equal(p.template.name,"aviso_reserva_camping");
+    assert.equal(JSON.stringify(p.template.components[0].parameters.map(x=>x.text)),JSON.stringify(["22/12/2026","4","Motorhome","2"]));
     for(const segredo of ["NOME-SINTETICO","CPF-SINTETICO","EMAIL-SINTETICO","PMN-123"]) assert.ok(!JSON.stringify(p).includes(segredo));
 });
 test("dois envios simulados independentes, sem retentativa nem envio a pendente", async () => {
@@ -53,6 +53,8 @@ test("dois envios simulados independentes, sem retentativa nem envio a pendente"
     assert.equal(chamadas.length,0);
     const resultado=await enviarAvisosCamping(exemplo,config,enviar);
     assert.equal(chamadas.length,2);
+    assert.ok(chamadas.every(c=>c.url === 'https://graph.facebook.com/v27.0/1234/messages'));
+    assert.notEqual(JSON.parse(chamadas[0].req.body).to,JSON.parse(chamadas[1].req.body).to);
     assert.equal(JSON.stringify(resultado),JSON.stringify(["aceito","falhou"]));
 });
 test("salva tipo escolhido e só aciona WhatsApp no ramo de compra nova gravada", () => {
