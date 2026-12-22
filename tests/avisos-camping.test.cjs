@@ -16,7 +16,6 @@ function carregar(path, deps = {}) {
 const filtro = carregar("src/lib/chegadas-camping.ts");
 const { chegadasCamping } = filtro;
 const { AvisoCamping } = carregar("src/components/ChegadasCamping.tsx", { "@/lib/chegadas-camping": filtro, "@/lib/preco-elevador": {} });
-const { configurarAvisoCamping, payloadAvisoCamping, enviarAvisosCamping } = carregar("src/lib/aviso-whatsapp-camping.ts", { "server-only": {}, "./chegadas-camping": filtro });
 const dia = "2026-12-22";
 const exemplo = { id: "teste", tipo: "camping", dataEntrada: dia, quantidadePessoas: 4, quantidade: 1, tipoCamping: "Motorhome", noites: 2, statusPagamento: "pago", statusOperacional: "ativo" };
 test("filtra reservas pagas visíveis, usa pessoas reais e data de entrada", () => {
@@ -35,33 +34,24 @@ test("legado não inventa tipo nem total de pessoas; painel distingue próximas 
     const html = renderToStaticMarkup(createElement(AvisoCamping,{dia,pedidos:[exemplo,legado,{...exemplo,id:"amanha",dataEntrada:"2026-12-23",tipoCamping:"Barraca"}],carregando:false,erro:false}));
     for(const label of ["4 pessoas","Motorhome","Barraca","Tipo de camping não informado","Pessoas não informadas","Já chegou","Próximas reservas confirmadas","23/12/2026"]) assert.ok(html.includes(label),label);
 });
-const env = { CAMPING_WHATSAPP_ATIVO:"true", CAMPING_WHATSAPP_TOKEN:"token-ficticio", CAMPING_WHATSAPP_DESTINATARIOS:"+550000000001,+550000000002", CAMPING_WHATSAPP_PHONE_ID:"1234", CAMPING_WHATSAPP_API_VERSION:"v27.0" };
-test("configuração explícita, dois números e modelo da Cloud API", () => {
-    assert.equal(configurarAvisoCamping({...env,CAMPING_WHATSAPP_ATIVO:"false"}),null);
-    assert.equal(configurarAvisoCamping({...env,CAMPING_WHATSAPP_DESTINATARIOS:"+550000000001,+550000000001"}),null);
-    assert.equal(configurarAvisoCamping({...env,CAMPING_WHATSAPP_PHONE_ID:"abc"}),null);
-    const p = payloadAvisoCamping({...exemplo,nome:"NOME-SINTETICO",cpf:"CPF-SINTETICO",email:"EMAIL-SINTETICO",codigoIngresso:"PMN-123"},"+550000000001");
-    assert.equal(p.template.name,"aviso_reserva_camping");
-    assert.equal(JSON.stringify(p.template.components[0].parameters.map(x=>x.text)),JSON.stringify(["22/12/2026","4","Motorhome","2"]));
-    for(const segredo of ["NOME-SINTETICO","CPF-SINTETICO","EMAIL-SINTETICO","PMN-123"]) assert.ok(!JSON.stringify(p).includes(segredo));
+const agencias=carregar("src/lib/chegadas-agencias.ts",{"./status-qr-reserva":carregar("src/lib/status-qr-reserva.ts")});
+const {avisoCamping,avisoAgencia}=carregar("src/lib/avisos-reservas-push.ts",{"./chegadas-camping":filtro,"./chegadas-agencias":agencias});
+test("camping notifica compra confirmada, sem dados privados",()=>{
+ const a=avisoCamping({...exemplo,pagamentoConfirmadoEm:"2026-12-22T18:30:00.000Z",nome:"NOME-SINTETICO",cpf:"CPF-SINTETICO",codigoIngresso:"PMN-123"});
+ assert.ok(a.corpo.includes("4 pessoas"));assert.ok(a.corpo.includes("Motorhome"));
+ for(const s of ["NOME-SINTETICO","CPF-SINTETICO","PMN-123"])assert.ok(!JSON.stringify(a).includes(s));
+ assert.equal(avisoCamping({...exemplo,statusPagamento:"pendente",pagamentoConfirmadoEm:"2026-12-22T18:30:00.000Z"}),null);
 });
-test("dois envios simulados independentes, sem retentativa nem envio a pendente", async () => {
-    const chamadas = [];
-    const enviar = async (url, req) => { chamadas.push({url,req}); return {ok:chamadas.length === 1}; };
-    const config=configurarAvisoCamping(env);
-    assert.equal(await enviarAvisosCamping({...exemplo,statusPagamento:"pendente"},config,enviar),null);
-    assert.equal(chamadas.length,0);
-    const resultado=await enviarAvisosCamping(exemplo,config,enviar);
-    assert.equal(chamadas.length,2);
-    assert.ok(chamadas.every(c=>c.url === 'https://graph.facebook.com/v27.0/1234/messages'));
-    assert.notEqual(JSON.parse(chamadas[0].req.body).to,JSON.parse(chamadas[1].req.body).to);
-    assert.equal(JSON.stringify(resultado),JSON.stringify(["aceito","falhou"]));
+test("agência ou guia a pagar na chegada e paga, não abandonada",()=>{
+ const r={id:"grupo",dataVisita:"2026-12-26",totalVisitantes:25,agenciaNome:"Nome teste",statusPagamento:"a_pagar_na_chegada",statusOperacional:"reservado",createdAt:{toMillis:()=>Date.parse("2026-12-22T18:30:00.000Z")}};
+ const a=avisoAgencia(r);assert.ok(a.corpo.includes("25 pessoas"));assert.ok(a.corpo.includes("Pagamento na chegada"));assert.ok(!JSON.stringify(a).includes("Nome teste"));
+ assert.equal(avisoAgencia({...r,statusPagamento:"pendente"}),null);assert.equal(avisoAgencia({...r,statusOperacional:"cancelado"}),null);
+ const p=avisoAgencia({...r,statusPagamento:"pago",statusOperacional:"reservado_pago",pagamentoConfirmadoEm:"2026-12-22T18:40:00.000Z"});assert.equal(p.chave,a.chave);
 });
-test("salva tipo escolhido e só aciona WhatsApp no ramo de compra nova gravada", () => {
-    const camping=readFileSync("src/app/ingressos/camping/page.tsx","utf8");
-    assert.match(camping,/quantidadePessoas,\s+tipoCamping: tipoCamping === "Motorhome"/);
-    const finalizador=readFileSync("src/lib/finalizar-pagamento.ts","utf8");
-    const hook=finalizador.indexOf('process.env.CAMPING_WHATSAPP_ATIVO === "true"');
-    assert.ok(hook>finalizador.indexOf("if (!gravado)"));
-    assert.equal(finalizador.match(/enviarAvisosCamping\(/g).length,1);
+test("painel instalável separado e cron protegido",()=>{
+ const m=JSON.parse(readFileSync("public/admin/painel.webmanifest","utf8"));assert.equal(m.scope,"/admin/");assert.equal(m.start_url,"/admin/dashboard");
+ const sw=readFileSync("public/admin/push-sw.js","utf8");assert.ok(!sw.includes("caches.open"));
+ const camping=readFileSync("src/app/ingressos/camping/page.tsx","utf8");assert.match(camping,/quantidadePessoas,\s+tipoCamping: tipoCamping === "Motorhome"/);
+ const cron=readFileSync("src/app/api/admin/push/reservas/route.ts","utf8");assert.ok(cron.includes("CRON_SECRET"));assert.ok(cron.includes("reivindicar(c"));
+ const api=readFileSync("src/app/api/admin/push/route.ts","utf8");assert.ok(api.includes("adminPush(req,c)"));assert.ok(api.includes("refSlot(c,slot)"));
 });

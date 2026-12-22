@@ -1,18 +1,13 @@
-# Avisos operacionais de camping
+# Painel de camping e avisos no celular
 
-Painel: usa o mesmo acompanhamento de pedidos visíveis do painel administrativo, sem consulta adicional. Somente camping pago e ativo, sem cortesia, teste, cancelamento, reembolso ou pedido oculto. Mostra entradas de hoje e futuras, pessoas (não a quantidade=1 do ingresso), tipo, diárias e status de chegada. Reservas antigas sem tipo continuam "Não informado". Não altera preços, vendas, validação, relatórios ou meios de cobrança.
+Mostra camping pago e ativo, entradas de hoje e futuras, pessoas, Barraca/Motorhome e diárias. Pedidos ocultos, cortesia, teste, cancelamentos e reembolsos continuam excluídos. Pedidos antigos sem tipo são não informados. PWA própria em /admin/, sem cache de dados, não altera portaria, checkout, cobrança ou WhatsApp existente.
 
-WhatsApp: desativado por padrão, envio direto pela API oficial da Meta, sem Respond.io ou serviço intermediário. Aprovar na conta WhatsApp Business um modelo de utilidade de nome `aviso_reserva_camping`, idioma pt_BR, somente corpo:
+Envio pelo Firebase Cloud Messaging no mesmo projeto, sem WhatsApp ou Respond.io. Cron independente de 5 minutos: camping pago, agência/guia pago ou reserva confirmada a pagar na chegada. Dados mínimos no alerta; identificação da agência fica no painel. Não envia retroativamente, nem para pendentes, ocultos ou reembolsados.
 
-> Parque Mundo Novo: nova reserva de camping confirmada. Entrada: {{1}}. Pessoas: {{2}}. Tipo: {{3}}. Diárias: {{4}}. Consulte o painel do parque.
-
-Confirmar os dois contatos operacionais consentidos e um número remetente autorizado na Cloud API, sem migrar/desconectar o número atual. Configurações somente no servidor:
-- `CAMPING_WHATSAPP_DESTINATARIOS`: dois números autorizados em E.164 separados por vírgula.
-- `CAMPING_WHATSAPP_PHONE_ID`: ID do número remetente na Meta (não o número em si).
-- `CAMPING_WHATSAPP_API_VERSION`: versão da Graph API suportada na conta, formato vNN.N.
-- `CAMPING_WHATSAPP_TOKEN`: credencial da Meta com permissão de envio. Nunca enviar ao navegador ou chat.
-- `CAMPING_WHATSAPP_ATIVO=true`: só depois de confirmar modelo aprovado e destinatários.
-
-A Meta pode tarifar mensagens de modelo. Não ativar ou alterar conta/rota do WhatsApp existente sem verificar as condições.
-
-Somente o vencedor da transação de confirmação de compra nova tenta o envio, após o fluxo de ingresso existente. Não dispara retroativamente e não dispara em nova consulta de pedido já pago. As duas tentativas são independentes; resultado aceito/falhou/incerto fica registrado no pedido, sem dados do comprador ou destinatários no resultado. Aceito pela API não garante entrega. Não há retentativa automática de um envio incerto (evita mensagens duplicadas). Se o provedor falhar ou a execução parar, o aviso no painel permanece independente. Confirmações manuais fora do fluxo de finalização não disparam WhatsApp. A configuração e a entrega real precisam ser validadas antes de afirmar que o canal está funcionando.
+## Ativação (desligado por padrão)
+- Auditar regras do Firestore publicadas: `pmn_push_privado` deve ser inacessível aos clientes inclusive via regra abrangente; somente serviço backend pode escrever/ler. Não sobrescrever regras atuais sem revisão.
+- Credencial de serviço do Firebase do parque com permissões necessárias para FCM, leitura de reservas/pedidos, autenticação e escrita privada; nunca enviar em chat ou Git. Habilitar FCM Registration API e confirmar VAPID.
+- Vercel Production: `PMN_PUSH_SERVICE_ACCOUNT_JSON`, `PMN_PUSH_ADMIN_UIDS` (UIDs autorizados explícitos), `PMN_PUSH_STORAGE_KEY` (32 bytes aleatórios base64), `PMN_PUSH_VAPID_PUBLIC`, `PMN_PUSH_START_AT` (ISO da ativação), `CRON_SECRET` já existente. Somente depois, `PMN_PUSH_ENABLED=true`.
+- No iPhone iOS 16.4+, Safari > Compartilhar > Adicionar à Tela de Início > abrir Painel PMN e entrar > Avisos no celular > escolher Celular 1 ou 2 e conceder permissão. Android: instalar pelo navegador. Cada vaga é exclusiva e pode ser desativada/renovada pelo aparelho. Cadastros sem renovação por 90 dias não recebem. Para aparelho perdido, administrador remove cadastro do slot.
+- Testar com mensagem fictícia consentida nos dois aparelhos, nunca com pagamento real; aceitação FCM não garante entrega.
+- Cron consulta janela sobreposta de 30min desde o corte de ativação e inscrição, usa reivindicação durável por reserva/aparelho para evitar repetição; falha ou interrupção após reivindicação não repete automaticamente. O aviso no painel independe do push. Nenhum envio real ou acesso a dados foi feito nos testes.

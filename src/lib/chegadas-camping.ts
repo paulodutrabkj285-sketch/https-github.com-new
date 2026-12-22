@@ -14,7 +14,6 @@ export type PedidoCampingAviso = {
     ocultarNoAdmin?: unknown;
     testeEfi?: unknown;
     cortesia?: unknown;
-    avisoCampingWhatsapp?: unknown;
 };
 
 const texto = (v: unknown) => typeof v === "string" ? v.trim() : "";
@@ -38,7 +37,6 @@ export function dadosReservaCamping(p: PedidoCampingAviso) {
         id: p.id, dia, pessoas: quantidade(p.quantidadePessoas), noites: quantidade(p.noites),
         tipo: tipo === "barraca" ? "Barraca" : tipo === "motorhome" ? "Motorhome" : "Não informado",
         codigo: /^PMN-\d+$/.test(texto(p.codigoIngresso)) ? texto(p.codigoIngresso) : "",
-        avisoWhatsapp: Array.isArray(p.avisoCampingWhatsapp) && p.avisoCampingWhatsapp.some(s => s === "falhou" || s === "incerto") ? "Envio WhatsApp não confirmado" : null,
         chegou: Boolean(p.utilizadoEm || p.validadoEm || texto(p.statusOperacional).toLowerCase() === "utilizado"),
     };
 }

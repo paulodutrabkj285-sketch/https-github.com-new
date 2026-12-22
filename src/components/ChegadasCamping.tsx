@@ -20,7 +20,6 @@ export function AvisoCamping({ pedidos, carregando, erro, dia }: Props) {
                 </div>
                 <p className="mt-1 text-sm">Entrada: <time dateTime={r.dia}>{formatarDia(r.dia)}</time> · {r.pessoas === null ? "Pessoas não informadas" : r.pessoas === 1 ? "1 pessoa" : r.pessoas + " pessoas"}</p>
                 <p className="mt-1 text-xs">{r.noites === null ? "Diárias não informadas" : r.noites === 1 ? "1 diária" : r.noites + " diárias"}{r.codigo ? " · " + r.codigo : ""}</p>
-                {r.avisoWhatsapp && <p className="mt-1 text-xs font-semibold text-red-700">{r.avisoWhatsapp}</p>}
             </li>)}
         </ul>;
     }
