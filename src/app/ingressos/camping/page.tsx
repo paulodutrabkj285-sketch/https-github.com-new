@@ -605,6 +605,7 @@ export default function CampingPage() {
          * de pessoas hospedadas.
          */
         quantidadePessoas,
+        tipoCamping: tipoCamping === "Motorhome" ? "Motorhome" : "Barraca",
 
         /*
          * Mantemos quantidade = 1

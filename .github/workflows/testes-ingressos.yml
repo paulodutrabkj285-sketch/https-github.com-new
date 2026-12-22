@@ -15,4 +15,5 @@ jobs:
           node-version: '22'
           cache: npm
       - run: npm ci --ignore-scripts
+      - run: node --test tests/avisos-camping.test.cjs
       - run: node --test tests/combo-parque-elevador.test.cjs tests/reenviar-ingresso.test.cjs tests/pix-confirmacao.test.cjs tests/cortesia.test.cjs tests/metricas-checkout.test.cjs

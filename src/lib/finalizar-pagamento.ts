@@ -1338,6 +1338,28 @@ export async function finalizarPagamento({
             }
         );
 
+    // Somente a execução que gravou um novo pagamento chega aqui.
+    // O envio opcional não interfere no ingresso nem na confirmação financeira.
+    if (process.env.CAMPING_WHATSAPP_ATIVO === "true" &&
+        (pedido.tipo === "camping" || pedido.produto === "Camping")) {
+        try {
+            const { configurarAvisoCamping, enviarAvisosCamping } = await import("@/lib/aviso-whatsapp-camping");
+            const config = configurarAvisoCamping(process.env);
+            const atual = config ? await buscarPedidoPorId(pedidoId) : null;
+            const resultados = atual && config ? await enviarAvisosCamping({ ...atual, id: pedidoId }, config) : null;
+            if (resultados) {
+                await atualizarPedido(pedidoId, {
+                    avisoCampingWhatsapp: resultados,
+                    avisoCampingWhatsappEm: new Date().toISOString(),
+                });
+            } else if (!config) {
+                console.warn("AVISO CAMPING: configuração incompleta.");
+            }
+        } catch {
+            console.warn("AVISO CAMPING: envio não confirmado.");
+        }
+    }
+
     /* =====================================================
        RESULTADO
     ===================================================== */
