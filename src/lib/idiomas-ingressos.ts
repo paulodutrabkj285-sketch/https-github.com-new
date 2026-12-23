@@ -2,6 +2,11 @@
 export type IdiomaIngresso = "pt" | "en" | "es";
 
 const traducoes: Readonly<Record<string, readonly [string, string]>> = {
+  "Vendas do Elevador temporariamente suspensas. O Parque permanece aberto.": ["Elevator ticket sales temporarily suspended. The park remains open.", "Venta de entradas del ascensor suspendida temporalmente. El parque sigue abierto."],
+  "Elevador — vendas suspensas": ["Elevator — sales suspended", "Ascensor — venta suspendida"],
+  "Elevador Panorâmico — vendas suspensas": ["Panoramic Elevator — sales suspended", "Ascensor Panorámico — venta suspendida"],
+  "Explore o Parque Mundo Novo, suas trilhas, mirantes e cachoeiras em Urubici.": ["Explore Parque Mundo Novo, its trails, viewpoints and waterfalls in Urubici.", "Explora el Parque Mundo Novo, sus senderos, miradores y cascadas en Urubici."],
+  "Vendas do Elevador Panorâmico e do combo Parque + Elevador temporariamente suspensas. O Parque Mundo Novo permanece aberto normalmente.": ["Panoramic Elevator and Park + Elevator combo ticket sales are temporarily suspended. Parque Mundo Novo remains open as usual.", "La venta de entradas del Ascensor Panorámico y del combo Parque + Ascensor está suspendida temporalmente. Parque Mundo Novo sigue abierto con normalidad."],
   "Elevador Panorâmico voltou!": ["The Panoramic Elevator is back!", "¡Volvió el Ascensor Panorámico!"],
   "O Elevador Panorâmico voltou!": ["The Panoramic Elevator is back!", "¡Volvió el Ascensor Panorámico!"],
   "Vendas liberadas!": ["Tickets on sale!", "¡Entradas a la venta!"],

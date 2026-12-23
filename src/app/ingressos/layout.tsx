@@ -5,7 +5,7 @@ export const dynamic = "force-dynamic";
 
 export function generateMetadata(): Metadata {
     const descricaoIngressos = elevadorReaberto() ? "Elevador Panorâmico reaberto! Compre ingressos oficiais do Parque Mundo Novo e do combo Parque + Elevador. Descubra a Cascata do Avencal em Urubici." : vendasElevadorSuspensas()
-        ? "Parque Mundo Novo aberto em Urubici, das 8h às 17h30. Visite a Cascata do Avencal, os mirantes e o camping. Elevador Panorâmico em manutenção."
+        ? "Parque Mundo Novo aberto em Urubici, das 8h às 17h30. Visite a Cascata do Avencal, os mirantes e o camping. Elevador Panorâmico — vendas suspensas."
         : janelaExcepcionalElevador()
           ? "Elevador e combo Parque + Elevador somente para visita em 14/12 até 17h30. Parque e camping seguem abertos em Urubici, SC."
           : "Compre ingressos oficiais do Parque Mundo Novo em Urubici, SC. Parque e camping seguem abertos. Compre o Elevador para visitas até 13/12; manutenção a partir de 14/12.";

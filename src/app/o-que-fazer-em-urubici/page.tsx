@@ -1,8 +1,8 @@
 import Link from "next/link";
 import type { Metadata } from "next";
-import { AVISO_REABERTURA_ELEVADOR } from "@/lib/preco-elevador";
+import { AVISO_NOVA_SUSPENSAO_ELEVADOR } from "@/lib/preco-elevador";
 
-const descricaoVisita = "Parque Mundo Novo aberto em Urubici, das 8h às 17h30. Visite a Cascata do Avencal. Elevador Panorâmico reaberto, com vendas liberadas.";
+const descricaoVisita = "Parque Mundo Novo aberto em Urubici, das 8h às 17h30. Visite a Cascata do Avencal. Elevador Panorâmico: vendas suspensas.";
 
 export const metadata: Metadata = {
     title: "O que fazer em Urubici: Cascata do Avencal",
@@ -34,7 +34,7 @@ const atracoes = [
     },
     {
         titulo: "Elevador Panorâmico",
-        texto: AVISO_REABERTURA_ELEVADOR,
+        texto: AVISO_NOVA_SUSPENSAO_ELEVADOR,
         icone: "🚡",
     },
     {
@@ -81,8 +81,8 @@ const perguntas = [
             "Sim. O funcionamento é todos os dias, das 08h às 17h30.",
     },
     {
-        pergunta: "O Elevador Panorâmico voltou a funcionar?",
-        resposta: "Sim! A manutenção foi concluída e as vendas do Elevador e do combo Parque + Elevador estão liberadas. O parque abre todos os dias das 8h às 17h30.",
+        pergunta: "O Elevador Panorâmico está funcionando?",
+        resposta: "As vendas do Elevador e do combo estão suspensas. O parque abre todos os dias das 8h às 17h30.",
     },
     {
         pergunta: "O Elevador Panorâmico está incluso no ingresso?",
@@ -152,11 +152,10 @@ export default function OQueFazerEmUrubiciPage() {
                     </p>
 
                         <aside className="mt-6 max-w-2xl rounded-2xl border border-emerald-300/50 bg-[#0b1f14] p-4 text-white">
-                            <p className="font-bold">🚠 Elevador Panorâmico voltou! Vendas liberadas!</p>
+                            <p className="font-bold">Elevador Panorâmico — vendas suspensas</p>
                             <p className="mt-1 text-sm leading-relaxed text-white/85">
-                                {AVISO_REABERTURA_ELEVADOR}
+                                {AVISO_NOVA_SUSPENSAO_ELEVADOR}
                             </p>
-                            <Link href="/ingressos/elevador" className="mt-3 inline-block font-bold text-amber-300 underline">Comprar ingresso do Elevador →</Link>
                         </aside>
 
                     <div className="mt-8 flex flex-col gap-4 sm:flex-row">

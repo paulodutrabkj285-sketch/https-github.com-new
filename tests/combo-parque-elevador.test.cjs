@@ -462,3 +462,31 @@ test('22/12: reabertura vende datas futuras, preserva valores e validade dos ing
   const hoje14 = {...antigo, dataVisita:'2026-12-14',...preco.dadosCienciaElevador('2026-12-14',new Date('2026-12-14T13:00:00-03:00'))};
   assert.equal(preco.ingressoNovoElevadorExpirado(hoje14,agora),true);
 });
+
+
+test('23/12: nova parada suspende avulso, combo e parceiros sem invalidar ingressos da reabertura', async () => {
+  const parada = new Date('2026-12-23T09:41:46-03:00');
+  const compra = new Date('2026-12-22T20:00:00-03:00');
+  class RelogioParada extends Date {
+    constructor(...args) { super(...(args.length ? args : [parada.getTime()])); }
+    static now() { return parada.getTime(); }
+  }
+  assert.equal(preco.vendasElevadorSuspensas(new Date(parada.getTime()-1)),false);
+  assert.equal(preco.vendasElevadorSuspensas(parada),true);
+  assert.equal(preco.vendasElevadorSuspensasParaParceiros(parada),true);
+  assert.equal(preco.vendasElevadorSuspensas(new Date('2027-01-01T10:00:00-03:00')),true);
+  for (const visita of ['2026-12-23','2026-12-25','2027-01-01']) {
+    assert.equal(preco.dataVisitaElevadorDisponivel(visita,parada),false);
+    assert.equal(preco.dataVisitaElevadorDisponivelParaParceiros(visita,parada),false);
+    assert.equal(preco.pedidoElevadorBloqueado({tipo:'elevador',quantidade:1,dataVisita:visita},parada),true);
+    assert.equal(preco.pedidoElevadorBloqueado({tipo:'ingresso',quantidade:1,dataVisita:visita},parada),false);
+  }
+  const antigo = {tipo:'elevador', origem:'site', quantidade:1,createdAt:compra.toISOString(), dataVisita:'2026-12-25', ...preco.dadosCienciaElevador('2026-12-25',compra)};
+  assert.equal(preco.cienciaElevadorValida(antigo),true);
+  assert.equal(preco.validadeNovaElevador(antigo),'2027-12-22');
+  assert.equal(preco.ingressoNovoElevadorExpirado(antigo,parada),false);
+  const c = cenario(RelogioParada);
+  assert.equal((await c.route.GET(c.request(dados, undefined, '/api/ingressos/combo?verificar=1'))).status,409);
+  assert.equal((await c.route.POST(c.request({...dados,dataVisita:'2026-12-25'}))).status,409);
+  assert.equal(c.pedidos.size,0);
+});

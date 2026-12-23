@@ -56,12 +56,14 @@ export const AVISO_ELEVADOR_JANELA_EXTRA = "Em 14/12, o Elevador e o combo Parqu
 export const DATA_INDISPONIVEL_ELEVADOR_JANELA_EXTRA = "O Elevador e o combo Parque + Elevador só podem ser comprados para visita em 14/12, até as 17h30.";
 export const CIENCIA_ELEVADOR_JANELA_EXTRA = "Estou ciente de que o acesso ao Elevador deste pedido é somente para 14/12/2026, até as 17h30. A validade do ingresso do Parque não muda e meus direitos de reagendamento e reembolso são preservados.";
 
-// Reabertura definitiva autorizada pela operação em 22/12/2026.
+// Reabertura de 22/12 encerrada após nova parada informada pela operação em 23/12.
 export const INICIO_REABERTURA_DEFINITIVA_ELEVADOR = Date.parse("2026-12-22T19:28:17-03:00");
+export const INICIO_NOVA_SUSPENSAO_ELEVADOR = Date.parse("2026-12-23T09:41:46-03:00");
+export const AVISO_NOVA_SUSPENSAO_ELEVADOR = "Vendas do Elevador Panorâmico e do combo Parque + Elevador temporariamente suspensas. O Parque Mundo Novo permanece aberto normalmente.";
 export const AVISO_REABERTURA_ELEVADOR = "Manutenção concluída! O Elevador Panorâmico voltou a funcionar. Garanta seu ingresso e descubra uma vista inesquecível da Cascata do Avencal.";
 export const AVISO_DATA_REABERTURA_ELEVADOR = "Escolha uma data de visita válida, a partir de hoje e dentro da validade do ingresso.";
 export function elevadorReaberto(agora = new Date()) {
-  return agora.getTime() >= INICIO_REABERTURA_DEFINITIVA_ELEVADOR;
+  return agora.getTime() >= INICIO_REABERTURA_DEFINITIVA_ELEVADOR && agora.getTime() < INICIO_NOVA_SUSPENSAO_ELEVADOR;
 }
 
 export function janelaExcepcionalElevador(agora = new Date()) {
@@ -70,6 +72,7 @@ export function janelaExcepcionalElevador(agora = new Date()) {
 }
 
 export function avisoElevador(agora = new Date()) {
+  if (agora.getTime() >= INICIO_NOVA_SUSPENSAO_ELEVADOR) return AVISO_NOVA_SUSPENSAO_ELEVADOR;
   if (elevadorReaberto(agora)) return AVISO_REABERTURA_ELEVADOR;
   if (janelaExcepcionalElevador(agora)) return AVISO_ELEVADOR_JANELA_EXTRA;
   if (agora.getTime() >= FIM_ELEVADOR_JANELA_EXTRA) return "O Elevador Panorâmico já está em manutenção e voltará a funcionar em breve. As demais atrações do Parque Mundo Novo permanecem abertas normalmente. A venda de ingressos para o Elevador e para o combo Parque + Elevador segue suspensa até a reabertura.";
@@ -77,6 +80,7 @@ export function avisoElevador(agora = new Date()) {
 }
 
 export function avisoDataElevador(agora = new Date()) {
+  if (agora.getTime() >= INICIO_NOVA_SUSPENSAO_ELEVADOR) return AVISO_NOVA_SUSPENSAO_ELEVADOR;
   return elevadorReaberto(agora) ? AVISO_DATA_REABERTURA_ELEVADOR : janelaExcepcionalElevador(agora) ? DATA_INDISPONIVEL_ELEVADOR_JANELA_EXTRA : AVISO_DATA_ELEVADOR;
 }
 
@@ -165,7 +169,7 @@ export function ingressoNovoElevadorExpirado(pedido: DadosConsultaElevador, agor
 }
 
 export function dataElevadorBloqueada(data: unknown) {
-  return typeof data === "string" && /^\d{4}-\d{2}-\d{2}$/.test(data) && data >= INICIO_BLOQUEIO_ELEVADOR && data < "2026-12-22";
+  return typeof data === "string" && /^\d{4}-\d{2}-\d{2}$/.test(data) && ((data >= INICIO_BLOQUEIO_ELEVADOR && data < "2026-12-22") || data >= "2026-12-23");
 }
 
 export function hojeNoParque(agora = new Date()) {

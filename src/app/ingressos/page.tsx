@@ -554,7 +554,7 @@ export default function IngressosPage() {
 
 
 
-      descricao: vendasElevadorSuspensas() ? "Atração temporariamente fechada para manutenção, sem previsão de reabertura. O Parque permanece aberto." : "O primeiro Elevador Panorâmico da América Latina com 100 metros de altura. Vista privilegiada da Cascata do Avencal. Ingresso vendido separadamente. Crianças até 10 anos completos não pagam.",
+      descricao: vendasElevadorSuspensas() ? "Vendas do Elevador temporariamente suspensas. O Parque permanece aberto." : "O primeiro Elevador Panorâmico da América Latina com 100 metros de altura. Vista privilegiada da Cascata do Avencal. Ingresso vendido separadamente. Crianças até 10 anos completos não pagam.",
 
 
 
@@ -570,11 +570,11 @@ export default function IngressosPage() {
 
 
 
-      botao: vendasElevadorSuspensas() ? "Informações da manutenção" : "Comprar ingresso",
+      botao: vendasElevadorSuspensas() ? "Informações" : "Comprar ingresso",
 
 
 
-      selo: vendasElevadorSuspensas() ? "Em manutenção" : "⭐ Experiência única",
+      selo: vendasElevadorSuspensas() ? "Vendas suspensas" : "⭐ Experiência única",
 
 
 
@@ -2254,9 +2254,9 @@ export default function IngressosPage() {
 
           <div className="grid items-center gap-10 py-10 sm:py-14 lg:grid-cols-2 lg:gap-12 lg:py-16">
             <div className="min-w-0">
-              <span className="inline-flex rounded-full border border-amber-300/40 bg-amber-300/10 px-4 py-2 text-xs font-black uppercase tracking-wider text-amber-200 sm:text-sm">{vendasElevadorSuspensas() ? t("Elevador em manutenção") : t(elevadorReaberto() ? "Vendas liberadas!" : janelaExcepcionalElevador() ? "Elevador aberto hoje até 17h30" : "Elevador aberto até domingo, 13/12")}</span>
+              <span className="inline-flex rounded-full border border-amber-300/40 bg-amber-300/10 px-4 py-2 text-xs font-black uppercase tracking-wider text-amber-200 sm:text-sm">{vendasElevadorSuspensas() ? t("Vendas suspensas") : t(elevadorReaberto() ? "Vendas liberadas!" : janelaExcepcionalElevador() ? "Elevador aberto hoje até 17h30" : "Elevador aberto até domingo, 13/12")}</span>
               <h1 id="titulo-ingressos" className="mt-6 text-4xl font-black leading-tight tracking-tight sm:text-5xl xl:text-6xl">{t("Duas experiências.")}<br /><span className="text-emerald-300">{t("Um dia inesquecível.")}</span></h1>
-              <p className="mt-5 max-w-lg text-base leading-relaxed text-emerald-50/85 sm:text-lg">{vendasElevadorSuspensas() ? t("Explore o Parque Mundo Novo, suas trilhas, mirantes e cachoeiras em Urubici. O Elevador Panorâmico está temporariamente indisponível.") : t("Explore o Parque Mundo Novo e viva a vista do Elevador Panorâmico sobre a Cascata do Avencal, em Urubici.")}</p>
+              <p className="mt-5 max-w-lg text-base leading-relaxed text-emerald-50/85 sm:text-lg">{vendasElevadorSuspensas() ? t("Explore o Parque Mundo Novo, suas trilhas, mirantes e cachoeiras em Urubici.") : t("Explore o Parque Mundo Novo e viva a vista do Elevador Panorâmico sobre a Cascata do Avencal, em Urubici.")}</p>
 <div role="status" className={elevadorReaberto() ? "mt-5 rounded-2xl border-2 border-emerald-300 bg-emerald-50 p-4 text-emerald-950 shadow-sm sm:p-5" : "mt-5 rounded-2xl border-2 border-amber-400 bg-amber-50 p-4 text-amber-950 shadow-sm sm:p-5"}>
             <p className="text-base font-black">{t(elevadorReaberto() ? "O Elevador Panorâmico voltou!" : "⚠️ Aviso importante — Elevador Panorâmico")}</p>
             <p className="mt-2 text-sm leading-relaxed">{t(avisoElevador())}</p>
@@ -3013,7 +3013,7 @@ export default function IngressosPage() {
 
 
 
-                {vendasElevadorSuspensas() ? t("Elevador — informações da manutenção") : t("🚠 Ingresso do Elevador Panorâmico")}
+                {vendasElevadorSuspensas() ? t("Elevador — vendas suspensas") : t("🚠 Ingresso do Elevador Panorâmico")}
 
 
 
@@ -3257,7 +3257,7 @@ export default function IngressosPage() {
 
 
 
-                      {vendasElevadorSuspensas() ? t("Elevador em manutenção") : t("🎟️ Comprar ingresso")}{t("do Elevador")}</button>
+                      {vendasElevadorSuspensas() ? t("Vendas suspensas") : t("🎟️ Comprar ingresso do Elevador")}</button>
 
 
 
@@ -3369,7 +3369,7 @@ export default function IngressosPage() {
 
 
 
-                  {vendasElevadorSuspensas() ? t("Elevador em manutenção") : t("🎟️ Comprar ingresso do Elevador")}
+                  {vendasElevadorSuspensas() ? t("Vendas suspensas") : t("🎟️ Comprar ingresso do Elevador")}
 
 
 
@@ -3485,7 +3485,7 @@ export default function IngressosPage() {
 
 
 
-                {vendasElevadorSuspensas() ? t("O Elevador está em manutenção e não está à venda.") : t(elevadorReaberto() || janelaExcepcionalElevador() ? avisoElevador() : "Ingressos do Elevador disponíveis apenas para visitas até domingo, 13/12.")}
+                {vendasElevadorSuspensas() ? t("Vendas do Elevador temporariamente suspensas.") : t(elevadorReaberto() || janelaExcepcionalElevador() ? avisoElevador() : "Ingressos do Elevador disponíveis apenas para visitas até domingo, 13/12.")}
 
 
 

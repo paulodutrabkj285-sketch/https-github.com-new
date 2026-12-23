@@ -551,7 +551,7 @@ export default function ElevadorPage() {
         <img src="/logo-final.png" alt="Parque Mundo Novo" className="mb-6 h-20 w-20 object-contain" />
         <p className="text-sm font-black uppercase tracking-widest text-amber-800">{t("Vendas temporariamente suspensas")}</p>
         <div className="mb-3"><SeletorIdiomaIngresso /></div>
-              <h1 className="mt-3 text-3xl font-black text-emerald-900">{t("Elevador Panorâmico em manutenção")}</h1>
+              <h1 className="mt-3 text-3xl font-black text-emerald-900">{t("Elevador Panorâmico — vendas suspensas")}</h1>
         <p className="mt-4 leading-relaxed">{t(avisoElevador())}</p>
         <div className="mt-6 flex flex-wrap gap-3">
           <a href="/ingressos/parque" className="rounded-xl bg-emerald-800 px-5 py-3 font-bold text-white">{t("Comprar ingresso do Parque")}</a>

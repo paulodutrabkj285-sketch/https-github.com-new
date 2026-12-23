@@ -1953,7 +1953,7 @@ export default function ParquePage() {
 
             {vendasElevadorSuspensas() ? (
               <div className="mt-6 rounded-2xl border border-amber-300 bg-amber-50 p-4 text-sm text-amber-950">
-                <p className="font-bold">{t("Elevador Panorâmico em manutenção")}</p>
+                <p className="font-bold">{t("Elevador Panorâmico — vendas suspensas")}</p>
                 <p className="mt-2">{t("O Elevador não pode ser adicionado à compra. A venda de ingressos do Parque continua normalmente.")}</p>
               </div>
             ) : (
