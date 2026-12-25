@@ -2969,7 +2969,7 @@ export default function IngressosPage() {
 
               <p className="mt-4 text-base leading-relaxed text-emerald-50/80 md:text-lg">{t("A Cascata do Avencal é um dos destaques da visita. Para quem deseja uma experiência diferente, o Elevador Panorâmico possui ingresso próprio e oferece uma vista privilegiada da paisagem.")}</p>
 
-              <a href="/o-que-fazer-em-urubici" className="mt-4 inline-block font-semibold text-emerald-200 underline underline-offset-4 hover:text-white focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4">{t("Veja o que fazer em Urubici: Cascata do Avencal e mirantes")}</a>
+              <a href="/o-que-fazer-em-urubici" className="mt-4 inline-block font-semibold text-emerald-200 underline underline-offset-4 hover:text-white focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4">{t("O que fazer em Urubici: roteiro do Avencal à Serra do Corvo Branco")}</a>
 
 
 

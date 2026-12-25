@@ -2,14 +2,14 @@ import Link from "next/link";
 import type { Metadata } from "next";
 import { AVISO_NOVA_SUSPENSAO_ELEVADOR } from "@/lib/preco-elevador";
 
-const descricaoVisita = "Parque Mundo Novo aberto em Urubici, das 8h às 17h30. Visite a Cascata do Avencal. Elevador Panorâmico: vendas suspensas.";
+const descricaoVisita = "O que fazer em Urubici? Planeje um roteiro pela Serra do Corvo Branco e Cascata do Avencal. Visite o Parque Mundo Novo, aberto das 8h às 17h30.";
 
 export const metadata: Metadata = {
-    title: "O que fazer em Urubici: Cascata do Avencal",
+    title: "O que fazer em Urubici: Avencal e Serra do Corvo Branco",
     description: descricaoVisita,
     alternates: { canonical: "/o-que-fazer-em-urubici" },
     openGraph: {
-        title: "Cascata do Avencal em Urubici | Parque Mundo Novo",
+        title: "Roteiro em Urubici: Corvo Branco e Cascata do Avencal | Parque Mundo Novo",
         description: descricaoVisita,
         url: "/o-que-fazer-em-urubici",
         images: [{ url: "/fotos/cascata-avencal.png", alt: "Cascata do Avencal vista do Parque Mundo Novo, em Urubici" }],
@@ -22,6 +22,8 @@ export const metadata: Metadata = {
         "Camping em Urubici",
         "Elevador panorâmico Urubici",
         "Passeios em Urubici",
+        "Serra do Corvo Branco Urubici",
+        "Roteiro Urubici",
         "Parque Mundo Novo",
     ],
 };
@@ -70,6 +72,18 @@ const fotos = [
 ];
 
 const perguntas = [
+    {
+        pergunta: "O que fazer em Urubici além da Serra do Corvo Branco?",
+        resposta: "Inclua o Parque Mundo Novo no roteiro para conhecer os mirantes da Cascata do Avencal, a Cachoeira Mundo Novo e as trilhas nas áreas liberadas. Também é possível programar uma diária de camping no parque.",
+    },
+    {
+        pergunta: "É possível visitar a Serra do Corvo Branco e a Cascata do Avencal na mesma viagem?",
+        resposta: "Sim. A Serra do Corvo Branco está na SC-370, entre Urubici e Grão-Pará; o Parque Mundo Novo fica na SC-110, km 34, em Urubici. São atrações distintas. Planeje os deslocamentos conforme o clima, as condições das estradas e o horário do parque, das 8h às 17h30.",
+    },
+    {
+        pergunta: "O ingresso do Parque Mundo Novo inclui a Serra do Corvo Branco?",
+        resposta: "Não. O ingresso é para as áreas de visitação do Parque Mundo Novo. A Serra do Corvo Branco e outros atrativos da região têm regras de acesso próprias.",
+    },
     {
         pergunta: "O Parque Mundo Novo fica em Urubici?",
         resposta:
@@ -148,7 +162,7 @@ export default function OQueFazerEmUrubiciPage() {
 
                     <p className="mt-6 max-w-3xl text-lg leading-relaxed text-white/85 md:text-2xl">
                         Veja a Cascata do Avencal pelos mirantes do Parque Mundo Novo e
-                        aproveite as trilhas e cachoeiras da Serra Catarinense.
+                        aproveite as trilhas e cachoeiras da Serra Catarinense. Se a Serra do Corvo Branco faz parte da sua viagem, inclua o parque no seu roteiro por Urubici.
                     </p>
 
                         <aside className="mt-6 max-w-2xl rounded-2xl border border-emerald-300/50 bg-[#0b1f14] p-4 text-white">
@@ -201,6 +215,64 @@ export default function OQueFazerEmUrubiciPage() {
                             parque e não exigem ingresso do Elevador Panorâmico. O parque
                             abre todos os dias, das 8h às 17h30.
                         </p>
+                    </div>
+                </div>
+            </section>
+
+            <section id="roteiro-corvo-branco" className="bg-[#0b1f14] px-6 py-16 sm:py-20" aria-labelledby="titulo-roteiro">
+                <div className="mx-auto max-w-6xl">
+                    <p className="text-sm font-bold uppercase tracking-[0.3em] text-emerald-300">
+                        Roteiro pela Serra Catarinense
+                    </p>
+                    <h2 id="titulo-roteiro" className="mt-4 max-w-4xl text-3xl font-black md:text-5xl">
+                        Serra do Corvo Branco e Cascata do Avencal: o que conhecer em Urubici
+                    </h2>
+                    <p className="mt-5 max-w-3xl text-lg leading-relaxed text-white/75">
+                        A Serra do Corvo Branco é conhecida pelos paredões de rocha que ladeiam a SC-370,
+                        na ligação entre Urubici e Grão-Pará. Quem viaja para conhecer essa paisagem
+                        pode reservar também um tempo para as cachoeiras e os mirantes do Parque Mundo Novo.
+                    </p>
+                    <div className="mt-8 grid gap-5 md:grid-cols-2">
+                        <article className="rounded-[2rem] border border-white/10 bg-white/[0.08] p-6">
+                            <h3 className="text-2xl font-black">Parada na Serra do Corvo Branco</h3>
+                            <p className="mt-3 leading-relaxed text-white/75">
+                                Planeje o percurso pela SC-370, consulte a previsão do tempo e as condições
+                                da estrada antes de sair. Reserve tempo para contemplar a paisagem com segurança.
+                            </p>
+                            <a href="https://www.urubici.sc.gov.br/atracoes/serra-corvo-branco"
+                                className="mt-4 inline-block font-semibold text-emerald-300 underline underline-offset-4">
+                                Informações da Prefeitura de Urubici sobre a Serra do Corvo Branco
+                            </a>
+                        </article>
+                        <article className="overflow-hidden rounded-[2rem] border border-emerald-300/25 bg-emerald-500/10">
+                            <img src="/fotos/cascata-avencal.png"
+                                alt="Cascata do Avencal vista do Parque Mundo Novo em Urubici"
+                                loading="lazy" className="h-48 w-full object-cover" />
+                            <div className="p-6">
+                                <h3 className="text-2xl font-black">Parada no Parque Mundo Novo</h3>
+                                <p className="mt-3 leading-relaxed text-white/75">
+                                    Na SC-110, km 34, conheça a Cascata do Avencal pelos mirantes, a Cachoeira Mundo Novo
+                                    e as trilhas liberadas. O parque está aberto das 8h às 17h30; os mirantes não
+                                    dependem do Elevador Panorâmico.
+                                </p>
+                                <Link href="/ingressos/parque"
+                                    className="mt-5 inline-block rounded-2xl bg-emerald-400 px-5 py-3 text-center font-black text-emerald-950 hover:bg-emerald-300">
+                                    Ingressos para o Parque Mundo Novo
+                                </Link>
+                            </div>
+                        </article>
+                    </div>
+                    <div className="mt-8 rounded-2xl border border-white/10 bg-white/5 p-6">
+                        <h3 className="text-xl font-black">Como montar um roteiro de 1 ou 2 dias</h3>
+                        <p className="mt-3 leading-relaxed text-white/75">
+                            Se tiver um dia, escolha a ordem das duas paradas de acordo com o seu ponto de partida,
+                            o tempo disponível e o horário de fechamento do parque. Com dois dias, vale reservar
+                            um para a Serra do Corvo Branco e outro para aproveitar as cachoeiras e trilhas com calma.
+                            A Serra e o Parque Mundo Novo são passeios separados.
+                        </p>
+                        <Link href="/ingressos/camping" className="mt-4 inline-block font-semibold text-emerald-300 underline underline-offset-4">
+                            Veja também as opções de camping em Urubici
+                        </Link>
                     </div>
                 </div>
             </section>
