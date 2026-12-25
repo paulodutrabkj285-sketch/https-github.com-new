@@ -2,14 +2,14 @@ import Link from "next/link";
 import type { Metadata } from "next";
 import { AVISO_NOVA_SUSPENSAO_ELEVADOR } from "@/lib/preco-elevador";
 
-const descricaoVisita = "O que fazer em Urubici? Planeje um roteiro pela Serra do Corvo Branco e Cascata do Avencal. Visite o Parque Mundo Novo, aberto das 8h às 17h30.";
+const descricaoVisita = "Roteiro em Urubici: Avencal, Corvo Branco, Papuã, Morro do Campestre, Morro da Igreja e Morro do Parapente. Inclua o Parque Mundo Novo na sua viagem.";
 
 export const metadata: Metadata = {
-    title: "O que fazer em Urubici: Avencal e Serra do Corvo Branco",
+    title: "O que fazer em Urubici: Avencal, Corvo Branco e atrações",
     description: descricaoVisita,
     alternates: { canonical: "/o-que-fazer-em-urubici" },
     openGraph: {
-        title: "Roteiro em Urubici: Corvo Branco e Cascata do Avencal | Parque Mundo Novo",
+        title: "Pontos turísticos de Urubici e roteiro | Parque Mundo Novo",
         description: descricaoVisita,
         url: "/o-que-fazer-em-urubici",
         images: [{ url: "/fotos/cascata-avencal.png", alt: "Cascata do Avencal vista do Parque Mundo Novo, em Urubici" }],
@@ -24,6 +24,10 @@ export const metadata: Metadata = {
         "Passeios em Urubici",
         "Serra do Corvo Branco Urubici",
         "Roteiro Urubici",
+        "Cachoeira do Papuã",
+        "Morro do Campestre",
+        "Morro da Igreja e Pedra Furada",
+        "Morro do Parapente",
         "Parque Mundo Novo",
     ],
 };
@@ -71,6 +75,45 @@ const fotos = [
     "/fotos/conheca/foto6.png",
 ];
 
+const outrosPontosTuristicos = [
+    {
+        nome: "Eco Parque Cachoeira do Papuã",
+        descricao: "Um atrativo de natureza com cachoeiras, passarelas e mirantes, incluindo opções de aventura. Para quem gosta de observar quedas d’água e fotografar paisagens, vale reservar outra parada nos mirantes da Cascata do Avencal, no Parque Mundo Novo.",
+        href: "https://cachoeirapapua.com.br/",
+        link: "Informações do Eco Parque Papuã",
+    },
+    {
+        nome: "Morro do Campestre",
+        descricao: "Conhecido pela abertura natural na rocha e pelas paisagens do vale de Urubici. Combine a experiência dos mirantes de altitude com uma visita às cachoeiras do Parque Mundo Novo em outro momento do roteiro.",
+        href: "https://www.urubici.sc.gov.br/atracoes/morro-campestre",
+        link: "Guia da Prefeitura sobre o Morro do Campestre",
+    },
+    {
+        nome: "Morro da Igreja e Pedra Furada",
+        descricao: "O mirante do Parque Nacional de São Joaquim permite contemplar a Pedra Furada, dependendo das condições de visibilidade. A visita tem agendamento obrigatório pelo ICMBio. Organize esse passeio conforme o horário reservado e dedique outro período à Cascata do Avencal.",
+        href: "https://www.gov.br/icmbio/pt-br/assuntos/unidade-de-conservacao/unidades-de-biomas/mata-atlantica/lista-de-ucs/parna-de-sao-joaquim/agendamento",
+        link: "Agendamento oficial do Morro da Igreja pelo ICMBio",
+    },
+    {
+        nome: "Morro do Parapente",
+        descricao: "Um dos pontos de contemplação das paisagens de Urubici, conhecido também pela prática de esportes aéreos. Consulte o funcionamento e as condições do vento para as atividades e programe uma visita às trilhas e cachoeiras do Parque Mundo Novo.",
+        href: "https://www.urubici.sc.gov.br/noticia/751/urubici-sedia-etapa-de-circuito-catarinense-de-asa-delta",
+        link: "Conheça o Morro do Parapente no portal da Prefeitura",
+    },
+    {
+        nome: "Cascata Véu de Noiva",
+        descricao: "Cachoeira localizada no caminho do Morro da Igreja. Para um roteiro voltado a quedas d’água, inclua também a Cascata do Avencal e a Cachoeira Mundo Novo.",
+        href: "https://www.urubici.sc.gov.br/turismo/21/cascata-veu-de-noiva",
+        link: "Informações sobre a Cascata Véu de Noiva",
+    },
+    {
+        nome: "Cânion Espraiado",
+        descricao: "Uma opção para explorar as paisagens de cânions da Serra Catarinense. Informe-se previamente sobre a autorização e as condições de acesso ao atrativo.",
+        href: "https://www.urubici.sc.gov.br/turismo/16/canion-espraiado",
+        link: "Informações sobre o Cânion Espraiado",
+    },
+];
+
 const perguntas = [
     {
         pergunta: "O que fazer em Urubici além da Serra do Corvo Branco?",
@@ -83,6 +126,14 @@ const perguntas = [
     {
         pergunta: "O ingresso do Parque Mundo Novo inclui a Serra do Corvo Branco?",
         resposta: "Não. O ingresso é para as áreas de visitação do Parque Mundo Novo. A Serra do Corvo Branco e outros atrativos da região têm regras de acesso próprias.",
+    },
+    {
+        pergunta: "Quais pontos turísticos incluir em um roteiro de Urubici?",
+        resposta: "Além do Parque Mundo Novo e da Cascata do Avencal, considere a Serra do Corvo Branco, a Cachoeira do Papuã, o Morro do Campestre, o Morro da Igreja com a Pedra Furada e o Morro do Parapente. Distribua os passeios conforme seus dias disponíveis e confirme os horários e regras de cada local.",
+    },
+    {
+        pergunta: "Os ingressos do Parque Mundo Novo dão acesso aos demais parques de Urubici?",
+        resposta: "Não. Papuã, Morro do Campestre, Morro da Igreja, Morro do Parapente e outros atrativos são locais independentes. O ingresso do Parque Mundo Novo é exclusivo do próprio parque; consulte os responsáveis por cada passeio.",
     },
     {
         pergunta: "O Parque Mundo Novo fica em Urubici?",
@@ -272,6 +323,48 @@ export default function OQueFazerEmUrubiciPage() {
                         </p>
                         <Link href="/ingressos/camping" className="mt-4 inline-block font-semibold text-emerald-300 underline underline-offset-4">
                             Veja também as opções de camping em Urubici
+                        </Link>
+                    </div>
+                </div>
+            </section>
+
+            <section id="pontos-turisticos-urubici" className="px-6 py-16 sm:py-20" aria-labelledby="titulo-pontos">
+                <div className="mx-auto max-w-6xl">
+                    <p className="text-sm font-bold uppercase tracking-[0.3em] text-emerald-300">
+                        Mais passeios na região
+                    </p>
+                    <h2 id="titulo-pontos" className="mt-4 text-3xl font-black md:text-5xl">
+                        Principais pontos turísticos de Urubici para incluir no roteiro
+                    </h2>
+                    <p className="mt-5 max-w-3xl text-lg leading-relaxed text-white/75">
+                        Além do Parque Mundo Novo e da Serra do Corvo Branco, a cidade reúne mirantes, parques,
+                        cânions e cachoeiras. Veja opções para montar uma viagem de acordo com o seu tempo e estilo de passeio.
+                    </p>
+                    <div className="mt-8 grid gap-5 md:grid-cols-2 lg:grid-cols-3">
+                        {outrosPontosTuristicos.map((ponto) => (
+                            <article key={ponto.nome} className="flex flex-col rounded-[2rem] border border-white/10 bg-white/[0.08] p-6">
+                                <h3 className="text-2xl font-black">{ponto.nome}</h3>
+                                <p className="mt-3 flex-1 leading-relaxed text-white/75">{ponto.descricao}</p>
+                                <a href={ponto.href}
+                                    className="mt-4 inline-block font-semibold text-emerald-300 underline underline-offset-4">
+                                    {ponto.link}
+                                </a>
+                            </article>
+                        ))}
+                    </div>
+                    <div className="mt-8 rounded-[2rem] border border-emerald-300/25 bg-emerald-500/10 p-6 sm:p-8">
+                        <h3 className="text-2xl font-black">Sugestão de roteiro de 3 dias em Urubici</h3>
+                        <ol className="mt-4 list-decimal space-y-3 pl-5 text-white/80">
+                            <li><strong>Natureza e cachoeiras:</strong> explore o Parque Mundo Novo, os mirantes do Avencal e, se houver tempo, programe a Cachoeira do Papuã.</li>
+                            <li><strong>Paisagens de altitude:</strong> organize a visita ao Morro da Igreja conforme seu agendamento e considere a Cascata Véu de Noiva.</li>
+                            <li><strong>Mirantes e serra:</strong> escolha a Serra do Corvo Branco, o Morro do Campestre ou o Morro do Parapente conforme o clima e os deslocamentos.</li>
+                        </ol>
+                        <p className="mt-4 text-sm leading-relaxed text-white/70">
+                            Sugestão flexível, não é um pacote turístico. Cada atrativo tem administração, horários,
+                            ingressos e regras próprias. Confirme as condições de acesso antes da viagem.
+                        </p>
+                        <Link href="/ingressos/parque" className="mt-5 inline-block rounded-2xl bg-emerald-400 px-6 py-3 text-center font-black text-emerald-950 hover:bg-emerald-300">
+                            Garanta seu ingresso para o Parque Mundo Novo
                         </Link>
                     </div>
                 </div>
