@@ -6,7 +6,7 @@ const limpar = (s: string) => s.replace(/\s+/g, " ").trim();
 
 function imprimivel(el: Element) {
   const classes = Array.from(el.classList);
-  if (classes.includes("print:hidden") || el.hasAttribute("hidden") || el.getAttribute("aria-hidden") === "true") return false;
+  if (classes.includes("print:hidden") || el.hasAttribute("hidden") || el.hasAttribute("data-excluir-pdf") || el.getAttribute("aria-hidden") === "true") return false;
   if (classes.includes("hidden") && !classes.some(c => /^print:(block|inline|flex|grid|table|inline-block)/.test(c))) return false;
   return !["SCRIPT", "STYLE", "SVG", "BUTTON", "INPUT", "SELECT", "TEXTAREA"].includes(el.tagName);
 }

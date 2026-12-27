@@ -405,6 +405,7 @@ export default function DashboardPage() {
     setPreparandoRelatorio(periodo);
     setArquivoRelatorio(undefined);
     try {
+      const moduloPdf = imprimir ? undefined : await import("@/lib/pdf-relatorio-admin");
       if (periodo === "financeiro") {
         flushSync(() => {
           setRelatorioDia(undefined);
@@ -424,10 +425,10 @@ export default function DashboardPage() {
       }
       const raiz = document.getElementById(periodo === "financeiro" ? "relatorio-financeiro" : periodo === "dia" ? "relatorio-vendas-dia" : "relatorio-vendas-mes");
       if (!raiz) throw new Error("Relatório indisponível");
-      const { gerarPdfRelatorio } = await import("@/lib/pdf-relatorio-admin");
+      if (!moduloPdf) throw new Error("Gerador PDF indisponível");
       const titulo = periodo === "financeiro" ? "Relatório Financeiro" : periodo === "dia" ? "Vendas do Dia" : "Vendas do Mês";
       const nome = "parque-" + (periodo === "mês" ? "vendas-mes" : periodo === "dia" ? "vendas-dia" : "financeiro") + "-" + new Date().toLocaleDateString("pt-BR").replace(/\//g, "-") + ".pdf";
-      setArquivoRelatorio(await gerarPdfRelatorio(raiz, titulo, nome));
+      setArquivoRelatorio(await moduloPdf.gerarPdfRelatorio(raiz, titulo, nome));
       setRelatorioDia(undefined);
       setRelatorioMes(undefined);
     } catch (error) {
@@ -532,13 +533,21 @@ export default function DashboardPage() {
           </details>
         </div>
 
-        <div className="print:hidden" aria-live="polite">
-          {preparandoRelatorio && <p className="mt-3 text-sm font-semibold">Preparando relatório…</p>}
+        <div className="print:hidden fixed inset-x-3 z-50 mx-auto max-w-lg" style={{ bottom: "calc(0.75rem + env(safe-area-inset-bottom, 0px))" }} aria-live="polite" aria-atomic="true">
+          {preparandoRelatorio && (
+            <p role="status" className="rounded-xl bg-white border border-emerald-200 p-4 text-sm font-semibold shadow-lg">Preparando relatório…</p>
+          )}
           {arquivoRelatorio && (
-            <div className="mt-4 rounded-xl border border-emerald-200 bg-white p-4">
-              <p className="font-semibold">Relatório pronto: {arquivoRelatorio.name}</p>
+            <div className="rounded-xl border border-emerald-200 bg-white p-4 shadow-lg">
+              <div className="flex items-start justify-between gap-3">
+                <p className="break-words text-sm font-semibold">Relatório pronto: {arquivoRelatorio.name}</p>
+                <button type="button" className="shrink-0 rounded-lg px-3 py-1 text-sm font-semibold text-gray-700 underline"
+                  onClick={() => setArquivoRelatorio(undefined)} aria-label="Fechar e limpar relatório pronto">
+                  Fechar
+                </button>
+              </div>
               <p className="text-sm">No iPhone, escolha Salvar em Arquivos ou compartilhe quando o menu abrir.</p>
-              <button type="button" className="mt-2 rounded-lg bg-green-800 px-4 py-2 font-bold text-white"
+              <button type="button" className="mt-2 w-full rounded-lg bg-green-800 px-4 py-3 font-bold text-white"
                 onClick={() => void salvarArquivo(arquivoRelatorio).catch(() => window.alert("Não foi possível salvar o arquivo."))}>
                 Salvar / compartilhar PDF
               </button>
@@ -546,9 +555,11 @@ export default function DashboardPage() {
           )}
         </div>
 
-        <ChegadasAgenciasHojeDashboard />
-        <AvisosNoCelular />
-        <ChegadasCampingDashboard pedidos={pedidos} carregando={carregando} erro={erroPedidos} />
+        <div className="contents" data-excluir-pdf>
+          <ChegadasAgenciasHojeDashboard />
+          <AvisosNoCelular />
+          <ChegadasCampingDashboard pedidos={pedidos} carregando={carregando} erro={erroPedidos} />
+        </div>
 
         <div className="hidden print:block">
           <h1 className="text-3xl font-bold text-[#166534]">
@@ -862,7 +873,7 @@ export default function DashboardPage() {
                         disabled={Boolean(preparandoRelatorio)} onClick={() => prepararRelatorio("mês")}>
                         Baixar relatório do mês (PDF)
                       </button>
-                      {!mesDosReembolsos && <p className="text-sm text-gray-700">Sem seleção, a impressão usa o mês atual.</p>}
+                      {!mesDosReembolsos && <p className="text-sm text-gray-700">Sem seleção, o relatório usa o mês atual.</p>}
                     </div>
                     <ResumoReembolsos resumo={reembolsos} exibirValores={mostrarValores} exportar={exportarReembolsos} />
                   </>
