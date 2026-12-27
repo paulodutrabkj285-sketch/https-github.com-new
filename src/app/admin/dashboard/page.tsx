@@ -6,6 +6,7 @@ import { ChegadasCampingDashboard } from "@/components/ChegadasCamping";
 import { AvisosNoCelular } from "@/components/AvisosNoCelular";
 import { centavosReembolso, formaReembolsoValida, formasReembolso } from "@/lib/dados-reembolso";
 import { flushSync } from "react-dom";
+import { arquivoCSV, salvarArquivo } from "@/lib/salvar-relatorio";
 import { useRouter } from "next/navigation";
 import {
   calcularResumoFinanceiro,
@@ -59,7 +60,8 @@ export default function DashboardPage() {
   const [relatorioDia, setRelatorioDia] = useState<ReturnType<typeof gerarVendasDoDia>>();
   const [relatorioMes, setRelatorioMes] = useState<ReturnType<typeof gerarVendasDoMes>>();
   const [mesDosReembolsos, setMesDosReembolsos] = useState("");
-  const [preparandoRelatorio, setPreparandoRelatorio] = useState<"dia" | "mês">();
+  const [preparandoRelatorio, setPreparandoRelatorio] = useState<"dia" | "mês" | "financeiro">();
+  const [arquivoRelatorio, setArquivoRelatorio] = useState<File>();
   const [mostrarMaisDias, setMostrarMaisDias] = useState(false);
 
   useEffect(() => {
@@ -398,22 +400,41 @@ export default function DashboardPage() {
     setDataFinal("");
   }
 
-  async function imprimirVendas(periodo: "dia" | "mês") {
-    if (preparandoRelatorio) return;
+  async function prepararRelatorio(periodo: "dia" | "mês" | "financeiro", imprimir = false) {
+    if (preparandoRelatorio || carregando || erroPedidos) return;
     setPreparandoRelatorio(periodo);
+    setArquivoRelatorio(undefined);
     try {
-      const pedidosAtuais = await listarPedidosAdmin({ consultarServidor: true });
-      const agora = new Date();
-      flushSync(() => {
-        setRelatorioDia(periodo === "dia" ? gerarVendasDoDia(pedidosAtuais, agora) : undefined);
-        setRelatorioMes(periodo === "mês" ? gerarVendasDoMes(pedidosAtuais, agora, mesDosReembolsos) : undefined);
-      });
-      window.print();
+      if (periodo === "financeiro") {
+        flushSync(() => {
+          setRelatorioDia(undefined);
+          setRelatorioMes(undefined);
+        });
+      } else {
+        const pedidosAtuais = await listarPedidosAdmin({ consultarServidor: true });
+        const agora = new Date();
+        flushSync(() => {
+          setRelatorioDia(periodo === "dia" ? gerarVendasDoDia(pedidosAtuais, agora) : undefined);
+          setRelatorioMes(periodo === "mês" ? gerarVendasDoMes(pedidosAtuais, agora, mesDosReembolsos) : undefined);
+        });
+      }
+      if (imprimir) {
+        window.print();
+        return;
+      }
+      const raiz = document.getElementById(periodo === "financeiro" ? "relatorio-financeiro" : periodo === "dia" ? "relatorio-vendas-dia" : "relatorio-vendas-mes");
+      if (!raiz) throw new Error("Relatório indisponível");
+      const { gerarPdfRelatorio } = await import("@/lib/pdf-relatorio-admin");
+      const titulo = periodo === "financeiro" ? "Relatório Financeiro" : periodo === "dia" ? "Vendas do Dia" : "Vendas do Mês";
+      const nome = "parque-" + (periodo === "mês" ? "vendas-mes" : periodo === "dia" ? "vendas-dia" : "financeiro") + "-" + new Date().toLocaleDateString("pt-BR").replace(/\//g, "-") + ".pdf";
+      setArquivoRelatorio(await gerarPdfRelatorio(raiz, titulo, nome));
+      setRelatorioDia(undefined);
+      setRelatorioMes(undefined);
     } catch (error) {
       setRelatorioDia(undefined);
       setRelatorioMes(undefined);
-      console.error(`Falha ao gerar o relatório de vendas do ${periodo}:`, error);
-      window.alert(`Não foi possível gerar o relatório de vendas do ${periodo}.`);
+      console.error("Falha ao preparar relatório", error);
+      window.alert("Não foi possível gerar o relatório. Tente novamente.");
     } finally {
       setPreparandoRelatorio(undefined);
     }
@@ -423,7 +444,7 @@ export default function DashboardPage() {
     <>
     {relatorioDia && <RelatorioVendasDoDia relatorio={relatorioDia} />}
     {relatorioMes && <RelatorioVendasDoMes relatorio={relatorioMes} />}
-    <main className={`min-h-screen bg-[#eef3ed] px-4 py-6 ${relatorioDia || relatorioMes ? "print:hidden" : ""}`}>
+    <main id="relatorio-financeiro" className={`min-h-screen bg-[#eef3ed] px-4 py-6 ${relatorioDia || relatorioMes ? "print:hidden" : ""}`}>
       <div className="mx-auto max-w-7xl">
 
         <div className="flex flex-col gap-4 md:flex-row md:items-start md:justify-between print:hidden">
@@ -476,21 +497,19 @@ export default function DashboardPage() {
               <Botao
                 texto="📄 Relatório Financeiro"
                 classe="bg-green-700 hover:bg-green-800"
-                onClick={() =>
-                  window.print()
-                }
+                onClick={() => prepararRelatorio("financeiro")}
               />
 
               <Botao
                 texto={preparandoRelatorio === "dia" ? "Preparando relatório…" : "📄 Vendas do Dia"}
                 classe="bg-blue-700 hover:bg-blue-800"
-                onClick={() => imprimirVendas("dia")}
+                onClick={() => prepararRelatorio("dia")}
               />
 
               <Botao
                 texto={preparandoRelatorio === "mês" ? "Preparando relatório…" : "📄 Vendas do Mês"}
                 classe="bg-purple-700 hover:bg-purple-800"
-                onClick={() => imprimirVendas("mês")}
+                onClick={() => prepararRelatorio("mês")}
               />
 
               <Botao
@@ -506,8 +525,25 @@ export default function DashboardPage() {
                 classe="bg-emerald-700 hover:bg-emerald-800"
                 onClick={exportarCSV}
               />
+              <Botao texto="Imprimir financeiro" classe="bg-gray-700" onClick={() => prepararRelatorio("financeiro", true)} />
+              <Botao texto="Imprimir dia" classe="bg-gray-700" onClick={() => prepararRelatorio("dia", true)} />
+              <Botao texto="Imprimir mês" classe="bg-gray-700" onClick={() => prepararRelatorio("mês", true)} />
             </div>
           </details>
+        </div>
+
+        <div className="print:hidden" aria-live="polite">
+          {preparandoRelatorio && <p className="mt-3 text-sm font-semibold">Preparando relatório…</p>}
+          {arquivoRelatorio && (
+            <div className="mt-4 rounded-xl border border-emerald-200 bg-white p-4">
+              <p className="font-semibold">Relatório pronto: {arquivoRelatorio.name}</p>
+              <p className="text-sm">No iPhone, escolha Salvar em Arquivos ou compartilhe quando o menu abrir.</p>
+              <button type="button" className="mt-2 rounded-lg bg-green-800 px-4 py-2 font-bold text-white"
+                onClick={() => void salvarArquivo(arquivoRelatorio).catch(() => window.alert("Não foi possível salvar o arquivo."))}>
+                Salvar / compartilhar PDF
+              </button>
+            </div>
+          )}
         </div>
 
         <ChegadasAgenciasHojeDashboard />
@@ -823,8 +859,8 @@ export default function DashboardPage() {
                         </select>
                       </label>
                       <button type="button" className="rounded-lg bg-purple-700 px-3 py-2 text-sm font-semibold text-white disabled:opacity-50"
-                        disabled={Boolean(preparandoRelatorio)} onClick={() => imprimirVendas("mês")}>
-                        Imprimir relatório do mês
+                        disabled={Boolean(preparandoRelatorio)} onClick={() => prepararRelatorio("mês")}>
+                        Baixar relatório do mês (PDF)
                       </button>
                       {!mesDosReembolsos && <p className="text-sm text-gray-700">Sem seleção, a impressão usa o mês atual.</p>}
                     </div>
@@ -2044,7 +2080,7 @@ function RelatorioVendasDoDia({ relatorio }: { relatorio: ReturnType<typeof gera
   const titulo = "mb-1 text-sm font-bold uppercase break-after-avoid";
 
   return (
-    <article className="hidden text-[10pt] leading-snug text-black print:block">
+    <article id="relatorio-vendas-dia" className="hidden text-[10pt] leading-snug text-black print:block">
       <section className="mb-4 break-inside-avoid">
         <h1 className={titulo}>Resumo do dia</h1>
         <dl className="grid grid-cols-5 gap-x-3">
@@ -2124,7 +2160,7 @@ function RelatorioVendasDoMes({ relatorio }: { relatorio: ReturnType<typeof gera
   const titulo = "mb-1 break-after-avoid text-[11pt] font-bold";
 
   return (
-    <article className="hidden text-[9pt] leading-snug text-black print:block">
+    <article id="relatorio-vendas-mes" className="hidden text-[9pt] leading-snug text-black print:block">
       <section className="mb-3 break-inside-avoid">
         <h1 className={titulo}>Resumo do mês · {mes}</h1>
         <dl className="grid grid-cols-3 gap-x-3 gap-y-1">
@@ -2685,47 +2721,8 @@ function formatarDataHora(
     );
 }
 
-function baixarCSV(
-  conteudo: string,
-  nomeArquivo: string
-) {
-  const blob =
-    new Blob(
-      [
-        "\ufeff" +
-        conteudo,
-      ],
-      {
-        type: "text/csv;charset=utf-8;",
-      }
-    );
-
-  const url =
-    URL.createObjectURL(
-      blob
-    );
-
-  const link =
-    document.createElement(
-      "a"
-    );
-
-  link.href = url;
-
-  link.download =
-    nomeArquivo;
-
-  document.body.appendChild(
-    link
-  );
-
-  link.click();
-
-  document.body.removeChild(
-    link
-  );
-
-  URL.revokeObjectURL(url);
+function baixarCSV(conteudo: string, nomeArquivo: string) {
+  void salvarArquivo(arquivoCSV(conteudo, nomeArquivo)).catch(() => window.alert("Não foi possível salvar o arquivo."));
 }
 
 function ehHoje(
