@@ -474,7 +474,7 @@ test('23/12: nova parada suspende avulso, combo e parceiros sem invalidar ingres
   assert.equal(preco.vendasElevadorSuspensas(new Date(parada.getTime()-1)),false);
   assert.equal(preco.vendasElevadorSuspensas(parada),true);
   assert.equal(preco.vendasElevadorSuspensasParaParceiros(parada),true);
-  assert.equal(preco.vendasElevadorSuspensas(new Date('2027-01-01T10:00:00-03:00')),true);
+  assert.equal(preco.vendasElevadorSuspensas(new Date('2026-12-29T10:36:53-03:00')),true);
   for (const visita of ['2026-12-23','2026-12-25','2027-01-01']) {
     assert.equal(preco.dataVisitaElevadorDisponivel(visita,parada),false);
     assert.equal(preco.dataVisitaElevadorDisponivelParaParceiros(visita,parada),false);
@@ -489,4 +489,34 @@ test('23/12: nova parada suspende avulso, combo e parceiros sem invalidar ingres
   assert.equal((await c.route.GET(c.request(dados, undefined, '/api/ingressos/combo?verificar=1'))).status,409);
   assert.equal((await c.route.POST(c.request({...dados,dataVisita:'2026-12-25'}))).status,409);
   assert.equal(c.pedidos.size,0);
+});
+
+test('29/12: nova reabertura libera avulso, combo e parceiros, preservando a suspensão passada', async () => {
+  const agora = new Date('2026-12-29T10:36:54-03:00');
+  class RelogioReaberto extends Date {
+    constructor(...args) { super(...(args.length ? args : [agora.getTime()])); }
+    static now() { return agora.getTime(); }
+  }
+  assert.equal(preco.vendasElevadorSuspensas(new Date(agora.getTime()-1)), true);
+  assert.equal(preco.avisoElevador(new Date(agora.getTime()-1)), preco.AVISO_NOVA_SUSPENSAO_ELEVADOR);
+  assert.equal(preco.vendasElevadorSuspensas(agora), false);
+  assert.equal(preco.vendasElevadorSuspensasParaParceiros(agora), false);
+  assert.equal(preco.avisoElevador(agora), preco.AVISO_REABERTURA_ELEVADOR);
+  assert.equal(preco.avisoDataElevador(agora), preco.AVISO_DATA_REABERTURA_ELEVADOR);
+  assert.equal(preco.dataElevadorBloqueada('2026-12-28'), true);
+  assert.equal(preco.dataElevadorBloqueada('2026-12-29'), false);
+  for (const visita of ['2026-12-29','2026-12-30','2027-01-01']) {
+    assert.equal(preco.dataVisitaElevadorDisponivel(visita, agora), true);
+    assert.equal(preco.dataVisitaElevadorDisponivelParaParceiros(visita, agora), true);
+    const avulso = {tipo:'elevador', origem:'site', quantidade:1, createdAt:agora.toISOString(), dataVisita:visita, ...preco.dadosCienciaElevador(visita, agora)};
+    assert.equal(preco.pedidoElevadorBloqueado(avulso, agora), false);
+    assert.equal(preco.cienciaElevadorValida(avulso), true);
+    assert.equal(preco.validadeNovaElevador(avulso), '2027-12-29');
+  }
+  assert.equal(preco.dataVisitaElevadorDisponivel('2026-12-28', agora), false);
+  const c = cenario(RelogioReaberto);
+  const {pedido, pedidoId} = await c.criar({...dados,dataVisita:'2026-12-29',aceiteManutencaoElevadorData:'2026-12-29'});
+  assert.equal(pedido.valorTotal,120);
+  assert.equal(pedido.validadeElevadorAte,'2027-12-29');
+  assert.equal(servidor.pedidoComboValidoNoServidor(pedidoId,pedido),true);
 });
