@@ -1183,7 +1183,7 @@ export default function IngressosPage() {
 
 
 
-        "A meia entrada para idoso exige documento comprobatório no mesmo nome informado na compra e sua apresentação na portaria.",
+        "Idosos a partir de 60 anos e pessoas com deficiência (PcD) têm direito à meia-entrada mediante comprovação na portaria. Para informações sobre a compra da meia-entrada PcD, consulte nossa equipe.",
 
 
 
@@ -2246,6 +2246,14 @@ export default function IngressosPage() {
 
 
           </div>
+            <aside id="acessibilidade-meia-entrada" aria-labelledby="titulo-acessibilidade" className="mt-6 scroll-mt-4 rounded-2xl border border-white/15 bg-white/5 p-4 text-sm leading-relaxed text-emerald-50 sm:p-5">
+              <h3 id="titulo-acessibilidade" className="flex items-center gap-2 text-base font-bold text-white"><span aria-hidden="true">♿</span>{t("Meia-entrada e acessibilidade")}</h3>
+              <p className="mt-2">{t("Idosos a partir de 60 anos e pessoas com deficiência (PcD) têm direito à meia-entrada (50% do valor integral), mediante apresentação de documento comprobatório.")}</p>
+              <p className="mt-2">{t("A gratuidade para pessoas com TEA continua válida conforme as informações acima.")}</p>
+              <p className="mt-2">{t("O Mirante de Vidro e o Elevador Panorâmico contam com acessibilidade para pessoas com deficiência, incluindo quem utiliza cadeira de rodas.")}</p>
+              <p className="mt-2">{t("Para informações sobre a compra da meia-entrada PcD, documentos aceitos e condições de acesso, entre em contato com a equipe do parque.")}</p>
+              <a href="https://wa.me/5548933818975" target="_blank" rel="noopener noreferrer" className="mt-3 inline-block font-semibold text-emerald-200 underline underline-offset-2 hover:text-white focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4">{t("Fale com nossa equipe pelo WhatsApp")}</a>
+            </aside>
           </section>
 
 
