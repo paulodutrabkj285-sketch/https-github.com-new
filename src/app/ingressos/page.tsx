@@ -594,7 +594,7 @@ export default function IngressosPage() {
 
 
 
-      titulo: "Meia Entrada Idoso",
+      titulo: "Meia-entrada: Idosos e PcD",
 
 
 
@@ -602,7 +602,7 @@ export default function IngressosPage() {
 
 
 
-        "Valor especial para idosos mediante documento comprobatório.",
+        "Para idosos a partir de 60 anos e pessoas com deficiência (PcD), mediante comprovação na portaria.",
 
 
 
@@ -1183,7 +1183,7 @@ export default function IngressosPage() {
 
 
 
-        "Idosos a partir de 60 anos e pessoas com deficiência (PcD) têm direito à meia-entrada mediante comprovação na portaria. Para informações sobre a compra da meia-entrada PcD, consulte nossa equipe.",
+        "Idosos a partir de 60 anos e pessoas com deficiência (PcD) podem comprar a meia-entrada de R$ 30 no site, mediante comprovação na portaria.",
 
 
 
@@ -2251,7 +2251,8 @@ export default function IngressosPage() {
               <p className="mt-2">{t("Idosos a partir de 60 anos e pessoas com deficiência (PcD) têm direito à meia-entrada (50% do valor integral), mediante apresentação de documento comprobatório.")}</p>
               <p className="mt-2">{t("A gratuidade para pessoas com TEA continua válida conforme as informações acima.")}</p>
               <p className="mt-2">{t("O Mirante de Vidro e o Elevador Panorâmico contam com acessibilidade para pessoas com deficiência, incluindo quem utiliza cadeira de rodas.")}</p>
-              <p className="mt-2">{t("Para informações sobre a compra da meia-entrada PcD, documentos aceitos e condições de acesso, entre em contato com a equipe do parque.")}</p>
+              <p className="mt-2">{t("Compre a meia-entrada para idosos ou PcD no site. Para dúvidas sobre documentos aceitos e condições de acesso, fale com nossa equipe.")}</p>
+              <a href="/ingressos/idoso" className="mt-3 mr-4 inline-block font-semibold text-emerald-200 underline underline-offset-2 hover:text-white">{t("Comprar meia-entrada para idosos e PcD")}</a>
               <a href="https://wa.me/5548933818975" target="_blank" rel="noopener noreferrer" className="mt-3 inline-block font-semibold text-emerald-200 underline underline-offset-2 hover:text-white focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4">{t("Fale com nossa equipe pelo WhatsApp")}</a>
             </aside>
           </section>

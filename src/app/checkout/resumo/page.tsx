@@ -1,4 +1,5 @@
 "use client";
+import { nomePublicoProdutoIngresso } from "@/lib/nome-produto-ingresso";
 import { SeletorIdiomaIngresso, useIdiomaIngresso } from "@/components/SeletorIdiomaIngresso";
 import { avisoElevador, pedidoElevadorBloqueado } from "@/lib/preco-elevador";
 
@@ -501,9 +502,7 @@ export default function ResumoPage() {
                 <Info
                   label={t("Produto")}
                   value={
-                    produto ||
-                    tipo ||
-                    "Não informado"
+                    t(nomePublicoProdutoIngresso(produto || tipo || "Não informado"))
                   }
                 />
 

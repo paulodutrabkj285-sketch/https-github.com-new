@@ -1,3 +1,4 @@
+import { nomePublicoProdutoIngresso } from "@/lib/nome-produto-ingresso";
 import { DATA_ELEVADOR_JANELA_EXTRA } from "@/lib/preco-elevador";
 import nodemailer from "nodemailer";
 
@@ -1158,7 +1159,7 @@ export async function enviarIngressoPorEmail({
 
 
 
-    produto || "Ingresso Parque Mundo Novo"
+    nomePublicoProdutoIngresso(produto || "Ingresso Parque Mundo Novo")
 
 
 
@@ -3294,11 +3295,7 @@ export async function enviarLembreteCompraPendente({
 
 
 
-      produto ||
-
-
-
-      "Ingresso Parque Mundo Novo"
+      nomePublicoProdutoIngresso(produto || "Ingresso Parque Mundo Novo")
 
 
 

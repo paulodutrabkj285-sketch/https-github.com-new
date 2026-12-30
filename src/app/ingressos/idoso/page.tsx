@@ -573,9 +573,9 @@ export default function IdosoPage() {
             <div>
 
               <div className="mb-3"><SeletorIdiomaIngresso /></div>
-              <h1 className="text-4xl font-bold drop-shadow-lg sm:text-5xl">{t("Meia Entrada Idoso")}</h1>
+              <h1 className="text-4xl font-bold drop-shadow-lg sm:text-5xl">{t("Meia-entrada: Idosos e PcD")}</h1>
 
-              <p className="mt-4 max-w-3xl text-lg leading-relaxed text-white/90 sm:text-xl">{t("Preencha os dados abaixo para adquirir a meia entrada para idosos.")}</p>
+              <p className="mt-4 max-w-3xl text-lg leading-relaxed text-white/90 sm:text-xl">{t("Preencha os dados abaixo para adquirir a meia-entrada para idosos (60+) ou pessoas com deficiência (PcD).")}</p>
 
               <p className="mt-3 text-sm text-white/80">{t("O QR Code do ingresso será liberado após confirmação do pagamento.")}</p>
 
@@ -609,9 +609,9 @@ export default function IdosoPage() {
 
                 <li>{t("O documento utilizado para comprovar o direito ao benefício deverá estar no mesmo nome informado na compra.")}</li>
 
-                <li>{t("É obrigatória a apresentação de documento oficial que permita comprovar a idade do visitante na entrada do parque.")}</li>
+                <li>{t("Apresente na portaria documento comprobatório do direito à meia-entrada: idade de 60 anos ou mais, ou condição de pessoa com deficiência.")}</li>
 
-                <li>{t("Para visitante estrangeiro, o documento pode ser nacional de identidade, passaporte ou outro documento oficial adequado para identificação e comprovação da idade.")}</li>
+                <li>{t("Visitantes estrangeiros podem apresentar documento nacional de identidade, passaporte ou outro documento oficial de identificação, acompanhado da comprovação do benefício, quando necessário.")}</li>
 
                 <li>{t("Caso o benefício não possa ser comprovado, será necessário complementar o valor do ingresso conforme a política vigente do parque.")}</li>
 
@@ -931,7 +931,7 @@ export default function IdosoPage() {
 
                   <p className="mt-2">{t("Não é necessário possuir CPF brasileiro para realizar a compra.")}</p>
 
-                  <p className="mt-2">{t("Informe um documento oficial que permita sua identificação e a comprovação da idade para o uso da meia entrada.")}</p>
+                  <p className="mt-2">{t("Informe seu documento oficial de identificação. A comprovação do direito à meia-entrada será apresentada na portaria.")}</p>
 
                 </div>
 
@@ -946,7 +946,7 @@ export default function IdosoPage() {
             <div className="space-y-3 text-base">
 
               <p>
-                <strong>{t("Produto:")}</strong>{" "}{t("Meia Entrada Idoso")}</p>
+                <strong>{t("Produto:")}</strong>{" "}{t("Meia-entrada: Idosos e PcD")}</p>
 
               <p>
                 <strong>{t("Valor unitário:")}</strong>{" "}

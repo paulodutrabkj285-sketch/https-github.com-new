@@ -1,3 +1,4 @@
+import { nomePublicoProdutoIngresso } from "./nome-produto-ingresso";
 import { DATA_ELEVADOR_JANELA_EXTRA } from "./preco-elevador";
 import { PDFDocument, StandardFonts, rgb } from "pdf-lib";
 import QRCode from "qrcode";
@@ -104,7 +105,7 @@ export async function gerarPdfIngresso({
     };
 
     linha(`Nome: ${nome}`);
-    linha(`Produto: ${produto}`);
+    linha(`Produto: ${nomePublicoProdutoIngresso(produto)}`);
     linha(`Quantidade: ${quantidade}`);
 
     if (dataVisita) {

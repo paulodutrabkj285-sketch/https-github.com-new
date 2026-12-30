@@ -1,4 +1,5 @@
 "use client";
+import { nomePublicoProdutoIngresso } from "@/lib/nome-produto-ingresso";
 import { SeletorIdiomaIngresso, useIdiomaIngresso } from "@/components/SeletorIdiomaIngresso";
 
 import { buscarPedidoPorId } from "@/lib/pedidos";
@@ -1626,9 +1627,7 @@ export default function PagamentoPage() {
                 <>
                   <p>
                     <strong>{t("Produto:")}</strong>{" "}
-                    {produto ||
-                      tipo ||
-                      "Ingresso"}
+                    {t(nomePublicoProdutoIngresso(produto || tipo || "Ingresso"))}
                   </p>
 
                   <p>
