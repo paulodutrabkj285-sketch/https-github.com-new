@@ -549,3 +549,35 @@ test('29/12 às 13h02: nova suspensão bloqueia elevador, combo e parceiros, pre
   assert.equal((await c.route.POST(c.request({...dados,dataVisita:'2026-12-30'}))).status,409);
   assert.equal(c.pedidos.size,0);
 });
+
+test('30/12: reabertura libera avulso, combo e parceiros para todas as datas válidas', async () => {
+  const agora = new Date('2026-12-30T08:30:39-03:00');
+  class RelogioReaberto extends Date {
+    constructor(...args) { super(...(args.length ? args : [agora.getTime()])); }
+    static now() { return agora.getTime(); }
+  }
+  const antes = new Date(agora.getTime()-1);
+  assert.equal(preco.vendasElevadorSuspensas(antes), true);
+  assert.equal(preco.avisoElevador(antes), preco.AVISO_NOVA_SUSPENSAO_ELEVADOR);
+  assert.equal(preco.vendasElevadorSuspensas(agora), false);
+  assert.equal(preco.vendasElevadorSuspensasParaParceiros(agora), false);
+  assert.equal(preco.avisoElevador(agora), preco.AVISO_REABERTURA_ELEVADOR);
+  assert.equal(preco.avisoDataElevador(agora), preco.AVISO_DATA_REABERTURA_ELEVADOR);
+  assert.equal(preco.dataElevadorBloqueada('2026-12-29'), true);
+  assert.equal(preco.dataElevadorBloqueada('2026-12-30'), false);
+  for (const visita of ['2026-12-30','2026-12-31','2027-01-01','2027-12-30']) {
+    assert.equal(preco.dataVisitaElevadorDisponivel(visita, agora), true);
+    assert.equal(preco.dataVisitaElevadorDisponivelParaParceiros(visita, agora), true);
+    const avulso = {tipo:'elevador', origem:'site', quantidade:1, createdAt:agora.toISOString(), dataVisita:visita, ...preco.dadosCienciaElevador(visita, agora)};
+    assert.equal(preco.pedidoElevadorBloqueado(avulso, agora), false);
+    assert.equal(preco.cienciaElevadorValida(avulso), true);
+    assert.equal(preco.validadeNovaElevador(avulso), '2027-12-30');
+  }
+  assert.equal(preco.dataVisitaElevadorDisponivel('2026-12-29', agora), false);
+  assert.equal(preco.dataVisitaElevadorDisponivel('2027-12-31', agora), false);
+  const c = cenario(RelogioReaberto);
+  const {pedido, pedidoId} = await c.criar({...dados,dataVisita:'2027-01-01',aceiteManutencaoElevadorData:'2027-01-01'});
+  assert.equal(pedido.valorTotal,120);
+  assert.equal(pedido.validadeElevadorAte,'2027-12-30');
+  assert.equal(servidor.pedidoComboValidoNoServidor(pedidoId,pedido),true);
+});
