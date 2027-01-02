@@ -2,6 +2,7 @@
 import { SeletorIdiomaIngresso, useIdiomaIngresso } from "@/components/SeletorIdiomaIngresso";
 import { elevadorReaberto, avisoElevador, janelaExcepcionalElevador, vendasElevadorSuspensas } from "@/lib/preco-elevador";
 import PromocaoElevador from "@/components/PromocaoElevador";
+import EventoSolidarioJaneiro from "@/components/EventoSolidarioJaneiro";
 
 
 
@@ -1913,6 +1914,7 @@ export default function IngressosPage() {
           </header>
 
           <section id="comprar-ingressos" aria-labelledby="titulo-opcoes-ingressos" className="scroll-mt-4 py-6 sm:py-8">
+            <EventoSolidarioJaneiro />
             {elevadorReaberto() && (
               <aside aria-label={t("Elevador Panorâmico voltou!")} className="relative mb-7 overflow-hidden rounded-3xl border-2 border-amber-300 bg-emerald-950 shadow-2xl">
                 <div className="absolute inset-0 bg-cover bg-center opacity-40" style={{ backgroundImage: "url('/fotos/elevador-novo.png')" }} />

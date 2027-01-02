@@ -2,6 +2,17 @@
 export type IdiomaIngresso = "pt" | "en" | "es";
 
 const traducoes: Readonly<Record<string, readonly [string, string]>> = {
+  "Evento solidário": ["Charity event","Evento solidario"],
+  "É hoje!": ["Today!","¡Es hoy!"],
+  "02 de janeiro • A partir do meio-dia": ["January 2 • From noon","2 de enero • A partir del mediodía"],
+  "Gutto & Matheus ao vivo!": ["Gutto & Matheus live!","¡Gutto & Matheus en vivo!"],
+  "Te esperamos no Parque Mundo Novo!": ["See you at Parque Mundo Novo!","¡Te esperamos en Parque Mundo Novo!"],
+  "Morador de Urubici": ["Urubici resident","Residente de Urubici"],
+  "Entrada no parque + show, com comprovante de residência.": ["Park admission + show, with proof of residence.","Entrada al parque + espectáculo, con comprobante de residencia."],
+  "Turistas": ["Tourists","Turistas"],
+  "Ingresso no valor normal": ["Regular admission price","Entrada al precio habitual"],
+  "por pessoa": ["per person","por persona"],
+  "Arrecadação destinada a ONGs de animais de rua.": ["Proceeds go to NGOs that help stray animals.","La recaudación se destina a ONG que ayudan a animales callejeros."],
   "Meia-entrada: Idosos e PcD": ["Half-price: seniors and people with disabilities", "Mitad de precio: mayores y personas con discapacidad"],
   "Para idosos a partir de 60 anos e pessoas com deficiência (PcD), mediante comprovação na portaria.": ["For visitors aged 60 or over and people with disabilities, with proof at the entrance.", "Para personas de 60 años o más y personas con discapacidad, previa acreditación en el acceso."],
   "Preencha os dados abaixo para adquirir a meia-entrada para idosos (60+) ou pessoas com deficiência (PcD).": ["Enter your details below to purchase a half-price ticket for seniors (60+) or people with disabilities.", "Completa tus datos para comprar una entrada a mitad de precio para personas mayores (60+) o personas con discapacidad."],
